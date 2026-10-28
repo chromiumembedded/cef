@@ -530,6 +530,27 @@ typedef struct _cef_settings_t {
   ///
   cef_string_t keychain_account_name;
 #endif
+
+#if defined(OS_LINUX) && CEF_API_ADDED(CEF_NEXT)
+  ///
+  /// The Wayland connection (struct wl_display*) owned by the client
+  /// application. Chromium joins this connection instead of opening its own,
+  /// which is required to display browser surfaces as children of the client's
+  /// surfaces: a wl_surface is scoped to one connection, and
+  /// wl_subcompositor_get_subsurface() requires both surfaces to belong to the
+  /// same one.
+  ///
+  /// This is process-wide because Chromium creates its Wayland connection while
+  /// initializing Ozone, inside CefInitialize. The client retains ownership and
+  /// must keep the connection alive until after CefShutdown. CEF reads events
+  /// on a dedicated wl_event_queue and never calls wl_display_disconnect() on
+  /// it, so the client can keep dispatching its own events on the default
+  /// queue.
+  ///
+  /// Has no effect if the active Ozone platform is not Wayland.
+  ///
+  cef_wayland_display_handle_t wayland_display;
+#endif
 } cef_settings_t;
 
 ///

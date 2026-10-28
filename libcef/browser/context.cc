@@ -21,6 +21,10 @@
 #include "components/network_session_configurator/common/network_switches.h"
 #include "ui/base/ui_base_switches.h"
 
+#if BUILDFLAG(IS_LINUX)
+#include "cef/libcef/browser/native/wayland_util_linux.h"
+#endif
+
 #if BUILDFLAG(IS_WIN)
 #include "base/strings/utf_string_conversions.h"
 #include "cef/include/internal/cef_win.h"
@@ -360,6 +364,12 @@ bool CefContext::Initialize(const CefMainArgs& args,
   init_thread_id_ = base::PlatformThread::CurrentId();
   settings_ = settings;
   application_ = application;
+
+#if BUILDFLAG(IS_LINUX) && CEF_API_ADDED(CEF_NEXT)
+  // Ozone connects to Wayland while Chromium starts, so this has to be
+  // recorded before then. It may run on a different thread than Ozone.
+  cef_wayland::SetExternalDisplay(settings_.wayland_display);
+#endif
 
 #if !(BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX))
   if (settings.multi_threaded_message_loop) {

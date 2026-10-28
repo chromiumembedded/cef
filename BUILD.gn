@@ -423,9 +423,11 @@ source_set("libcef_static_unittested") {
     "libcef/browser/keyboard_input_event_util.cc",
     "libcef/browser/mouse_gesture_input_event_util.cc",
     "libcef/browser/osr/external_begin_frame_request_state.h",
+    "libcef/common/string_types_impl.cc",
   ]
 
   deps = [
+    "//base:i18n",
     "//components/input",
     "//third_party/blink/public/common",
     "//ui/events",
@@ -465,6 +467,10 @@ test("libcef_static_unittests") {
     "libcef/browser/mouse_gesture_input_event_util_unittest.cc",
     "libcef/browser/osr/external_begin_frame_request_state_unittest.cc",
   ]
+
+  if (is_linux) {
+    sources += [ "libcef/browser/native/settings_linux_unittest.cc" ]
+  }
 
   deps = [
     ":libcef_static_unittested",
@@ -908,7 +914,6 @@ source_set("libcef_static") {
     "libcef/common/string_list_impl.cc",
     "libcef/common/string_map_impl.cc",
     "libcef/common/string_multimap_impl.cc",
-    "libcef/common/string_types_impl.cc",
     "libcef/common/string_util.cc",
     "libcef/common/string_util.h",
     "libcef/common/task_impl.cc",
@@ -1103,6 +1108,8 @@ source_set("libcef_static") {
       "libcef/browser/input_event_utils_linux.cc",
       "libcef/browser/native/browser_platform_delegate_native_linux.cc",
       "libcef/browser/native/browser_platform_delegate_native_linux.h",
+      "libcef/browser/native/wayland_util_linux.cc",
+      "libcef/browser/native/wayland_util_linux.h",
       "libcef/browser/osr/browser_platform_delegate_osr_linux.cc",
       "libcef/browser/osr/browser_platform_delegate_osr_linux.h",
       "libcef/browser/printing/print_dialog_linux.cc",
