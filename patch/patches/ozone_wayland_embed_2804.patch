@@ -1,0 +1,330 @@
+diff --git ui/ozone/platform/wayland/BUILD.gn ui/ozone/platform/wayland/BUILD.gn
+index 5b239de..0ad7a75 100644
+--- ui/ozone/platform/wayland/BUILD.gn
++++ ui/ozone/platform/wayland/BUILD.gn
+@@ -226,6 +226,8 @@ source_set("wayland") {
+     "host/zwp_text_input_v3.h",
+     "ozone_platform_wayland.cc",
+     "ozone_platform_wayland.h",
++    "wayland_embedder.cc",
++    "wayland_embedder.h",
+     "wayland_utils.cc",
+     "wayland_utils.h",
+   ]
+@@ -537,6 +539,7 @@ source_set("wayland_unittests") {
+     "host/wayland_connection_unittest.cc",
+     "host/wayland_cursor_factory_unittest.cc",
+     "host/wayland_data_drag_controller_unittest.cc",
++    "host/wayland_embedder_unittest.cc",
+     "host/wayland_event_source_unittest.cc",
+     "host/wayland_event_watcher_unittest.cc",
+     "host/wayland_exchange_data_provider_unittest.cc",
+diff --git ui/ozone/platform/wayland/common/wayland_util.cc ui/ozone/platform/wayland/common/wayland_util.cc
+index 193888c..fe422bf 100644
+--- ui/ozone/platform/wayland/common/wayland_util.cc
++++ ui/ozone/platform/wayland/common/wayland_util.cc
+@@ -270,8 +270,26 @@ gfx::SizeF ApplyWaylandTransform(const gfx::SizeF& size,
+   return result;
+ }
+ 
++namespace {
++
++// Compared by address only.
++constexpr const char* kChromiumSurfaceTag[] = {"chromium-wayland-surface"};
++
++}  // namespace
++
++void MarkAsChromiumSurface(wl_surface* surface) {
++  wl_proxy_set_tag(reinterpret_cast<wl_proxy*>(surface), kChromiumSurfaceTag);
++}
++
++bool IsChromiumSurface(wl_surface* surface) {
++  return wl_proxy_get_tag(reinterpret_cast<wl_proxy*>(surface)) ==
++         kChromiumSurfaceTag;
++}
++
+ ui::WaylandWindow* RootWindowFromWlSurface(wl_surface* surface) {
+-  if (!surface)
++  // The user data of a surface that is not ours belongs to whoever created it,
++  // so it must not be read as a WaylandSurface.
++  if (!surface || !IsChromiumSurface(surface))
+     return nullptr;
+   auto* wayland_surface = static_cast<ui::WaylandSurface*>(
+       wl_proxy_get_user_data(reinterpret_cast<wl_proxy*>(surface)));
+diff --git ui/ozone/platform/wayland/common/wayland_util.h ui/ozone/platform/wayland/common/wayland_util.h
+index a91aa52..f7040d8 100644
+--- ui/ozone/platform/wayland/common/wayland_util.h
++++ ui/ozone/platform/wayland/common/wayland_util.h
+@@ -94,7 +94,14 @@ gfx::RectF ApplyWaylandTransform(const gfx::RectF& rect,
+ gfx::SizeF ApplyWaylandTransform(const gfx::SizeF& size,
+                                  wl_output_transform transform);
+ 
+-// Returns the root WaylandWindow for the given wl_surface.
++// Tags a surface created by Chromium. When the connection is shared with an
++// embedding application, events can name that application's surfaces too, and
++// the tag is what tells the two apart.
++void MarkAsChromiumSurface(wl_surface* surface);
++bool IsChromiumSurface(wl_surface* surface);
++
++// Returns the root WaylandWindow for the given wl_surface, or null if the
++// surface is not Chromium's.
+ ui::WaylandWindow* RootWindowFromWlSurface(wl_surface* surface);
+ 
+ // Returns bounds of the given window, adjusted to its subsurface. We need to
+diff --git ui/ozone/platform/wayland/host/wayland_connection.cc ui/ozone/platform/wayland/host/wayland_connection.cc
+index 7e3c92a..5112de4 100644
+--- ui/ozone/platform/wayland/host/wayland_connection.cc
++++ ui/ozone/platform/wayland/host/wayland_connection.cc
+@@ -10,6 +10,7 @@
+ #include <xdg-shell-client-protocol.h>
+ 
+ #include <cstdint>
++#include <tuple>
+ 
+ #include "base/command_line.h"
+ #include "base/compiler_specific.h"
+@@ -71,6 +72,7 @@
+ #include "ui/ozone/platform/wayland/host/zwp_primary_selection_device_manager.h"
+ #include "ui/ozone/platform/wayland/host/zwp_text_input_v1.h"
+ #include "ui/ozone/platform/wayland/host/zwp_text_input_v3.h"
++#include "ui/ozone/platform/wayland/wayland_embedder.h"
+ #include "ui/ozone/public/ozone_switches.h"
+ #include "ui/platform_window/common/platform_window_defaults.h"
+ 
+@@ -147,6 +149,14 @@ WaylandConnection::~WaylandConnection() {
+   if (wayland_output_manager() && wayland_output_manager()->wayland_screen()) {
+     wayland_output_manager()->wayland_screen()->ResetConnection();
+   }
++
++  SetActiveWaylandDisplay(nullptr);
++
++  // An adopted display still belongs to the embedding application, so it must
++  // not be disconnected here.
++  if (!owns_display_) {
++    std::ignore = display_.release();
++  }
+ }
+ 
+ bool WaylandConnection::Initialize(bool use_threaded_polling) {
+@@ -205,10 +215,16 @@ bool WaylandConnection::Initialize(bool use_threaded_polling) {
+   RegisterGlobalObjectFactory(ZwpPrimarySelectionDeviceManager::kInterfaceName,
+                               &ZwpPrimarySelectionDeviceManager::Instantiate);
+ 
+-  display_.reset(wl_display_connect(nullptr));
+-  if (!display_) {
+-    PLOG(ERROR) << "Failed to connect to Wayland display";
+-    return false;
++  if (wl_display* external_display = GetExternalWaylandDisplay()) {
++    owns_display_ = false;
++    display_.reset(external_display);
++    VLOG(1) << "Using Wayland display provided by the embedding application";
++  } else {
++    display_.reset(wl_display_connect(nullptr));
++    if (!display_) {
++      PLOG(ERROR) << "Failed to connect to Wayland display";
++      return false;
++    }
+   }
+ 
+   wrapped_display_.reset(
+@@ -218,6 +234,8 @@ bool WaylandConnection::Initialize(bool use_threaded_polling) {
+   event_queue_.reset(wl_display_create_queue(display()));
+   wl_proxy_set_queue(wrapped_display_.get(), event_queue_.get());
+ 
++  SetActiveWaylandDisplay(display());
++
+   registry_.reset(GetRegistry());
+   if (!registry_) {
+     LOG(ERROR) << "Failed to get Wayland registry";
+diff --git ui/ozone/platform/wayland/host/wayland_connection.h ui/ozone/platform/wayland/host/wayland_connection.h
+index 3df2c14..4c3bc86 100644
+--- ui/ozone/platform/wayland/host/wayland_connection.h
++++ ui/ozone/platform/wayland/host/wayland_connection.h
+@@ -79,6 +79,8 @@ class WaylandConnection {
+   WaylandConnection& operator=(const WaylandConnection&) = delete;
+   ~WaylandConnection();
+ 
++  // Joins the wl_display set with SetExternalWaylandDisplay(), if any, instead
++  // of opening a new connection. See wayland_embedder.h.
+   bool Initialize(bool use_threaded_polling = false);
+ 
+   // Immediately flushes the Wayland display.
+@@ -400,6 +402,9 @@ class WaylandConnection {
+ 
+   uint32_t compositor_version_ = 0;
+   wl::Object<wl_display> display_;
++  // False when `display_` was adopted from an embedding application, in which
++  // case it must not be disconnected.
++  bool owns_display_ = true;
+   // `event_queue_` must be declared before `wrapped_display_`, so that the
+   // latter is destroyed first. This prevents libwayland warnings about the
+   // queue being destroyed while the proxy is still attached.
+diff --git ui/ozone/platform/wayland/host/wayland_embedder_unittest.cc ui/ozone/platform/wayland/host/wayland_embedder_unittest.cc
+new file mode 100644
+index 0000000..b08db02
+--- /dev/null
++++ ui/ozone/platform/wayland/host/wayland_embedder_unittest.cc
+@@ -0,0 +1,64 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "ui/ozone/platform/wayland/wayland_embedder.h"
++
++#include "base/memory/raw_ptr.h"
++#include "testing/gtest/include/gtest/gtest.h"
++#include "ui/ozone/platform/wayland/common/wayland_util.h"
++#include "ui/ozone/platform/wayland/host/wayland_connection.h"
++#include "ui/ozone/platform/wayland/host/wayland_surface.h"
++#include "ui/ozone/platform/wayland/host/wayland_window.h"
++#include "ui/ozone/platform/wayland/test/wayland_test.h"
++
++namespace ui {
++
++using ::testing::Values;
++
++class WaylandEmbedderTest : public WaylandTest {
++ public:
++  void TearDown() override {
++    if (foreign_surface_) {
++      wl_surface_destroy(foreign_surface_);
++      foreign_surface_ = nullptr;
++    }
++    WaylandTest::TearDown();
++  }
++
++ protected:
++  // Created without going through WaylandSurface, as an embedding application
++  // sharing the connection would.
++  wl_surface* CreateForeignSurface() {
++    foreign_surface_ = wl_compositor_create_surface(connection_->compositor());
++    return foreign_surface_;
++  }
++
++  raw_ptr<wl_surface> foreign_surface_ = nullptr;
++};
++
++TEST_P(WaylandEmbedderTest, ChromiumSurfaceResolvesToItsWindow) {
++  wl_surface* surface = window_->root_surface()->surface();
++  EXPECT_TRUE(wl::IsChromiumSurface(surface));
++  EXPECT_EQ(wl::RootWindowFromWlSurface(surface), window_.get());
++}
++
++TEST_P(WaylandEmbedderTest, SurfaceOfAnotherClientIsNotResolved) {
++  wl_surface* surface = CreateForeignSurface();
++  ASSERT_TRUE(surface);
++
++  // Not ours, so its user data must never be read as a WaylandSurface.
++  wl_proxy_set_user_data(reinterpret_cast<wl_proxy*>(surface), &surface);
++  EXPECT_FALSE(wl::IsChromiumSurface(surface));
++  EXPECT_EQ(wl::RootWindowFromWlSurface(surface), nullptr);
++}
++
++TEST_P(WaylandEmbedderTest, ReportsTheDisplayInUse) {
++  EXPECT_EQ(GetWaylandDisplay(), connection_->display());
++}
++
++INSTANTIATE_TEST_SUITE_P(XdgVersionStableTest,
++                         WaylandEmbedderTest,
++                         Values(wl::ServerConfig{}));
++
++}  // namespace ui
+diff --git ui/ozone/platform/wayland/host/wayland_surface.cc ui/ozone/platform/wayland/host/wayland_surface.cc
+index 0efd9ed..58c0434 100644
+--- ui/ozone/platform/wayland/host/wayland_surface.cc
++++ ui/ozone/platform/wayland/host/wayland_surface.cc
+@@ -128,6 +128,7 @@ bool WaylandSurface::Initialize() {
+   // WaylandDataDragController.
+   if (!root_window() || root_window()->root_surface() == this) {
+     wl_surface_add_listener(surface_.get(), &kSurfaceListener, this);
++    wl::MarkAsChromiumSurface(surface_.get());
+   }
+ 
+   if (connection_->fractional_scale_manager_v1()) {
+diff --git ui/ozone/platform/wayland/wayland_embedder.cc ui/ozone/platform/wayland/wayland_embedder.cc
+new file mode 100644
+index 0000000..1c13290
+--- /dev/null
++++ ui/ozone/platform/wayland/wayland_embedder.cc
+@@ -0,0 +1,34 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "ui/ozone/platform/wayland/wayland_embedder.h"
++
++#include <atomic>
++
++namespace ui {
++
++namespace {
++
++std::atomic<wl_display*> g_external_display{nullptr};
++std::atomic<wl_display*> g_active_display{nullptr};
++
++}  // namespace
++
++void SetExternalWaylandDisplay(wl_display* display) {
++  g_external_display.store(display, std::memory_order_release);
++}
++
++wl_display* GetExternalWaylandDisplay() {
++  return g_external_display.load(std::memory_order_acquire);
++}
++
++wl_display* GetWaylandDisplay() {
++  return g_active_display.load(std::memory_order_acquire);
++}
++
++void SetActiveWaylandDisplay(wl_display* display) {
++  g_active_display.store(display, std::memory_order_release);
++}
++
++}  // namespace ui
+diff --git ui/ozone/platform/wayland/wayland_embedder.h ui/ozone/platform/wayland/wayland_embedder.h
+new file mode 100644
+index 0000000..ecbb0c7
+--- /dev/null
++++ ui/ozone/platform/wayland/wayland_embedder.h
+@@ -0,0 +1,41 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef UI_OZONE_PLATFORM_WAYLAND_WAYLAND_EMBEDDER_H_
++#define UI_OZONE_PLATFORM_WAYLAND_WAYLAND_EMBEDDER_H_
++
++#include "base/component_export.h"
++
++struct wl_display;
++
++namespace ui {
++
++// Entry points for an application that hosts Chromium inside a window it owns.
++//
++// All of them are safe to call from any thread. The display is handed over
++// before Ozone starts, on whichever thread the embedder initializes Chromium
++// from, and Ozone reads it back on its own UI thread, which is a different one
++// when the embedder runs a multi-threaded message loop.
++
++// Makes WaylandConnection join |display| instead of calling
++// wl_display_connect(). A wl_surface is scoped to its connection and
++// wl_subcompositor_get_subsurface() rejects surfaces from another one, so
++// parenting a Chromium surface to the embedder's requires sharing it.
++//
++// Must be called before Ozone starts. The caller keeps ownership and must keep
++// the display alive for as long as Ozone is running. Ignored when the selected
++// Ozone platform is not Wayland.
++COMPONENT_EXPORT(OZONE) void SetExternalWaylandDisplay(wl_display* display);
++COMPONENT_EXPORT(OZONE) wl_display* GetExternalWaylandDisplay();
++
++// The display Chromium is using, whether it opened it or adopted the
++// embedder's. Null before Ozone starts or when the platform is not Wayland.
++COMPONENT_EXPORT(OZONE) wl_display* GetWaylandDisplay();
++
++// Internal. WaylandConnection publishes the display it is using here.
++void SetActiveWaylandDisplay(wl_display* display);
++
++}  // namespace ui
++
++#endif  // UI_OZONE_PLATFORM_WAYLAND_WAYLAND_EMBEDDER_H_
