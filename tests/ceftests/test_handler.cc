@@ -23,6 +23,7 @@
 #include "include/views/cef_window.h"
 #include "include/wrapper/cef_closure_task.h"
 #include "include/wrapper/cef_stream_resource_handler.h"
+#include "tests/ceftests/test_application.h"
 #include "tests/ceftests/test_request.h"
 #include "tests/ceftests/test_util.h"
 
@@ -1228,12 +1229,19 @@ cef_runtime_style_t GetExpectedRuntimeStyle(TestHandler* handler,
 class TestWindowDelegate : public CefWindowDelegate {
  public:
   // Create a new top-level Window hosting |browser_view|.
-  static void CreateBrowserWindow(TestHandler* handler,
-                                  CefRefPtr<CefBrowserView> browser_view,
-                                  bool is_devtools_popup,
-                                  CefSize size = CefSize(800, 600)) {
-    auto window = CefWindow::CreateTopLevelWindow(
-        new TestWindowDelegate(handler, browser_view, is_devtools_popup, size));
+  static void CreateBrowserWindow(
+      TestHandler* handler,
+      CefRefPtr<CefBrowserView> browser_view,
+      bool is_devtools_popup,
+      CefSize size = CefSize(800, 600),
+      CefRefPtr<TestWindowDelegate> delegate = nullptr) {
+    if (delegate) {
+      delegate->browser_view_ = browser_view;
+    } else {
+      delegate = new TestWindowDelegate(handler, browser_view,
+                                        is_devtools_popup, size);
+    }
+    auto window = CefWindow::CreateTopLevelWindow(delegate);
     EXPECT_EQ(
         GetExpectedRuntimeStyle(handler, is_devtools_popup, /*is_window=*/true),
         window->GetRuntimeStyle());
@@ -1242,10 +1250,26 @@ class TestWindowDelegate : public CefWindowDelegate {
   // CefWindowDelegate methods:
 
   void OnWindowCreated(CefRefPtr<CefWindow> window) override {
+    if (!browser_view_) {
+      // Applications creating the Window and BrowserView together attach the
+      // view before forwarding this notification to the test delegate.
+      CHECK_EQ(window->GetChildViewCount(), 1U);
+      browser_view_ = window->GetChildViewAt(0)->AsBrowserView();
+      CHECK(browser_view_);
+      EXPECT_EQ(GetExpectedRuntimeStyle(handler_, is_devtools_popup_,
+                                        /*is_window=*/true),
+                window->GetRuntimeStyle());
+      EXPECT_EQ(GetExpectedRuntimeStyle(handler_, is_devtools_popup_,
+                                        /*is_window=*/false),
+                browser_view_->GetRuntimeStyle());
+    }
+
     // Add the browser view and show the window.
     window->CenterWindow(size_);
     window->SetTitle(ComputeViewsWindowTitle(window, browser_view_));
-    window->AddChildView(browser_view_);
+    if (!browser_view_->GetWindow()) {
+      window->AddChildView(browser_view_);
+    }
     window->Show();
 
     // With Chrome style, the Browser is not created until after the
@@ -1295,7 +1319,6 @@ class TestWindowDelegate : public CefWindowDelegate {
     return CEF_RUNTIME_STYLE_DEFAULT;
   }
 
- private:
   TestWindowDelegate(TestHandler* handler,
                      CefRefPtr<CefBrowserView> browser_view,
                      bool is_devtools_popup,
@@ -1305,6 +1328,7 @@ class TestWindowDelegate : public CefWindowDelegate {
         is_devtools_popup_(is_devtools_popup),
         size_(size) {}
 
+ private:
   TestHandler* const handler_;
   CefRefPtr<CefBrowserView> browser_view_;
   const bool is_devtools_popup_;
@@ -2271,16 +2295,25 @@ void TestHandler::CreateBrowserWithSettings(
     return;
   }
 
-  CefWindowInfo windowInfo;
   if (!client) {
     client = this;
   }
 
   if (use_views_) {
+    CefRefPtr<TestBrowserViewDelegate> browser_view_delegate =
+        new TestBrowserViewDelegate(this, /*is_devtools_popup=*/false);
+    CefRefPtr<TestWindowDelegate> window_delegate = new TestWindowDelegate(
+        this, nullptr, /*is_devtools_popup=*/false, window_size);
+    if (test_application::TryCreateBrowser(
+            this, client, url, settings, extra_info, request_context,
+            window_size, browser_view_delegate, window_delegate)) {
+      return;
+    }
+
     // Create the BrowserView.
     CefRefPtr<CefBrowserView> browser_view = CefBrowserView::CreateBrowserView(
         client, url, settings, extra_info, request_context,
-        new TestBrowserViewDelegate(this, /*is_devtools_popup=*/false));
+        browser_view_delegate);
     EXPECT_EQ(GetExpectedRuntimeStyle(this, /*is_devtools_popup=*/false,
                                       /*is_window=*/false),
               browser_view->GetRuntimeStyle());
@@ -2288,8 +2321,9 @@ void TestHandler::CreateBrowserWithSettings(
     // Create the Window. It will show itself after creation.
     TestWindowDelegate::CreateBrowserWindow(this, browser_view,
                                             /*is_devtools_popup=*/false,
-                                            window_size);
+                                            window_size, window_delegate);
   } else {
+    CefWindowInfo windowInfo;
 #if defined(OS_WIN)
     windowInfo.SetAsPopup(nullptr,
                           ComputeNativeWindowTitle(use_alloy_style_browser_));

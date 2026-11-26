@@ -26,13 +26,14 @@
 #include "include/cef_waitable_event.h"
 #include "include/wrapper/cef_closure_task.h"
 #include "include/wrapper/cef_helpers.h"
+#include "tests/ceftests/test_application.h"
 #include "tests/ceftests/test_handler.h"
 #include "tests/ceftests/test_server.h"
 #include "tests/ceftests/test_suite.h"
 #include "tests/ceftests/test_util.h"
-#include "tests/shared/browser/client_app_browser.h"
 #include "tests/shared/browser/main_message_loop_external_pump.h"
 #include "tests/shared/browser/main_message_loop_std.h"
+#include "tests/shared/common/client_app.h"
 #include "tests/shared/common/client_app_other.h"
 #include "tests/shared/renderer/client_app_renderer.h"
 
@@ -54,16 +55,6 @@ extern void PlatformCleanup();
 #endif
 
 namespace {
-
-void QuitMessageLoop() {
-  CEF_REQUIRE_UI_THREAD();
-  client::MainMessageLoop* message_loop = client::MainMessageLoop::Get();
-  if (message_loop) {
-    message_loop->Quit();
-  } else {
-    CefQuitMessageLoop();
-  }
-}
 
 void sleep(int64_t ms) {
 #if defined(OS_WIN)
@@ -96,7 +87,7 @@ void RunTestsOnTestThread() {
   }
 
   // Wait for the test server to stop, and then quit the CEF message loop.
-  test_server::Stop(base::BindOnce(QuitMessageLoop));
+  test_server::Stop(base::BindOnce(test_application::QuitMessageLoop));
 }
 
 // Called on the UI thread.
@@ -181,7 +172,7 @@ int RunMain(int argc, char* argv[], void* sandbox_info) {
   client::ClientApp::ProcessType process_type =
       client::ClientApp::GetProcessType(test_suite.command_line());
   if (process_type == client::ClientApp::BrowserProcess) {
-    app = new client::ClientAppBrowser();
+    app = test_application::CreateBrowserProcessApp();
 #if !defined(OS_MAC)
   } else if (process_type == client::ClientApp::RendererProcess ||
              process_type == client::ClientApp::ZygoteProcess) {
@@ -212,8 +203,7 @@ int RunMain(int argc, char* argv[], void* sandbox_info) {
   settings.no_sandbox = true;
 #endif
 
-  client::ClientAppBrowser::PopulateSettings(test_suite.command_line(),
-                                             settings);
+  test_application::PopulateSettings(test_suite.command_line(), settings);
   test_suite.GetSettings(settings);
 
 #if defined(OS_MAC)
