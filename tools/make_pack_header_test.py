@@ -70,7 +70,7 @@ class MakePackHeaderTest(unittest.TestCase):
                          read_golden('make_pack_header', 'cef_resources.h'))
 
     invalid = run_generator_script('make_pack_header.py')
-    self.assertEqual(invalid.returncode, 255)
+    self.assertEqual(invalid.returncode, 0xffffffff if os.name == 'nt' else 255)
     self.assertIn('Usage:', invalid.stdout)
 
 

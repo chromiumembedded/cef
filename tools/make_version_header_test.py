@@ -66,7 +66,7 @@ class MakeVersionHeaderTest(unittest.TestCase):
         patched['calculate_sandbox_compat_hash'].assert_called_with(['a', 'b'])
 
     invalid = run_generator_script('make_version_header.py')
-    self.assertEqual(invalid.returncode, 255)
+    self.assertEqual(invalid.returncode, 0xffffffff if os.name == 'nt' else 255)
     self.assertIn('Usage:', invalid.stdout)
     self.assertEqual(invalid.stderr, '')
 

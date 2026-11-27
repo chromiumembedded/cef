@@ -66,7 +66,7 @@ class MakeApiVersionsHeaderTest(unittest.TestCase):
     self.assertIn('$WINDOWS$', unresolved)
 
     invalid = run_generator_script('make_api_versions_header.py')
-    self.assertEqual(invalid.returncode, 255)
+    self.assertEqual(invalid.returncode, 0xffffffff if os.name == 'nt' else 255)
     self.assertIn('Usage:', invalid.stdout)
     self.assertEqual(invalid.stderr, '')
     with tempfile.TemporaryDirectory() as temporary_directory:

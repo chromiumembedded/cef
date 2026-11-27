@@ -68,7 +68,7 @@ class MakeColorIdsHeaderTest(unittest.TestCase):
                          read_golden('make_colorids_header', 'cef_color_ids.h'))
 
     invalid = run_generator_script('make_colorids_header.py')
-    self.assertEqual(invalid.returncode, 255)
+    self.assertEqual(invalid.returncode, 0xffffffff if os.name == 'nt' else 255)
     self.assertIn('Usage:', invalid.stdout)
 
 

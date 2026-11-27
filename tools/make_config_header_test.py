@@ -59,7 +59,7 @@ class MakeConfigHeaderTest(unittest.TestCase):
       self.assertEqual(success.stdout, '')
 
     invalid = run_generator_script('make_config_header.py')
-    self.assertEqual(invalid.returncode, 255)
+    self.assertEqual(invalid.returncode, 0xffffffff if os.name == 'nt' else 255)
     self.assertIn('Usage:', invalid.stdout)
 
 
