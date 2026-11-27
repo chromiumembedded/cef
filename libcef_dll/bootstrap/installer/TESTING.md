@@ -79,11 +79,9 @@ autoninja -C <build_dir> cef
 
 ### Prerequisites
 
-- **`CEF_RESOURCE_HACKER_PATH`** (system environment variable) — Must point to
-  `ResourceHacker.exe` for tests that add or replace embedded configuration
-  resources, including E2E2 and the bootstrap/client-resource CDN failover
-  tests. Those tests fail with a clear error if it is not set. Tests that do
-  not modify embedded resources do not require ResourceHacker.
+- **Python** — Embedded resources are edited by the standard-library-only
+  `cef/tools/embed_resource.py` utility on Windows. No external resource editor
+  or compiler is required by the tests.
 - **Windows certificate-store access** — The E2E CDN builder creates signed
   test distributions, and the suite launches helper binaries. Sandboxed runs
   may fail with certificate or key-storage errors. Rerun the E2E command with
@@ -194,12 +192,16 @@ error, and official release builds reject requested test state.
 
 - **`e2e_test_base.py`** — Base class with helpers for running the installer,
   building local CDN directories, reading the database, embedding config
-  resources via ResourceHacker, and launch state assertions. Each test
-  unconditionally restores its fixed-name executable from unmodified
+  resources via `cef/tools/embed_resource.py`, and checking launch state. Each
+  test unconditionally restores its fixed-name executable from unmodified
   `bootstrap.exe` before resource edits; launcher helpers likewise restore the
-  executable and client DLL they own. Resource-editing tests require
-  `CEF_RESOURCE_HACKER_PATH`, while the missing-resource test launches the
-  freshly restored executable without invoking Resource Hacker.
+  executable and client DLL they own. The missing-resource test launches the
+  freshly restored executable without adding a resource.
+- **`test_resource_embedding.py`** — Disposable bootstrap copies verify native
+  icon/string loading, file/version information, all four CLI recipes, and
+  preservation across sequential branding/config edits. Replacement consumption
+  and installation after branding are tested with installation and launcher
+  helpers in `test_install_flow.py` and `test_launcher_mode.py`.
 - **`cef_e2e_mock_client.dll`** — Mock client DLL for launcher mode tests.
   Supports single-threaded mode (env: `CEF_E2E_CONFIG_JSON`) and multi-threaded
   mode (env: `CEF_E2E_THREADING_MODE=multi`, `CEF_E2E_CONFIG_JSON_A/B`).
@@ -479,13 +481,11 @@ In the examples below, `<build_dir>` is your build output directory
 The bootstrap binary is always renamed to match the client DLL (e.g.,
 `bootstrap.exe` → `cefclient.exe`, which loads `cefclient.dll`).
 
-**`enable_explicit_modes`:** Explicit commands (`/cef-update`,
-`/cef-uninstall`) and standalone auto-install require
-`"enable_explicit_modes": true` in the bootstrap exe's embedded
-`CEF_INSTALLER_CONFIG` resource (official builds only — non-official builds
-allow these unconditionally). See
-[Embedding Resources with ResourceHacker](#embedding-resources-with-resourcehacker)
-for how to add this post-build.
+**`enable_explicit_modes`:** Explicit commands (`/cef-update`, `/cef-uninstall`)
+and standalone auto-install require `"enable_explicit_modes": true` in the
+bootstrap exe's embedded `CEF_INSTALLER_CONFIG` resource (official builds only —
+non-official builds allow these unconditionally). See [Embedding Resources with
+Python](../../../tools/embed_resource.README.md) for how to add this post-build.
 
 ### Mode 1: Unchecked CEF Path (all binaries co-located)
 
@@ -611,36 +611,60 @@ cefclient.exe /cef-download-path=C:\tmp\cdn_dir
 cefclient.exe /cef-download-path=C:\tmp\cdn_dir /cef-log-level=info
 ```
 
+### Embedding Resources with Python
+
+See the [Python resource utility guide](../../../tools/embed_resource.README.md)
+for named RCDATA, icon groups, localized strings, file/version information, and
+translation recipes, plus the Python API and direct-test setup. The standalone
+script can also be downloaded and used independently of a CEF/Chromium checkout.
+See [Build Integration](README.md#build-integration) for installer configuration
+and branding requirements. Edit resources before final Authenticode signing.
+
 ### Embedding Resources with ResourceHacker
 
-You can add or update `CEF_INSTALLER_CONFIG` resources post-build using
-[ResourceHacker](http://www.angusj.com/resourcehacker/):
+[Resource Hacker](https://www.angusj.com/resourcehacker/) remains an alternative
+for embedding configuration and editing resources through its Windows GUI. It
+can be used without a CEF source checkout. As with the Python workflow, edit a
+writable, offline EXE/DLL before final Authenticode signing.
 
-1. Create `config.json`. Use the same `appid`, `vmin`, and `abi_hash` as the
-   client DLL's config so the exe registers/unregisters the same application.
-   `appid` and `vmin` are required — the config parse fails without them.
-   ```json
-   {
-     "appid": "...",
-     "vmin": "...",
-     "abi_hash": "...",
-     "enable_explicit_modes": true
-   }
-   ```
+1. Create `config.json` using the
+   [configuration example and matching
+   rules](../../../tools/embed_resource.README.md#configuration-or-other-named-rcdata).
+   Keep `appid`, `vmin`, and `abi_hash` consistent with the client DLL.
 
-2. Create `config.rc`:
+2. Create `config.rc` beside `config.json`:
+
    ```rc
+   LANGUAGE 0, 0
    CEF_INSTALLER_CONFIG RCDATA "config.json"
    ```
 
-3. Compile and embed (run from the directory containing both files):
-   ```bash
+3. With `ResourceHacker.exe` on `PATH`, run these commands from the directory
+   containing both files and the target executable:
+
+   ```powershell
    ResourceHacker.exe -open config.rc -save config.res -action compile
-   ResourceHacker.exe -open cefclient.exe -save cefclient.exe -action addoverwrite -res config.res -mask RCDATA,CEF_INSTALLER_CONFIG,
+   ResourceHacker.exe -open cefclient.exe -save cefclient.exe `
+     -action addoverwrite -res config.res -mask "RCDATA,CEF_INSTALLER_CONFIG,"
    ```
 
-The `CEF_RESOURCE_HACKER_PATH` environment variable should point to
-`ResourceHacker.exe` (also used by E2E tests).
+Use the client DLL path instead of `cefclient.exe` to embed its config. The RC
+language above explicitly selects neutral language 0. When replacing an existing
+config, inspect its languages in Resource Hacker and compile/embed each required
+language explicitly; `addoverwrite` with an empty language mask does not replace
+every existing language variant. The Python tool handles that replacement policy
+automatically.
+
+The GUI can also inspect or edit icon groups, version information, string
+tables, and other resources. Preserve resource IDs, language variants, and
+installer `$1`/`$2` placeholders when branding or localizing; see the
+[Python resource recipes](../../../tools/embed_resource.README.md) for the
+bootstrap IDs and placeholder rules.
+
+Resource Hacker is optional. The Python CLI and installer E2E tests do not
+require it or `CEF_RESOURCE_HACKER_PATH`; that variable is used only to enable
+the [optional direct comparison
+test](../../../tools/embed_resource.README.md#general-usage-and-testing).
 
 ### Testing Explicit Commands
 

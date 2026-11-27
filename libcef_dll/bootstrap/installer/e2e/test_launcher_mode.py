@@ -491,6 +491,66 @@ class TestBootstrapCefResolution(E2ETestBase):
     self.assertEqual(EXIT_CONFIG_ERROR, exit_code)
     self.assertIsNone(marker, 'Malformed trusted config loaded the client DLL')
 
+  def test_replaced_valid_client_resource_with_malformed(self):
+    app_exe, app_name = self.setup_launcher('BootReplacedMalformed')
+    app_dll = os.path.join(self.build_dir, f'{app_name}.dll')
+    config = {
+        'appid': 'e2e0b008-abcd-abcd-abcd-b00800000008',
+        'vmin': self.test_version,
+    }
+    self.embed_config_resource(app_dll, config)
+    self.embed_raw_config_resource(app_dll, '{"appid":')
+    before = self.snapshot_install_state()
+    exit_code, marker, _ = self._run_launcher_with_marker(
+        app_exe, env={'CEF_E2E_EXIT_CODE': '0'})
+    self.assertEqual(EXIT_CONFIG_ERROR, exit_code)
+    self.assertIsNone(marker)
+    self.assertEqual(before, self.snapshot_install_state())
+
+  def test_replaced_client_resource_selects_latest_identity_and_store(self):
+    version, abi_hash = self.build_cdn()
+    app_exe, app_name = self.setup_launcher('BootReplacedConfig')
+    app_dll = os.path.join(self.build_dir, f'{app_name}.dll')
+    stores = [
+        os.path.join(self.build_dir, f'{app_name}_store_{suffix}')
+        for suffix in ('a', 'b')
+    ]
+    for path in stores:
+      self.assertFalse(os.path.exists(path), path)
+      self.addCleanup(shutil.rmtree, path, ignore_errors=True)
+    appids = [
+        'e2e0b008-aaaa-aaaa-aaaa-b00800000008',
+        'e2e0b008-bbbb-bbbb-bbbb-b00800000008'
+    ]
+    for appid, store in zip(appids, stores):
+      config = {
+          'appid': appid,
+          'vmin': version,
+          'abi_hash': abi_hash,
+          'install_path': os.path.basename(store),
+      }
+      if self.test_thumbprint:
+        config['certificate_thumbprint'] = self.test_thumbprint
+      self.embed_config_resource(app_dll, config)
+    exit_code, marker, stderr = self._run_launcher_with_marker(
+        app_exe,
+        use_local_cdn=True,
+        use_install_path_override=False,
+        env={'CEF_E2E_EXIT_CODE': '0'})
+    self.assertEqual(EXIT_SUCCESS, exit_code, stderr.decode(errors='replace'))
+    self.assertIsNotNone(marker, stderr.decode(errors='replace'))
+    self.assertEqual(0, marker.get('installer_error_code'))
+    self.assertTrue(
+        os.path.normcase(os.path.abspath(marker['libcef_path'])).startswith(
+            os.path.normcase(os.path.abspath(stores[1])) + os.sep))
+    database = self.read_database(root=stores[1])
+    self.assertTrue(
+        any(app.get('uuid') == appids[1] for app in database.get('apps', [])))
+    self.assertFalse(
+        any(app.get('uuid') == appids[0] for app in database.get('apps', [])))
+    self.assertTrue(os.path.isfile(os.path.join(stores[1], 'versions.json')))
+    self.assertFalse(os.path.exists(stores[0]))
+
   def test_post_clamp_empty_range_exits_config_error(self):
     app_exe, app_name = self.setup_launcher('BootEmptyRange')
     app_dll = os.path.join(self.build_dir, f'{app_name}.dll')

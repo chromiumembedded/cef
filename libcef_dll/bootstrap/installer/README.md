@@ -1768,19 +1768,18 @@ CEF distribution requirements in this document before production use.
 
 ### 1. `CEF_INSTALLER_CONFIG` (client DLL or bootstrap resource)
 
-A JSON configuration specifying the application's CEF version requirements.
-See [Config Security](#config-security) for loading priority and
-[Standalone Mode Security](#standalone-mode-security) for the
-`enable_explicit_modes` field. The default bootstrap binary does **not**
-include this resource; apps that want bootstrap-driven CEF resolution must
-embed the config in their client DLL or add it to the bootstrap `.exe` (at
-build time via the `.rc` file, or post-build using a resource editor such
-as ResourceHacker).
+A JSON configuration specifying the application's CEF version requirements. See
+[Config Security](#config-security) for loading priority and [Standalone Mode
+Security](#standalone-mode-security) for the `enable_explicit_modes` field. The
+default bootstrap binary does **not** include this resource; apps that want
+bootstrap-driven CEF resolution must embed the config in their client DLL or add
+it to the bootstrap `.exe` (at build time via the `.rc` file, or post-build
+using the Python resource utility).
 
 For build-time integration, add the corresponding `RCDATA` declaration to the
 client DLL or renamed bootstrap executable's `.rc` file. To add or update the
-resource after building, see
-[Embedding Resources with ResourceHacker](TESTING.md#embedding-resources-with-resourcehacker).
+resource after building, see [Embedding Resources with
+Python](../../../tools/embed_resource.README.md).
 
 ### 2. Progress-dialog branding and localization
 
@@ -1791,16 +1790,17 @@ dialog layout, string-table IDs, and default English text. The progress UI
 loads these resources from the running executable, using the compiled English
 text only when a lookup fails.
 
-Override the values in the renamed executable's `.rc` file or with the same
-resource editor used to embed `CEF_INSTALLER_CONFIG`. For localization, add
-language-specific `STRINGTABLE` blocks with the same numeric IDs; `LoadStringW`
-selects the resource for the thread UI language. The error dialog's standard
-OK button is supplied and localized by Windows. Translate both
-`IDS_INSTALLER_ERROR_MESSAGE_FORMAT` and the body resources so the error-code
-label, punctuation, placeholder order, and guidance are all localized. In that
-format, `$1` is the localized guidance body and `$2` is the invariant decimal
-error code. Both placeholders are required; an invalid customized format falls
-back to the complete English format so it cannot omit the numeric error code.
+Override the values in the renamed executable's `.rc` file or follow the [Python
+resource recipes](../../../tools/embed_resource.README.md) before final signing.
+For localization, add language-specific `STRINGTABLE` blocks with the same
+numeric IDs; `LoadStringW` selects the resource for the thread UI language. The
+error dialog's standard OK button is supplied and localized by Windows.
+Translate both `IDS_INSTALLER_ERROR_MESSAGE_FORMAT` and the body resources so
+the error-code label, punctuation, placeholder order, and guidance are all
+localized. In that format, `$1` is the localized guidance body and `$2` is the
+invariant decimal error code. Both placeholders are required; an invalid
+customized format falls back to the complete English format so it cannot omit
+the numeric error code.
 
 Installer `error_message` values in result JSON and startup reporting remain
 unlocalized diagnostics for logs and support. The progress dialog instead

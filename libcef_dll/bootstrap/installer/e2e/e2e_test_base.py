@@ -7,6 +7,7 @@
 import contextlib
 import ctypes
 from ctypes import wintypes
+import importlib.util
 import json
 import http.server
 import os
@@ -21,6 +22,15 @@ import unittest
 import zlib
 
 from e2e_config import get_test_versions
+
+# Load this checkout's standalone writer without changing discovery's sys.path.
+_RESOURCE_SPEC = importlib.util.spec_from_file_location(
+    '_cef_e2e_embed_resource',
+    os.path.abspath(
+        os.path.join(os.path.dirname(__file__), '..', '..', '..', '..', 'tools',
+                     'embed_resource.py')))
+resource_tool = importlib.util.module_from_spec(_RESOURCE_SPEC)
+_RESOURCE_SPEC.loader.exec_module(resource_tool)
 
 # Resolved from CEF_E2E_BUILD_DIR environment variable.
 BUILD_DIR = None
@@ -589,62 +599,74 @@ class E2ETestBase(unittest.TestCase):
     return version, abi_hash
 
   def embed_config_resource(self, exe_path, config_dict):
-    """Embed a CEF_INSTALLER_CONFIG resource into an exe using ResourceHacker.
-
-    Writes config JSON + .rc file to self.temp_dir, compiles with
-    ResourceHacker, then replaces/adds the resource in the target exe.
-    Fails the test (not skips) if CEF_RESOURCE_HACKER_PATH is not set.
-    """
-    rh_path = os.environ.get('CEF_RESOURCE_HACKER_PATH', '')
-    if not rh_path or not os.path.isfile(rh_path):
-      self.fail('CEF_RESOURCE_HACKER_PATH must be set to the path of '
-                'ResourceHacker.exe (required for embedded config tests). '
-                f'Current value: {rh_path!r}')
-
+    """Embed config JSON into the test-owned executable or client DLL."""
     self.embed_raw_config_resource(exe_path, json.dumps(config_dict))
 
   def embed_raw_config_resource(self, exe_path, config_text):
     """Embed raw CEF_INSTALLER_CONFIG text for malformed-config tests."""
-    rh_path = os.environ.get('CEF_RESOURCE_HACKER_PATH', '')
-    if not rh_path or not os.path.isfile(rh_path):
-      self.fail('CEF_RESOURCE_HACKER_PATH must be set to the path of '
-                'ResourceHacker.exe (required for embedded config tests). '
-                f'Current value: {rh_path!r}')
+    try:
+      resource_tool.embed_rcdata(exe_path, 'CEF_INSTALLER_CONFIG',
+                                 config_text.encode('utf-8'))
+    except OSError as error:
+      self.fail(f'Embedding config in {exe_path} failed: {error}')
 
-    config_json_path = os.path.join(self.temp_dir, 'config.json')
-    with open(config_json_path, 'w') as f:
-      f.write(config_text)
+  def snapshot_install_state(self, root=None):
+    """Snapshot owned databases and version contents, allowing diagnostic logs."""
+    import hashlib
+    root = root or self.install_dir
+    state = {}
+    for name in ('installer.json', 'versions.json', 'retention_pending.json'):
+      path = os.path.join(root, name)
+      if os.path.isfile(path):
+        with open(path, 'rb') as source:
+          state[name] = source.read()
+    versions = os.path.join(root, 'Versions')
+    for directory, directories, files in os.walk(versions):
+      state[os.path.relpath(directory, root)] = None
+      for name in files:
+        if not name.endswith('.log'):
+          path = os.path.join(directory, name)
+          with open(path, 'rb') as source:
+            state[os.path.relpath(path, root)] = hashlib.sha256(
+                source.read()).digest()
+    return state
 
-    rc_path = os.path.join(self.temp_dir, 'config.rc')
-    with open(rc_path, 'w') as f:
-      f.write('CEF_INSTALLER_CONFIG RCDATA "config.json"\n')
+  def generate_resource_assets(self):
+    """Generate branding inputs inside this test's owned temporary directory."""
+    directory = os.path.join(self.temp_dir, 'resource-assets')
+    os.makedirs(directory, exist_ok=True)
+    spec = importlib.util.spec_from_file_location(
+        '_cef_e2e_resource_assets',
+        os.path.join(os.path.dirname(resource_tool.__file__), 'testdata',
+                     'embed_resource', 'generate_assets.py'))
+    generator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(generator)
+    generator.generate_assets(directory)
+    return directory
 
-    res_path = os.path.join(self.temp_dir, 'config.res')
-
-    # Compile .rc -> .res (cwd must be temp_dir so relative "config.json" resolves).
-    result = subprocess.run([
-        rh_path, '-open', 'config.rc', '-save', 'config.res', '-action',
-        'compile'
-    ],
-                            capture_output=True,
-                            encoding='utf-8',
-                            errors='replace',
-                            cwd=self.temp_dir)
-    self.assertEqual(0, result.returncode,
-                     f'ResourceHacker compile failed: {result.stderr}')
-
-    # Add/overwrite the resource in the exe.
-    result = subprocess.run([
-        rh_path, '-open', exe_path, '-save', exe_path, '-action',
-        'addoverwrite', '-res', res_path, '-mask',
-        'RCDATA,CEF_INSTALLER_CONFIG,'
-    ],
-                            capture_output=True,
-                            encoding='utf-8',
-                            errors='replace',
-                            cwd=self.temp_dir)
-    self.assertEqual(0, result.returncode,
-                     f'ResourceHacker addoverwrite failed: {result.stderr}')
+  def brand_executable(self, target):
+    """Brand a test-owned bootstrap before signing or executing it."""
+    icon_path = os.path.join(self.generate_resource_assets(), 'multi.ico')
+    with open(icon_path, 'rb') as source:
+      resource_tool.replace_icon(target, 32512, source.read())
+    resource_tool.update_strings(target, {
+        210: 'E2E Branded Setup',
+        221: '$1 percent',
+        222: '$1\n\nE2E error: $2',
+    }, 1033)
+    resource_tool.update_version_info(target, {
+        'CompanyName': 'E2E Company',
+        'FileDescription': 'E2E Branded Application',
+        'ProductName': 'E2E Product',
+    },
+                                      file_version='1.2.3.4',
+                                      product_version='1.2.0.0')
+    resource_tool.update_version_info(target, {
+        'CompanyName': 'E2E Firma',
+        'FileDescription': 'E2E Anwendung',
+    },
+                                      language=1031,
+                                      codepage=1200)
 
   def get_appid_hash(self, appid):
     """Compute SHA-1 of appid, return first 16 hex chars.
@@ -802,13 +824,13 @@ class E2ETestBase(unittest.TestCase):
       return []
     return os.listdir(launch_dir)
 
-  def read_database(self):
+  def read_database(self, root=None):
     """Read and parse installer.json from the install directory.
 
         The database file has a CRC32 integrity footer after the JSON.
         We use raw_decode to parse only the JSON prefix.
         """
-    db_path = os.path.join(self.install_dir, 'installer.json')
+    db_path = os.path.join(root or self.install_dir, 'installer.json')
     with open(db_path, 'rb') as f:
       raw = f.read()
     text = raw.decode('utf-8', errors='replace')

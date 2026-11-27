@@ -200,7 +200,10 @@ class TestInstallFlow(E2ETestBase):
     }
     if self.test_thumbprint:
       config_dict['certificate_thumbprint'] = self.test_thumbprint
+    old_appid = 'e2e00002-aaaa-aaaa-aaaa-000000000002'
+    self.embed_config_resource(auto_exe, dict(config_dict, appid=old_appid))
     self.embed_config_resource(auto_exe, config_dict)
+    self.brand_executable(auto_exe)
 
     # Run with /cef-headless only (no /cef-update) — auto-install triggers because
     # no client DLL + config loaded + no explicit command.
@@ -213,9 +216,21 @@ class TestInstallFlow(E2ETestBase):
     db = self.read_database()
     found = any(a.get('uuid') == appid for a in db.get('apps', []))
     self.assertTrue(found, f'App not in database: {db}')
+    self.assertFalse(any(
+        a.get('uuid') == old_appid for a in db.get('apps', [])))
 
 
 class TestErrorHandling(E2ETestBase):
+
+  def test_replaced_valid_config_with_malformed(self):
+    self.embed_test_config(appid='e2e00002-abcd-abcd-abcd-000000000002',
+                           vmin=self.test_version)
+    self.embed_raw_config_resource(self.bootstrap_exe, '{"appid":')
+    before = self.snapshot_install_state()
+    exit_code, _, _ = self.run_installer([FLAG_UPDATE, FLAG_HEADLESS],
+                                         use_local_cdn=False)
+    self.assertEqual(EXIT_CONFIG_ERROR, exit_code)
+    self.assertEqual(before, self.snapshot_install_state())
 
   def test_invalid_config(self):
     """Invalid config resource produces config error 100."""

@@ -1,0 +1,2 @@
+# Preserve exact fixture bytes across checkout platforms.
+* -text
