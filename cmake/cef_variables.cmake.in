@@ -392,8 +392,14 @@ if(OS_MAC)
     set(CMAKE_OSX_ARCHITECTURES "i386")
   endif()
 
-  # Prevent Xcode 11 from doing automatic codesigning.
-  set(CMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "")
+  if(CMAKE_GENERATOR STREQUAL "Xcode" AND XCODE_VERSION VERSION_GREATER_EQUAL 27)
+    # Xcode 27 rejects empty identities for command-line tools. Use ad hoc
+    # signatures for local builds; release signing is a separate step.
+    set(CMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "-")
+  else()
+    # Prevent Xcode 11 from doing automatic codesigning.
+    set(CMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "")
+  endif()
 
   # CEF directory paths.
   set(CEF_BINARY_DIR          "${_CEF_ROOT}/$<CONFIGURATION>")
