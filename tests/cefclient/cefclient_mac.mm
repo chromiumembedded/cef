@@ -148,6 +148,12 @@ void RemoveMenuItem(NSMenu* menu, SEL action_selector) {
   // Return, don't exit. The application is responsible for exiting on its own.
 }
 
+// Chrome's default before-unload dialog sends this action when the user chooses
+// to stay on the page. Browser close handlers own cancellation; there is no
+// application-level termination state to reset here.
+- (void)cancelTerminate:(id)sender {
+}
+
 // Detect dynamically if VoiceOver is running. Like Chromium, rely upon the
 // undocumented accessibility attribute @"AXEnhancedUserInterface" which is set
 // when VoiceOver is launched and unset when VoiceOver is closed.

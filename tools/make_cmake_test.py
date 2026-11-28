@@ -4,6 +4,7 @@
 
 import os
 import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -21,6 +22,55 @@ from make_cmake import read_gypi_variables
 
 
 class MakeCmakeTest(unittest.TestCase):
+
+  @unittest.skipUnless(shutil.which('cmake'), 'CMake is required')
+  def test_xcode_signing_identity_preserves_older_defaults(self):
+    with tempfile.TemporaryDirectory() as temporary_directory:
+      source = os.path.join(os.path.dirname(__file__), '..', 'cmake',
+                            'cef_variables.cmake.in')
+      generated = os.path.join(temporary_directory, 'cef_variables.cmake')
+      process_cmake_template(source, generated, {}, quiet=True)
+      probe = os.path.join(temporary_directory, 'CheckCXXCompilerFlag.cmake')
+      with open(probe, 'w', encoding='utf-8') as output_file:
+        output_file.write('''function(check_cxx_compiler_flag flag output)
+  set(${output} TRUE PARENT_SCOPE)
+endfunction()
+''')
+      script = os.path.join(temporary_directory, 'check.cmake')
+      with open(script, 'w', encoding='utf-8') as output_file:
+        output_file.write('''cmake_minimum_required(VERSION 3.21)
+set(_CEF_ROOT_EXPLICIT TRUE)
+set(_CEF_ROOT "${CMAKE_CURRENT_LIST_DIR}")
+set(CMAKE_SYSTEM_NAME Darwin)
+set(CMAKE_BUILD_TYPE Release)
+set(PROJECT_ARCH arm64)
+set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}")
+# Avoid requiring an installed Xcode for this configuration-only test.
+function(execute_process)
+endfunction()
+include("${CMAKE_CURRENT_LIST_DIR}/cef_variables.cmake")
+if(NOT CMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY STREQUAL "${EXPECTED}")
+  message(FATAL_ERROR "Unexpected signing identity: '${CMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY}'")
+endif()
+''')
+      cases = (
+          ('Xcode', '26.4', ''),
+          ('Xcode', '27.0', '-'),
+          ('Xcode', '27.1', '-'),
+          ('Unix Makefiles', '27.0', ''),
+      )
+      for generator, version, expected in cases:
+        with self.subTest(generator=generator, version=version):
+          result = subprocess.run([
+              shutil.which('cmake'), '-DCMAKE_GENERATOR=' + generator,
+              '-DXCODE_VERSION=' + version, '-DEXPECTED=' + expected, '-P',
+              script
+          ],
+                                  stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT,
+                                  universal_newlines=True,
+                                  timeout=30)
+          self.assertEqual(result.returncode, 0, result.stdout)
 
   def test_format_helpers_relative_paths_platforms_and_template_golden(self):
     variables = {
