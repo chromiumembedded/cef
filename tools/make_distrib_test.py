@@ -249,6 +249,27 @@ class MakeDistribArchiveAndFileTest(unittest.TestCase):
       self.assertIn('a -txz -y', calls[2][0])
       remove.assert_called_once_with(package + '.tar')
 
+  def test_xz_archive_preserves_bz2_contents_and_is_repeatable(self):
+    with tempfile.TemporaryDirectory(prefix='CEF archive ') as directory:
+      package = self._package(directory)
+      nested = os.path.join(package, 'nested')
+      os.mkdir(nested)
+      with open(os.path.join(nested, 'long-' + 'x' * 110), 'wb') as output:
+        output.write(b'long filename\n')
+      if os.name != 'nt':
+        os.symlink('tool', os.path.join(package, 'tool-link'))
+      before = output_manifest(package)
+      make_distrib.create_tar_archive(package, 'bz2')
+      make_distrib.create_tar_archive(package, 'xz')
+      self.assertEqual(archive_manifest(package + '.tar.bz2'),
+                       archive_manifest(package + '.tar.xz'))
+      with open(package + '.tar.xz', 'rb') as archive:
+        first = archive.read()
+      make_distrib.create_tar_archive(package, 'xz')
+      with open(package + '.tar.xz', 'rb') as archive:
+        self.assertEqual(first, archive.read())
+      self.assertEqual(before, output_manifest(package))
+
   def test_output_directory_replacement_copy_list_and_delete_guards(self):
     with tempfile.TemporaryDirectory() as directory:
       existing = os.path.join(directory, 'output')
@@ -763,6 +784,18 @@ class MakeDistribMainTest(unittest.TestCase):
         if os.name == 'nt':
           for entry in second:
             entry.pop('mode')
+        archives = []
+        for archive_format in ('tar.bz2', 'tar.xz'):
+          with mock.patch.dict(os.environ, {
+              'CEF_ARCHIVE_FORMAT': archive_format,
+              'CEF_COMMAND_7ZIP': ''
+          }):
+            archived_arguments = [
+                arg for arg in arguments if arg != '--no-archive'
+            ]
+            self.assertIsNone(make_distrib.main(archived_arguments))
+          archives.append(archive_manifest(output_dir + '.' + archive_format))
+        self.assertEqual(archives[0], archives[1])
       self.assertEqual(first, second)
 
 

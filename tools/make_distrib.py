@@ -46,7 +46,7 @@ def create_zip_archive(input_dir):
 
 def create_tar_archive(input_dir, format):
   """ Creates a tar archive of the specified input directory. """
-  # Supported formats include "gz" and "bz2".
+  # Supported formats include "gz", "bz2" and "xz".
   tar_file = input_dir + '.tar.' + format
   tf = tarfile.open(tar_file, "w:" + format)
   # The default tar format changed from GNU_FORMAT to PAX_FORMAT in Python 3.8.
@@ -1597,7 +1597,7 @@ def main(argv=None):
   if not options.noarchive:
     # create an archive for each output directory
     archive_format = os.getenv('CEF_ARCHIVE_FORMAT', 'zip')
-    if archive_format not in ('zip', 'tar.gz', 'tar.bz2'):
+    if archive_format not in ('zip', 'tar.gz', 'tar.bz2', 'tar.xz'):
       raise Exception('Unsupported archive format: %s' % archive_format)
 
     if os.getenv('CEF_COMMAND_7ZIP', '') != '':
@@ -1613,6 +1613,8 @@ def main(argv=None):
         create_tar_archive(dir, 'gz')
       elif archive_format == 'tar.bz2':
         create_tar_archive(dir, 'bz2')
+      elif archive_format == 'tar.xz':
+        create_tar_archive(dir, 'xz')
       else:
         create_7z_archive(dir, archive_format)
 
