@@ -271,7 +271,7 @@ index dc9c713a9bc77fec527229d46f7342b4a95f94a2..4faac58586e3fde385d188524b78167b
    std::unique_ptr<SelectionController> selection_controller_;
  
 diff --git ui/views/controls/menu/menu_controller.cc ui/views/controls/menu/menu_controller.cc
-index 20ad3d05bb0e8eb1493f302bd73337bb5da39207..097384d55c9190391c87744b4423492067f7eb55 100644
+index 2bd32053f562c3139e0a89dafb72973e527f06a9..7fbe7b331c1b00e75945b29339029ba0ee02caef 100644
 --- ui/views/controls/menu/menu_controller.cc
 +++ ui/views/controls/menu/menu_controller.cc
 @@ -746,7 +746,8 @@ void MenuController::Run(Widget* parent,
@@ -292,7 +292,7 @@ index 20ad3d05bb0e8eb1493f302bd73337bb5da39207..097384d55c9190391c87744b44234920
  
      // Only create a MenuPreTargetHandler for non-nested menus. Nested menus
      // will use the existing one.
-@@ -2840,6 +2842,7 @@ void MenuController::OpenMenuImpl(MenuItemView* item, bool show) {
+@@ -2841,6 +2843,7 @@ void MenuController::OpenMenuImpl(MenuItemView* item, bool show) {
      params.do_capture = do_capture;
      params.native_view_for_gestures = native_view_for_gestures_;
      params.owned_window_anchor = anchor;
@@ -300,7 +300,7 @@ index 20ad3d05bb0e8eb1493f302bd73337bb5da39207..097384d55c9190391c87744b44234920
      if (item->GetParentMenuItem()) {
        params.context = item->GetWidget();
        // (crbug.com/1414232) The item to be open is a submenu. Make sure
-@@ -3597,7 +3600,12 @@ void MenuController::OpenSubmenuChangeSelectionIfCan() {
+@@ -3598,7 +3601,12 @@ void MenuController::OpenSubmenuChangeSelectionIfCan() {
        item = button_submenu;
      }
    }
@@ -314,7 +314,7 @@ index 20ad3d05bb0e8eb1493f302bd73337bb5da39207..097384d55c9190391c87744b44234920
      return;
    }
  
-@@ -3629,6 +3637,7 @@ void MenuController::CloseSubmenu() {
+@@ -3630,6 +3638,7 @@ void MenuController::CloseSubmenu() {
    MenuItemView* item = state_.item;
    DCHECK(item);
    if (!item->GetParentMenuItem()) {

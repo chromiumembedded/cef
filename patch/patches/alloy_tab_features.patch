@@ -1,5 +1,5 @@
 diff --git chrome/browser/ui/tabs/public/tab_features.h chrome/browser/ui/tabs/public/tab_features.h
-index b31769f5a65e82e9496550af5e7dc7f61321f931..74f27d0c906955df7521862bf3049cec65d55035 100644
+index e5271327b0873cbd80c6d73ad2bfec29fc6c1df6..ae3a3281da64e11a5c6dfa44265ab1b6cfcb47d7 100644
 --- chrome/browser/ui/tabs/public/tab_features.h
 +++ chrome/browser/ui/tabs/public/tab_features.h
 @@ -537,6 +537,9 @@ class TabFeatures {
@@ -13,7 +13,7 @@ index b31769f5a65e82e9496550af5e7dc7f61321f931..74f27d0c906955df7521862bf3049cec
  
    // Returns the factory used to create owned components.
 diff --git chrome/browser/ui/tabs/tab_features.cc chrome/browser/ui/tabs/tab_features.cc
-index 69399182855854620c01774f62250ce870164d4a..1a47da195c5856e3b8b34985445a8da7991e2d9c 100644
+index 5b0269fbf610314036f884b08407fc65c182ce60..f462dc252d38cea7a8e8918c4b99b0a1a08eaee4 100644
 --- chrome/browser/ui/tabs/tab_features.cc
 +++ chrome/browser/ui/tabs/tab_features.cc
 @@ -13,6 +13,7 @@
@@ -66,7 +66,7 @@ index 69399182855854620c01774f62250ce870164d4a..1a47da195c5856e3b8b34985445a8da7
    if (page_action_controller_->ActionExists(kActionShowFileSystemAccess)) {
      file_system_access_page_action_controller_ =
          std::make_unique<FileSystemAccessPageActionController>(tab);
-@@ -900,8 +915,6 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
+@@ -888,8 +903,6 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
  
    tab_ui_helper_ = GetUserDataFactory().CreateInstance<TabUIHelper>(tab, tab);
  
@@ -75,7 +75,7 @@ index 69399182855854620c01774f62250ce870164d4a..1a47da195c5856e3b8b34985445a8da7
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
    desktop_session_duration_observer_ =
        metrics::DesktopSessionDurationObserver::MaybeCreate(tab.GetContents());
-@@ -993,10 +1006,6 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
+@@ -981,10 +994,6 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
    vr_tab_helper_ =
        GetUserDataFactory().CreateInstance<vr::VrTabHelper>(tab, tab);
  
@@ -86,7 +86,7 @@ index 69399182855854620c01774f62250ce870164d4a..1a47da195c5856e3b8b34985445a8da7
    child_tab_alert_helper_ =
        GetUserDataFactory().CreateInstance<ChildTabAlertHelper>(tab, tab);
  
-@@ -1132,6 +1141,10 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
+@@ -1120,6 +1129,10 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
                  tab, tab, tab.GetContents());
    }
  #endif

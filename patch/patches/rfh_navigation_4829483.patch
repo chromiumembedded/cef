@@ -1,5 +1,5 @@
 diff --git content/browser/renderer_host/render_frame_host_impl.cc content/browser/renderer_host/render_frame_host_impl.cc
-index ae294eab673e6e39b3e536f0ce00ae447beec5d2..0baa8368da6d3ebd2f875428b7080e44d95fcc79 100644
+index d871778de2c210b5df58a284348d036850ce2015..13a0d769a1acc56b1311e40ca1d9e557d0f7b0f2 100644
 --- content/browser/renderer_host/render_frame_host_impl.cc
 +++ content/browser/renderer_host/render_frame_host_impl.cc
 @@ -10920,6 +10920,16 @@ void RenderFrameHostImpl::CreateNewWindow(

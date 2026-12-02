@@ -164,7 +164,7 @@ index b56e9a96ebd3d598e53848fa955d02ac45628900..5da18011ab0c4bd61b11037ee635ea44
    "$root_gen_dir/third_party/blink/renderer/bindings/modules/v8/v8_document_picture_in_picture_event_init.h",
    "$root_gen_dir/third_party/blink/renderer/bindings/modules/v8/v8_document_picture_in_picture_options.cc",
 diff --git third_party/blink/renderer/core/exported/web_view_impl.h third_party/blink/renderer/core/exported/web_view_impl.h
-index 1c4e22e2d79fe68a49fbbc660c6de1b1bb41545d..865f727e4aa54fb47ac0fd0fc479b455dd97f0ac 100644
+index b2315840f5930f7d4719d987afdd99e198a04382..87c752ff05adc6ac6dd0209a0ce976de3e035d2f 100644
 --- third_party/blink/renderer/core/exported/web_view_impl.h
 +++ third_party/blink/renderer/core/exported/web_view_impl.h
 @@ -323,6 +323,20 @@ class CORE_EXPORT WebViewImpl final : public WebView,
@@ -188,9 +188,9 @@ index 1c4e22e2d79fe68a49fbbc660c6de1b1bb41545d..865f727e4aa54fb47ac0fd0fc479b455
    void DispatchPersistedPageshow(base::TimeTicks navigation_start);
    void DispatchPagehide(mojom::blink::PagehideDispatch pagehide_dispatch);
    void HookBackForwardCacheEviction(bool hook);
-@@ -1029,6 +1043,9 @@ class CORE_EXPORT WebViewImpl final : public WebView,
-   // native restoration. Reset on each lifecycle update.
-   bool last_page_lifecycle_state_update_restored_from_bfcache_ = false;
+@@ -1032,6 +1046,9 @@ class CORE_EXPORT WebViewImpl final : public WebView,
+   // Whether we're currently in Close().
+   bool is_closing_ = false;
  
 +  bool move_pip_enabled_ = false;
 +  bool allow_pip_without_user_activation_ = false;

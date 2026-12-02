@@ -14,7 +14,7 @@ index f0850f8dd184571bf1c3f7a5e26c6b719c6c1925..6e59bae387c21ee2f75f33d30159c7c2
    }
  }
 diff --git ui/gtk/BUILD.gn ui/gtk/BUILD.gn
-index d0bd633357bf5a52829fc9d124849b36d88495d8..a8dbb2dbb5680c95e012cea54d9c6950ad0356e9 100644
+index 14da252c5681aba84a80d494a272b64a39f05f6d..2b460ff6d07281e3f2f3df3cf34be62b76a8f2b5 100644
 --- ui/gtk/BUILD.gn
 +++ ui/gtk/BUILD.gn
 @@ -199,6 +199,10 @@ component("gtk") {
