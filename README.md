@@ -11,6 +11,7 @@ The Chromium Embedded Framework (CEF) is a simple framework for embedding Chromi
 * Announcements - https://groups.google.com/forum/#!forum/cef-announce
 * Questions - https://github.com/chromiumembedded/cef/issues/new?template=question.md
 * Issue Tracker - https://github.com/chromiumembedded/cef/issues
+* [Contributor Guides](docs/README.md#contributor-guides) - Contribution standards, AI policy, planning, review and testing.
 * C++ API Docs - [Stable release docs](https://cef-builds.spotifycdn.com/docs/stable.html) / [Beta release docs](https://cef-builds.spotifycdn.com/docs/beta.html)
 * Downloads - https://cef-builds.spotifycdn.com/index.html
 * Donations - https://github.com/sponsors/magreenblatt

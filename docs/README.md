@@ -25,6 +25,16 @@ The Chromium Embedded Framework (CEF) is a simple framework for embedding Chromi
 * [Sandbox Setup](sandbox_setup.md) - Sandbox usage and requirements for CEF.
 * [Installer](installer.md) - Support for CEF shared installs on Windows.
 
+# Contributor Guides
+
+* [Contributing](../CONTRIBUTING.md) - Contribution standards, documentation and commit conventions.
+* [AI Policy](../AI_POLICY.md) - Human accountability and disclosure.
+* [Execution Plan Guidance](plan-guidance.md) - Scope, validation, review gates and resumable handoffs.
+* [Review Guidance](review-guidance.md) - Independent assessment, evidence, findings and verdicts.
+* [Testing](testing.md) - Coverage selection, execution references and reporting.
+* [Detailed Agent Guides](../tools/claude/README.md) - Build, patch, test, libcef and client workflows.
+* [Concise Update Guides](../tools/gpt/README.md) - Patch and build repair workflows.
+
 The complete list of CEF Wiki pages is available [here](.).
 
 # External Links
