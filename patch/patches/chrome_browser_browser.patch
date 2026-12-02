@@ -124,7 +124,7 @@ index cf994792b490b3769685de6df717c2afbfa4b608..ba77837e19d9caddd5b322c8c11902fe
    OverrideAndSyncDevToolsRendererPrefs();
  }
 diff --git chrome/browser/ui/BUILD.gn chrome/browser/ui/BUILD.gn
-index 88668a0b3e98099a62afc4cd0e9858ed7f4676e4..194c164806c59f500fc3b408f3bc33dce6ae68de 100644
+index a992579763cf4494a0a77c0383ed9fd7c31d12e8..85b26b8fe76be0b51b01451ac9054fdc37e114bc 100644
 --- chrome/browser/ui/BUILD.gn
 +++ chrome/browser/ui/BUILD.gn
 @@ -8,6 +8,7 @@ import("//build/config/compiler/compiler.gni")
@@ -135,7 +135,7 @@ index 88668a0b3e98099a62afc4cd0e9858ed7f4676e4..194c164806c59f500fc3b408f3bc33dc
  import("//chrome/browser/buildflags.gni")
  import("//chrome/common/features.gni")
  import("//components/captive_portal/core/features.gni")
-@@ -1361,6 +1362,9 @@ if (!is_android) {
+@@ -1366,6 +1367,9 @@ if (!is_android) {
  
    source_set("core") {
      sources = [ "browser.cc" ]
@@ -145,7 +145,7 @@ index 88668a0b3e98099a62afc4cd0e9858ed7f4676e4..194c164806c59f500fc3b408f3bc33dc
      deps = [
        ":browser_command_controller",
        ":browser_header",
-@@ -1379,6 +1383,7 @@ if (!is_android) {
+@@ -1384,6 +1388,7 @@ if (!is_android) {
        ":view_ids",
        "//base",
        "//build:buildflag_header_h",
@@ -153,7 +153,7 @@ index 88668a0b3e98099a62afc4cd0e9858ed7f4676e4..194c164806c59f500fc3b408f3bc33dc
        "//chrome/app:branded_strings",
        "//chrome/app:generated_resources",
        "//chrome/browser:buildflags",
-@@ -1479,6 +1484,15 @@ if (!is_android) {
+@@ -1484,6 +1489,15 @@ if (!is_android) {
      if (enable_captive_portal_detection) {
        deps += [ "//components/captive_portal/content" ]
      }

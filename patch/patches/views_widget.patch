@@ -709,10 +709,10 @@ index a41fce989a4223c764ce599bb56762348e9f4043..5afd016a1a5d9a22eaf70db9498188d8
  
        if (native_widget_delegate->IsDialogBox()) {
 diff --git ui/views/win/hwnd_message_handler.cc ui/views/win/hwnd_message_handler.cc
-index 42fd0087319f0ce9a15b327b52403607e08d092a..fed80bd5d23de0a1fdb707ed236bc7b839718bf2 100644
+index e49b7fb06dba8e40f387a351129d819bc52fbe24..beab964781603ac5174ef3d6c13f3f807442bf9f 100644
 --- ui/views/win/hwnd_message_handler.cc
 +++ ui/views/win/hwnd_message_handler.cc
-@@ -916,7 +916,11 @@ bool HWNDMessageHandler::IsVisible() const {
+@@ -920,7 +920,11 @@ bool HWNDMessageHandler::IsVisible() const {
  }
  
  bool HWNDMessageHandler::IsActive() const {
@@ -725,7 +725,7 @@ index 42fd0087319f0ce9a15b327b52403607e08d092a..fed80bd5d23de0a1fdb707ed236bc7b8
  }
  
  bool HWNDMessageHandler::IsMinimized() const {
-@@ -3483,10 +3487,13 @@ LRESULT HWNDMessageHandler::HandleMouseEventInternal(UINT message,
+@@ -3514,10 +3518,13 @@ LRESULT HWNDMessageHandler::HandleMouseEventInternal(UINT message,
    } else if (event.type() == ui::EventType::kMousewheel) {
      ui::MouseWheelEvent mouse_wheel_event(msg);
      // Reroute the mouse wheel to the window under the pointer if applicable.
