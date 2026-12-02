@@ -9,7 +9,7 @@ The Chromium Embedded Framework (CEF) is a simple framework for embedding Chromi
 * Master Build Quick-Start - https://chromiumembedded.github.io/cef/master_build_quick_start
 * Branches and Building - https://chromiumembedded.github.io/cef/branches_and_building
 * Announcements - https://groups.google.com/forum/#!forum/cef-announce
-* Support Forum - http://www.magpcss.org/ceforum/
+* Questions - https://github.com/chromiumembedded/cef/issues/new?template=question.md
 * Issue Tracker - https://github.com/chromiumembedded/cef/issues
 * C++ API Docs - [Stable release docs](https://cef-builds.spotifycdn.com/docs/stable.html) / [Beta release docs](https://cef-builds.spotifycdn.com/docs/beta.html)
 * Downloads - https://cef-builds.spotifycdn.com/index.html
@@ -30,7 +30,7 @@ Numerous individuals and organizations contribute time and resources to support 
 
 # Getting Started
 
-Users new to CEF development should start by reading the [Tutorial](https://chromiumembedded.github.io/cef/tutorial) for an overview of CEF usage and then proceed to the [General Usage](https://chromiumembedded.github.io/cef/general_usage) page for a more in-depth discussion of architectural and usage issues. Complete API documentation is available [here](https://cef-builds.spotifycdn.com/docs/stable.html). CEF support and related discussion is available on the [CEF Forum](http://www.magpcss.org/ceforum/).
+Users new to CEF development should start by reading the [Tutorial](https://chromiumembedded.github.io/cef/tutorial) for an overview of CEF usage and then proceed to the [General Usage](https://chromiumembedded.github.io/cef/general_usage) page for a more in-depth discussion of architectural and usage issues. Complete API documentation is available [here](https://cef-builds.spotifycdn.com/docs/stable.html). Ask usage questions with the [question issue template](https://github.com/chromiumembedded/cef/issues/new?template=question.md).
 
 # Binary Distributions
 
@@ -62,7 +62,7 @@ The base CEF framework includes support for the C and C++ programming languages.
 * Java - https://github.com/chromiumembedded/java-cef
 * Python - http://code.google.com/p/cefpython/
 
-If you're the maintainer of a project not listed above and would like your project listed here please either post to the [CEF Forum](http://www.magpcss.org/ceforum/) or contact Marshall directly.
+If you're the maintainer of a project not listed above and would like your project listed here please either open a [question issue](https://github.com/chromiumembedded/cef/issues/new?template=question.md) or contact Marshall directly.
 
 # Helping Out
 
@@ -70,7 +70,7 @@ CEF is still very much a work in progress. Some ways that you can help out:
 
 \- Vote for issues in the [CEF issue tracker](https://github.com/chromiumembedded/cef/issues) that are important to you.
 
-\- Report bugs or request features via the [issue tracker](https://github.com/chromiumembedded/cef/issues). Use the [CEF Forum](http://magpcss.org/ceforum) for usage questions.
+\- Report bugs or request features via the [issue tracker](https://github.com/chromiumembedded/cef/issues). Use the [question issue template](https://github.com/chromiumembedded/cef/issues/new?template=question.md) for usage questions.
 
 \- Write unit tests for new or existing functionality.
 

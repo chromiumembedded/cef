@@ -5,8 +5,9 @@ welcome — bug reports, feature requests, code changes, unit tests, and
 documentation improvements. All contributions are made under the
 [BSD license](LICENSE.txt).
 
-Please use the [CEF Forum](http://www.magpcss.org/ceforum/) for general usage
-questions, not the issue tracker.
+Please use the [question issue
+template](https://github.com/chromiumembedded/cef/issues/new?template=question.md)
+for general usage questions.
 
 ## Reporting Issues
 

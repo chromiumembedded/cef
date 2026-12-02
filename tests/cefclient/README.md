@@ -206,4 +206,4 @@ Unlike cefsimple, cefclient does **not** have a C API equivalent due to its comp
 - [CEF Tutorial](https://chromiumembedded.github.io/cef/tutorial) - Start with cefsimple concepts
 - [CEF General Usage](https://chromiumembedded.github.io/cef/general_usage) - Complete API documentation
 - [cefsimple](../cefsimple/) - Minimal example for learning basics
-- [CEF Forum](https://magpcss.org/ceforum/) - Community support and discussions
+- [Questions](https://github.com/chromiumembedded/cef/issues/new?template=question.md) - Ask about using or developing CEF

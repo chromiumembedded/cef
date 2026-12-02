@@ -631,5 +631,5 @@ Usage: `git cef-patches` or `git cef-analyze output.txt`
 ### For Issues with CEF Update Process
 
 - See [Chromium Update](https://github.com/chromiumembedded/cef/blob/master/docs/chromium_update.md) for the overall process
-- Check CEF forums: https://magpcss.org/ceforum/
+- Ask CEF questions: https://github.com/chromiumembedded/cef/issues/new?template=question.md
 - Check CEF issue tracker: https://github.com/chromiumembedded/cef/issues

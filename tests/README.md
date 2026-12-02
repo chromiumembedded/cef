@@ -69,4 +69,4 @@ For C API development, substitute [cefsimple_capi](cefsimple_capi/) for cefsimpl
 - [CEF Project](https://github.com/chromiumembedded/cef) - Main repository
 - [CEF Tutorial](https://chromiumembedded.github.io/cef/tutorial) - Detailed architecture walkthrough
 - [CEF General Usage](https://chromiumembedded.github.io/cef/general_usage) - Complete API documentation
-- [CEF Forum](https://magpcss.org/ceforum/) - Community support and discussions
+- [Questions](https://github.com/chromiumembedded/cef/issues/new?template=question.md) - Ask about using or developing CEF
