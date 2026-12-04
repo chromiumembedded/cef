@@ -1,8 +1,8 @@
 diff --git content/browser/renderer_host/render_frame_host_impl.cc content/browser/renderer_host/render_frame_host_impl.cc
-index a1bf7b4fada2f65e6568ba4c945a1bdf6a34624e..7fb352880695a5c253f499f88329504b7517348a 100644
+index 673539d25871e9abcb3aa92d0686f506a5a9043a..9fb627911ede60ab917be6ad4ddd12ecd020c3b1 100644
 --- content/browser/renderer_host/render_frame_host_impl.cc
 +++ content/browser/renderer_host/render_frame_host_impl.cc
-@@ -10664,6 +10664,16 @@ void RenderFrameHostImpl::CreateNewWindow(
+@@ -10675,6 +10675,16 @@ void RenderFrameHostImpl::CreateNewWindow(
      return;
    }
  
@@ -19,7 +19,7 @@ index a1bf7b4fada2f65e6568ba4c945a1bdf6a34624e..7fb352880695a5c253f499f88329504b
    // Otherwise, consume user activation before we proceed. In particular, it is
    // important to do this before we return from the |opener_suppressed| case
    // below.
-@@ -12774,6 +12784,7 @@ void RenderFrameHostImpl::CommitNavigation(
+@@ -12785,6 +12795,7 @@ void RenderFrameHostImpl::CommitNavigation(
        ProcessLock::FromSiteInfo(GetSiteInstance()->GetSiteInfo());
    auto browser_calc_origin_to_commit = navigation_request->GetOriginToCommit();
    if (!process_lock.is_error_page() && !is_mhtml_subframe &&
