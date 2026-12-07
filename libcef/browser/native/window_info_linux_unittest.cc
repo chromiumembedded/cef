@@ -74,4 +74,25 @@ TEST(CefWindowInfoLinuxTest, CopyingACurrentStructKeepsTheSurface) {
             reinterpret_cast<cef_wayland_surface_handle_t>(0x99));
 }
 
+TEST(CefWindowInfoLinuxTest, CopyingStructWithoutXdgParentClearsIt) {
+  CefWindowInfo source;
+  source.size = offsetof(cef_window_info_t, parent_xdg_surface);
+  source.parent_xdg_surface =
+      reinterpret_cast<cef_xdg_surface_handle_t>(0x42);
+  CefWindowInfo target;
+  target.parent_xdg_surface =
+      reinterpret_cast<cef_xdg_surface_handle_t>(0x99);
+  target = *static_cast<cef_window_info_t*>(&source);
+  EXPECT_EQ(target.parent_xdg_surface, nullptr);
+}
+
+TEST(CefWindowInfoLinuxTest, CopyingCurrentStructKeepsXdgParent) {
+  CefWindowInfo source;
+  source.parent_xdg_surface =
+      reinterpret_cast<cef_xdg_surface_handle_t>(0x99);
+  CefWindowInfo target;
+  target = source;
+  EXPECT_EQ(target.parent_xdg_surface, source.parent_xdg_surface);
+}
+
 #endif  // CEF_API_ADDED(CEF_NEXT)

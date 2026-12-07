@@ -145,7 +145,7 @@ bool CefBrowserPlatformDelegateNativeLinux::CreateWaylandHostWindow(
                      GetWidgetDeleteCallback()));
   {
     cef_wayland::ScopedParentSurface parent(
-        window_info_.parent_wayland_surface);
+        window_info_.parent_wayland_surface, window_info_.parent_xdg_surface);
     widget_delegate->Init(parent.widget(), web_contents_, rect);
   }
   window_widget_ = widget_delegate->GetWidget();

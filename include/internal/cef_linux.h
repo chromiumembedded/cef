@@ -62,6 +62,7 @@ struct CefWindowInfoTraits {
     cef_string_clear(&s->window_name);
 #if CEF_API_ADDED(CEF_NEXT)
     s->parent_wayland_surface = nullptr;
+    s->parent_xdg_surface = nullptr;
 #endif
   }
 
@@ -80,6 +81,9 @@ struct CefWindowInfoTraits {
 #if CEF_API_ADDED(CEF_NEXT)
     if (CEF_MEMBER_EXISTS(src, parent_wayland_surface)) {
       target->parent_wayland_surface = src->parent_wayland_surface;
+    }
+    if (CEF_MEMBER_EXISTS(src, parent_xdg_surface)) {
+      target->parent_xdg_surface = src->parent_xdg_surface;
     }
 #endif
   }

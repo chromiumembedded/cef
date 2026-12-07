@@ -50,10 +50,15 @@ bool HasUsableParent(const CefWindowInfo& window_info) {
   return true;
 }
 
-ScopedParentSurface::ScopedParentSurface(cef_wayland_surface_handle_t parent) {
+ScopedParentSurface::ScopedParentSurface(cef_wayland_surface_handle_t parent,
+                                         cef_xdg_surface_handle_t xdg_parent) {
 #if BUILDFLAG(SUPPORTS_OZONE_WAYLAND)
   widget_ =
       ui::RegisterForeignWaylandSurface(static_cast<wl_surface*>(parent));
+  if (widget_ != gfx::kNullAcceleratedWidget && xdg_parent) {
+    ui::RegisterForeignXdgSurface(static_cast<wl_surface*>(parent),
+                                  static_cast<xdg_surface*>(xdg_parent));
+  }
 #endif
 }
 

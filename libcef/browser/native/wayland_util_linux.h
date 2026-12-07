@@ -25,7 +25,8 @@ bool HasUsableParent(const CefWindowInfo& window_info);
 // initialized, so it only needs to outlive views::Widget::Init().
 class ScopedParentSurface {
  public:
-  explicit ScopedParentSurface(cef_wayland_surface_handle_t parent);
+  ScopedParentSurface(cef_wayland_surface_handle_t parent,
+                      cef_xdg_surface_handle_t xdg_parent);
   ScopedParentSurface(const ScopedParentSurface&) = delete;
   ScopedParentSurface& operator=(const ScopedParentSurface&) = delete;
   ~ScopedParentSurface();

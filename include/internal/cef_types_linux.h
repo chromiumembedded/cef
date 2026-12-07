@@ -77,6 +77,11 @@ typedef void* cef_wayland_display_handle_t;
 /// Handle type for a Wayland surface (struct wl_surface*).
 ///
 typedef void* cef_wayland_surface_handle_t;
+
+///
+/// Handle type for an xdg-shell surface (struct xdg_surface*).
+///
+typedef void* cef_xdg_surface_handle_t;
 #endif
 
 ///
@@ -188,6 +193,15 @@ typedef struct _cef_window_info_t {
   /// Use CefBrowserHost::SetWindowBounds() to move or resize the browser.
   ///
   cef_wayland_surface_handle_t parent_wayland_surface;
+
+  ///
+  /// Optional xdg_surface associated with |parent_wayland_surface|. When
+  /// provided, menus can use xdg_popup instead of a subsurface. The client
+  /// retains ownership and must keep it valid until browser destruction.
+  /// Its window geometry origin must match the wl_surface origin.
+  /// Without it, popups are clipped to the host and do not grab input.
+  ///
+  cef_xdg_surface_handle_t parent_xdg_surface;
 #endif
 } cef_window_info_t;
 

@@ -62,7 +62,8 @@ class ChildWindowDelegate : public CefWindowDelegate {
 #if BUILDFLAG(IS_LINUX) && CEF_API_ADDED(CEF_NEXT)
     std::optional<cef_wayland::ScopedParentSurface> wayland_parent;
     if (HasWaylandParent(window_info)) {
-      wayland_parent.emplace(window_info.parent_wayland_surface);
+      wayland_parent.emplace(window_info.parent_wayland_surface,
+                             window_info.parent_xdg_surface);
       parent_handle = wayland_parent->widget();
     }
 #endif

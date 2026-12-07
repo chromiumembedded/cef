@@ -30,7 +30,7 @@ index aeb3e4591055cae2e0e767dc7e71c2973fdd599a..23191a2984547590a779593f3b7eea18
      "host/wayland_event_watcher_unittest.cc",
      "host/wayland_exchange_data_provider_unittest.cc",
 diff --git ui/ozone/platform/wayland/common/wayland_util.cc ui/ozone/platform/wayland/common/wayland_util.cc
-index 193888cefc1846d2b3a22fbab9d76c5907c3a24b..fe422bf026d91fd373e5b9f5c89b4c0cdf47a2c2 100644
+index 193888cefc1846d2b3a22fbab9d76c5907c3a24b..e79e53dcd89b6bb31ecced25051473739fb4f625 100644
 --- ui/ozone/platform/wayland/common/wayland_util.cc
 +++ ui/ozone/platform/wayland/common/wayland_util.cc
 @@ -270,8 +270,26 @@ gfx::SizeF ApplyWaylandTransform(const gfx::SizeF& size,
@@ -61,8 +61,28 @@ index 193888cefc1846d2b3a22fbab9d76c5907c3a24b..fe422bf026d91fd373e5b9f5c89b4c0c
      return nullptr;
    auto* wayland_surface = static_cast<ui::WaylandSurface*>(
        wl_proxy_get_user_data(reinterpret_cast<wl_proxy*>(surface)));
+@@ -288,6 +306,19 @@ gfx::Rect TranslateWindowBoundsToParentDIP(ui::WaylandWindow* window,
+       window->GetBoundsInDIP(), parent_window->GetBoundsInDIP());
+ }
+ 
++gfx::Rect TranslateToXdgParentWindowGeometryDIP(
++    const gfx::Rect& child_bounds_dip,
++    ui::WaylandWindow* xdg_parent_window) {
++  DCHECK(xdg_parent_window);
++  const gfx::Rect parent_bounds = xdg_parent_window->GetBoundsInDIP();
++  return wl::TranslateBoundsToParentCoordinates(
++             child_bounds_dip,
++             xdg_parent_window->AsWaylandEmbeddedWindow()
++                 ? gfx::Rect(parent_bounds.size())
++                 : parent_bounds) -
++         xdg_parent_window->GetWindowGeometryOffsetInDIP();
++}
++
+ std::vector<gfx::Rect> CreateRectsFromSkPath(const SkPath& path) {
+   SkRegion clip_region;
+   clip_region.setRect(path.getBounds().round());
 diff --git ui/ozone/platform/wayland/common/wayland_util.h ui/ozone/platform/wayland/common/wayland_util.h
-index a91aa52f38f7349f034210c16e0a2997da2827e1..f7040d8dff9db057deb1eff0e6a2e6a435215ad3 100644
+index a91aa52f38f7349f034210c16e0a2997da2827e1..f02ae528915c5f330d052ccd209eb36db5920fc8 100644
 --- ui/ozone/platform/wayland/common/wayland_util.h
 +++ ui/ozone/platform/wayland/common/wayland_util.h
 @@ -94,7 +94,14 @@ gfx::RectF ApplyWaylandTransform(const gfx::RectF& rect,
@@ -81,6 +101,18 @@ index a91aa52f38f7349f034210c16e0a2997da2827e1..f7040d8dff9db057deb1eff0e6a2e6a4
  ui::WaylandWindow* RootWindowFromWlSurface(wl_surface* surface);
  
  // Returns bounds of the given window, adjusted to its subsurface. We need to
+@@ -104,6 +111,11 @@ ui::WaylandWindow* RootWindowFromWlSurface(wl_surface* surface);
+ gfx::Rect TranslateWindowBoundsToParentDIP(ui::WaylandWindow* window,
+                                            ui::WaylandWindow* parent_window);
+ 
++// Translates bounds into the coordinate space of the popup's xdg parent.
++gfx::Rect TranslateToXdgParentWindowGeometryDIP(
++    const gfx::Rect& child_bounds_dip,
++    ui::WaylandWindow* xdg_parent_window);
++
+ // Returns rectangles dictated by SkPath.
+ std::vector<gfx::Rect> CreateRectsFromSkPath(const SkPath& path);
+ 
 diff --git ui/ozone/platform/wayland/host/wayland_connection.cc ui/ozone/platform/wayland/host/wayland_connection.cc
 index 7e3c92a47b61b018a2aa48f8507ee932711f9491..90b761c319a56787a4f7dba4a153664071dd111e 100644
 --- ui/ozone/platform/wayland/host/wayland_connection.cc
@@ -173,10 +205,10 @@ index 3df2c14baf155a7735b0396b8819fa8acc175761..4c3bc86acce0a04415d0fa753d4b06b9
    // queue being destroyed while the proxy is still attached.
 diff --git ui/ozone/platform/wayland/host/wayland_embedded_window.cc ui/ozone/platform/wayland/host/wayland_embedded_window.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..4e50ae387eeddf52d07b04165aa2aba94ac2ab6d
+index 0000000000000000000000000000000000000000..2fa789da07e438ca83ed976234df6af34e976d1f
 --- /dev/null
 +++ ui/ozone/platform/wayland/host/wayland_embedded_window.cc
-@@ -0,0 +1,309 @@
+@@ -0,0 +1,312 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -352,8 +384,11 @@ index 0000000000000000000000000000000000000000..4e50ae387eeddf52d07b04165aa2aba9
 +
 +WaylandEmbeddedWindow::WaylandEmbeddedWindow(PlatformWindowDelegate* delegate,
 +                                             WaylandConnection* connection,
-+                                             wl_surface* parent_surface)
-+    : WaylandWindow(delegate, connection), parent_surface_(parent_surface) {
++                                             wl_surface* parent_surface,
++                                             xdg_surface* parent_xdg_surface)
++    : WaylandWindow(delegate, connection),
++      parent_surface_(parent_surface),
++      parent_xdg_surface_(parent_xdg_surface) {
 +  CHECK(parent_surface_);
 +}
 +
@@ -488,10 +523,10 @@ index 0000000000000000000000000000000000000000..4e50ae387eeddf52d07b04165aa2aba9
 +}  // namespace ui
 diff --git ui/ozone/platform/wayland/host/wayland_embedded_window.h ui/ozone/platform/wayland/host/wayland_embedded_window.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..6c92319c4bf32779c8895368b00b047c3633372c
+index 0000000000000000000000000000000000000000..562077c32db447acce31d1f73fc5840079c85d83
 --- /dev/null
 +++ ui/ozone/platform/wayland/host/wayland_embedded_window.h
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,91 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -504,6 +539,7 @@ index 0000000000000000000000000000000000000000..6c92319c4bf32779c8895368b00b047c
 +#include "ui/ozone/platform/wayland/host/wayland_window.h"
 +
 +struct wl_surface;
++struct xdg_surface;
 +
 +namespace ui {
 +
@@ -517,12 +553,14 @@ index 0000000000000000000000000000000000000000..6c92319c4bf32779c8895368b00b047c
 + public:
 +  WaylandEmbeddedWindow(PlatformWindowDelegate* delegate,
 +                        WaylandConnection* connection,
-+                        wl_surface* parent_surface);
++                        wl_surface* parent_surface,
++                        xdg_surface* parent_xdg_surface);
 +  WaylandEmbeddedWindow(const WaylandEmbeddedWindow&) = delete;
 +  WaylandEmbeddedWindow& operator=(const WaylandEmbeddedWindow&) = delete;
 +  ~WaylandEmbeddedWindow() override;
 +
 +  wl_surface* parent_surface() const { return parent_surface_; }
++  xdg_surface* foreign_xdg_surface() const { return parent_xdg_surface_; }
 +
 +  // PlatformWindow overrides:
 +  void Show(bool inactive) override;
@@ -559,6 +597,7 @@ index 0000000000000000000000000000000000000000..6c92319c4bf32779c8895368b00b047c
 +
 +  // Owned by the embedding application.
 +  const raw_ptr<wl_surface> parent_surface_;
++  const raw_ptr<xdg_surface> parent_xdg_surface_;
 +
 +  wl::Object<wl_subsurface> subsurface_;
 +
@@ -581,26 +620,31 @@ index 0000000000000000000000000000000000000000..6c92319c4bf32779c8895368b00b047c
 +#endif  // UI_OZONE_PLATFORM_WAYLAND_HOST_WAYLAND_EMBEDDED_WINDOW_H_
 diff --git ui/ozone/platform/wayland/host/wayland_embedded_window_unittest.cc ui/ozone/platform/wayland/host/wayland_embedded_window_unittest.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..f34495dbf0f3e5eadb200948855397224cd80a8c
+index 0000000000000000000000000000000000000000..5cef9b44aaa57b5fe390b3e96f4606264a8e9c2e
 --- /dev/null
 +++ ui/ozone/platform/wayland/host/wayland_embedded_window_unittest.cc
-@@ -0,0 +1,364 @@
+@@ -0,0 +1,458 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
 +
 +#include "ui/ozone/platform/wayland/host/wayland_embedded_window.h"
 +
++#include <xdg-shell-client-protocol.h>
++
 +#include "base/functional/bind.h"
 +#include "base/memory/raw_ptr.h"
 +#include "testing/gtest/include/gtest/gtest.h"
 +#include "ui/events/event.h"
 +#include "ui/events/types/event_type.h"
++#include "ui/ozone/platform/wayland/common/wayland_util.h"
 +#include "ui/ozone/platform/wayland/host/wayland_surface.h"
 +#include "ui/ozone/platform/wayland/host/wayland_window_manager.h"
 +#include "ui/ozone/platform/wayland/test/mock_surface.h"
 +#include "ui/ozone/platform/wayland/test/mock_wayland_platform_window_delegate.h"
++#include "ui/ozone/platform/wayland/test/mock_xdg_surface.h"
 +#include "ui/ozone/platform/wayland/test/test_subsurface.h"
++#include "ui/ozone/platform/wayland/test/test_xdg_popup.h"
 +#include "ui/ozone/platform/wayland/test/wayland_test.h"
 +#include "ui/ozone/platform/wayland/wayland_embedder.h"
 +
@@ -685,6 +729,95 @@ index 0000000000000000000000000000000000000000..f34495dbf0f3e5eadb20094885539722
 +  EXPECT_EQ(window->type(), PlatformWindowType::kWindow);
 +  EXPECT_EQ(window->parent_window(), nullptr);
 +  EXPECT_EQ(window->GetBoundsInDIP(), kBounds);
++}
++
++TEST_P(WaylandEmbeddedWindowTest, PopupCoordinatesUseForeignParentOrigin) {
++  MockWaylandPlatformWindowDelegate delegate(connection_.get());
++  auto window = CreateEmbedded(&delegate);
++  ASSERT_TRUE(window);
++
++  const gfx::Rect popup_bounds(40, 60, 80, 90);
++  EXPECT_EQ(wl::TranslateToXdgParentWindowGeometryDIP(popup_bounds, window.get()),
++            popup_bounds);
++}
++
++TEST_P(WaylandEmbeddedWindowTest, ForeignXdgParentOutlivesRegistration) {
++  auto* xdg_parent =
++      xdg_wm_base_get_xdg_surface(connection_->shell(), parent_surface_);
++  ASSERT_TRUE(xdg_parent);
++  RegisterForeignXdgSurface(parent_surface_, xdg_parent);
++  MockWaylandPlatformWindowDelegate delegate(connection_.get());
++  auto window = CreateEmbedded(&delegate);
++  ASSERT_TRUE(window);
++  UnregisterForeignWaylandSurface(parent_widget_);
++  EXPECT_EQ(window->AsWaylandEmbeddedWindow()->foreign_xdg_surface(), xdg_parent);
++  window.reset();
++  xdg_surface_destroy(xdg_parent);
++}
++
++TEST_P(WaylandEmbeddedWindowTest, MenuUsesXdgPopupWithForeignXdgParent) {
++  auto* xdg_parent =
++      xdg_wm_base_get_xdg_surface(connection_->shell(), parent_surface_);
++  ASSERT_TRUE(xdg_parent);
++  auto* toplevel = xdg_surface_get_toplevel(xdg_parent);
++  ASSERT_TRUE(toplevel);
++  RegisterForeignXdgSurface(parent_surface_, xdg_parent);
++  MockWaylandPlatformWindowDelegate delegate(connection_.get());
++  auto window = CreateEmbedded(&delegate);
++  ASSERT_TRUE(window);
++  UnregisterForeignWaylandSurface(parent_widget_);
++
++  MockWaylandPlatformWindowDelegate menu_delegate(connection_.get());
++  auto menu = CreateWaylandWindowWithParams(PlatformWindowType::kMenu,
++                                           gfx::Rect(40, 60, 80, 90),
++                                           &menu_delegate, window->GetWidget());
++  ASSERT_TRUE(menu);
++  EXPECT_TRUE(menu->AsWaylandPopup());
++  menu->Show(/*inactive=*/true);
++  EXPECT_TRUE(menu->IsVisible());
++  menu.reset();
++  window.reset();
++  xdg_toplevel_destroy(toplevel);
++  xdg_surface_destroy(xdg_parent);
++}
++
++TEST_P(WaylandEmbeddedWindowTest, PopupPositionUsesSurfaceCoordinatesAtScale) {
++  auto* xdg_parent =
++      xdg_wm_base_get_xdg_surface(connection_->shell(), parent_surface_);
++  ASSERT_TRUE(xdg_parent);
++  auto* toplevel = xdg_surface_get_toplevel(xdg_parent);
++  ASSERT_TRUE(toplevel);
++  RegisterForeignXdgSurface(parent_surface_, xdg_parent);
++
++  MockWaylandPlatformWindowDelegate delegate(connection_.get());
++  auto window = CreateEmbedded(&delegate, gfx::Rect(25, 35, 200, 100));
++  ASSERT_TRUE(window);
++  SetScale(window.get(), 1.5f);
++  ASSERT_EQ(window->applied_state().window_scale, 1.5f);
++
++  MockWaylandPlatformWindowDelegate menu_delegate(connection_.get());
++  auto menu = CreateWaylandWindowWithParams(PlatformWindowType::kMenu,
++                                           gfx::Rect(65, 75, 80, 90),
++                                           &menu_delegate, window->GetWidget());
++  ASSERT_TRUE(menu);
++  menu->Show(/*inactive=*/true);
++  ASSERT_TRUE(menu->IsVisible());
++  EXPECT_EQ(menu->applied_state().window_scale, 1.5f);
++  connection_->Flush();
++  PostToServerAndWait([id = menu->root_surface()->get_surface_id()](
++                          wl::TestWaylandServerThread* server) {
++    auto* surface = server->GetObject<wl::MockSurface>(id);
++    ASSERT_TRUE(surface);
++    ASSERT_TRUE(surface->xdg_surface());
++    auto* popup = surface->xdg_surface()->xdg_popup();
++    ASSERT_TRUE(popup);
++    EXPECT_EQ(popup->anchor_rect(), gfx::Rect(65, 75, 1, 1));
++    EXPECT_EQ(popup->size(), gfx::Size(80, 90));
++  });
++  menu.reset();
++  window.reset();
++  xdg_toplevel_destroy(toplevel);
++  xdg_surface_destroy(xdg_parent);
 +}
 +
 +TEST_P(WaylandEmbeddedWindowTest, UnregisteredWidgetIsNotAnEmbedder) {
@@ -1111,10 +1244,20 @@ index 3c49265ef24a01d03eb2dce4a9505e3c97a69c94..3e5b87c85feb5b09bc4f6016e8b099cc
    // When display is removed, the WaylandOutput from `entered_outputs_` should
    // be removed.
 diff --git ui/ozone/platform/wayland/host/wayland_window.cc ui/ozone/platform/wayland/host/wayland_window.cc
-index 55347cf96ebcf517e8e719ab9dd71689dde6f86f..14439500262dc2b609d21679b81c2ad515450bd7 100644
+index 55347cf96ebcf517e8e719ab9dd71689dde6f86f..20f32e44f53ec94d4be601901ed3eaae4eaf8de0 100644
 --- ui/ozone/platform/wayland/host/wayland_window.cc
 +++ ui/ozone/platform/wayland/host/wayland_window.cc
-@@ -1139,6 +1139,10 @@ WaylandBubble* WaylandWindow::AsWaylandBubble() {
+@@ -1100,7 +1100,8 @@ WaylandWindow* WaylandWindow::GetTopMostChildWindow() {
+ WaylandWindow* WaylandWindow::GetXdgParentWindow() {
+   auto* xdg_parent_window = parent_window();
+   while (xdg_parent_window && !xdg_parent_window->AsWaylandToplevelWindow() &&
+-         !xdg_parent_window->AsWaylandPopup()) {
++         !xdg_parent_window->AsWaylandPopup() &&
++         !xdg_parent_window->AsWaylandEmbeddedWindow()) {
+     xdg_parent_window = xdg_parent_window->parent_window();
+   }
+   return xdg_parent_window;
+@@ -1139,6 +1140,10 @@ WaylandBubble* WaylandWindow::AsWaylandBubble() {
    return nullptr;
  }
  
@@ -1154,10 +1297,10 @@ index e2a04074524329d736ecec84052aa839cdec3c4b..699eb5a3743e37d34fe647016ca73f16
  
    FRIEND_TEST_ALL_PREFIXES(WaylandScreenTest, SetWindowScale);
 diff --git ui/ozone/platform/wayland/host/wayland_window_factory.cc ui/ozone/platform/wayland/host/wayland_window_factory.cc
-index 333b59ff323502c3f5823398c2ac6a871c017d53..42d564041c89d35758820093a38aad2805f88e80 100644
+index 333b59ff323502c3f5823398c2ac6a871c017d53..980d122d6c36fdd2ffc1f2b0007fa5f0a21afb21 100644
 --- ui/ozone/platform/wayland/host/wayland_window_factory.cc
 +++ ui/ozone/platform/wayland/host/wayland_window_factory.cc
-@@ -7,19 +7,51 @@
+@@ -7,19 +7,65 @@
  #include "base/logging.h"
  #include "ui/ozone/platform/wayland/host/wayland_bubble.h"
  #include "ui/ozone/platform/wayland/host/wayland_connection.h"
@@ -1172,18 +1315,31 @@ index 333b59ff323502c3f5823398c2ac6a871c017d53..42d564041c89d35758820093a38aad28
  
 +namespace {
 +
-+// Returns true if |window| is hosted inside an embedding application's
-+// surface, which has no xdg_surface that an xdg_popup could be parented to.
-+bool IsInsideEmbeddedWindow(WaylandWindow* window) {
++// Returns the embedded window |window| is hosted inside, or null if it is
++// hosted inside a normal toplevel.
++WaylandEmbeddedWindow* GetEnclosingEmbeddedWindow(WaylandWindow* window) {
 +  for (; window; window = window->parent_window()) {
-+    if (window->AsWaylandEmbeddedWindow()) {
-+      return true;
++    if (auto* embedded = window->AsWaylandEmbeddedWindow()) {
++      return embedded;
 +    }
 +    if (window->AsWaylandToplevelWindow() || window->AsWaylandPopup()) {
-+      return false;
++      return nullptr;
 +    }
 +  }
-+  return false;
++  return nullptr;
++}
++
++// Returns true if a menu/tooltip hosted inside |parent| needs a subsurface
++// fallback instead of a real xdg_popup: |parent| is inside an embedding
++// application's surface, and that embedder has not registered the
++// xdg_surface its own window uses (see wayland_embedder.h). GTK and most
++// toolkits do not expose it, so this is the common case.
++bool NeedsSubsurfaceFallback(WaylandWindow* parent) {
++  auto* embedded = GetEnclosingEmbeddedWindow(parent);
++  if (!embedded) {
++    return false;
++  }
++  return !embedded->foreign_xdg_surface();
 +}
 +
 +}  // namespace
@@ -1200,8 +1356,9 @@ index 333b59ff323502c3f5823398c2ac6a871c017d53..42d564041c89d35758820093a38aad28
 +  if (auto* parent_surface = connection->window_manager()->GetForeignSurface(
 +          properties.parent_widget)) {
 +    properties.type = PlatformWindowType::kWindow;
-+    window = std::make_unique<WaylandEmbeddedWindow>(delegate, connection,
-+                                                     parent_surface);
++    window = std::make_unique<WaylandEmbeddedWindow>(
++        delegate, connection, parent_surface,
++        connection->window_manager()->GetForeignXdgSurface(parent_surface));
 +    return window->Initialize(std::move(properties)) ? std::move(window)
 +                                                     : nullptr;
 +  }
@@ -1209,12 +1366,12 @@ index 333b59ff323502c3f5823398c2ac6a871c017d53..42d564041c89d35758820093a38aad28
    switch (properties.type) {
      case PlatformWindowType::kPopup:
      case PlatformWindowType::kBubble:
-@@ -40,7 +72,16 @@ std::unique_ptr<WaylandWindow> WaylandWindow::Create(
+@@ -40,7 +86,16 @@ std::unique_ptr<WaylandWindow> WaylandWindow::Create(
      case PlatformWindowType::kMenu:
        if (auto* parent = connection->window_manager()->GetWindow(
                properties.parent_widget)) {
 -        window = std::make_unique<WaylandPopup>(delegate, connection, parent);
-+        if (IsInsideEmbeddedWindow(parent)) {
++        if (NeedsSubsurfaceFallback(parent)) {
 +          // Without an xdg_surface to parent an xdg_popup to, a subsurface is
 +          // the only option. It holds no grab, so clicking outside does not
 +          // dismiss it, and the compositor does not keep it on screen.
@@ -1228,7 +1385,7 @@ index 333b59ff323502c3f5823398c2ac6a871c017d53..42d564041c89d35758820093a38aad28
          DLOG(WARNING) << "Failed to determine parent for menu/tooltip window.";
          window = std::make_unique<WaylandToplevelWindow>(delegate, connection);
 diff --git ui/ozone/platform/wayland/host/wayland_window_manager.cc ui/ozone/platform/wayland/host/wayland_window_manager.cc
-index 82bf07642c644414445a972310ac96e730349080..a4bc7583a1a5f209c85a0a4e6a93bb91b723955b 100644
+index 82bf07642c644414445a972310ac96e730349080..e84d42a7023dfe3b68a6427cc8d457a6add18500 100644
 --- ui/ozone/platform/wayland/host/wayland_window_manager.cc
 +++ ui/ozone/platform/wayland/host/wayland_window_manager.cc
 @@ -11,6 +11,7 @@
@@ -1282,7 +1439,7 @@ index 82bf07642c644414445a972310ac96e730349080..a4bc7583a1a5f209c85a0a4e6a93bb91
  void WaylandWindowManager::SetTextInputFocusedWindow(WaylandWindow* window) {
    auto* old_focused_window = GetCurrentTextInputFocusedWindow();
    if (window == old_focused_window) {
-@@ -317,6 +340,38 @@ gfx::AcceleratedWidget WaylandWindowManager::AllocateAcceleratedWidget() {
+@@ -317,6 +340,50 @@ gfx::AcceleratedWidget WaylandWindowManager::AllocateAcceleratedWidget() {
    return ++last_accelerated_widget_;
  }
  
@@ -1308,6 +1465,7 @@ index 82bf07642c644414445a972310ac96e730349080..a4bc7583a1a5f209c85a0a4e6a93bb91
 +    if (text_input_focused_foreign_surface_ == surface) {
 +      text_input_focused_foreign_surface_ = nullptr;
 +    }
++    foreign_xdg_surfaces_.erase(surface);
 +  }
 +  foreign_surfaces_.erase(widget);
 +}
@@ -1318,23 +1476,35 @@ index 82bf07642c644414445a972310ac96e730349080..a4bc7583a1a5f209c85a0a4e6a93bb91
 +  return it == foreign_surfaces_.end() ? nullptr : it->second.get();
 +}
 +
++void WaylandWindowManager::SetForeignXdgSurface(wl_surface* surface,
++                                                xdg_surface* xdg_surface) {
++  foreign_xdg_surfaces_[surface] = xdg_surface;
++}
++
++xdg_surface* WaylandWindowManager::GetForeignXdgSurface(
++    wl_surface* surface) const {
++  auto it = foreign_xdg_surfaces_.find(surface);
++  return it == foreign_xdg_surfaces_.end() ? nullptr : it->second.get();
++}
++
  void WaylandWindowManager::DumpState(std::ostream& out) const {
    int i = 0;
    out << "WaylandWindowManager:" << std::endl;
 diff --git ui/ozone/platform/wayland/host/wayland_window_manager.h ui/ozone/platform/wayland/host/wayland_window_manager.h
-index 5568396d2d0a06edfd142f292dc6883415e14b8b..749cabb8cd0e2ea107b0ffd09993370f4a178130 100644
+index 5568396d2d0a06edfd142f292dc6883415e14b8b..deab929c1b6d3615e56a99738b7cad9b56a770c9 100644
 --- ui/ozone/platform/wayland/host/wayland_window_manager.h
 +++ ui/ozone/platform/wayland/host/wayland_window_manager.h
-@@ -17,6 +17,8 @@
+@@ -17,6 +17,9 @@
  #include "ui/ozone/platform/wayland/host/wayland_subsurface.h"
  #include "ui/ozone/platform/wayland/host/wayland_window_observer.h"
  
 +struct wl_surface;
++struct xdg_surface;
 +
  namespace ui {
  
  class WaylandWindow;
-@@ -113,6 +115,23 @@ class WaylandWindowManager {
+@@ -113,6 +116,23 @@ class WaylandWindowManager {
    // Text input focus usually follows keyboard focus.
    void SetTextInputFocusedWindow(WaylandWindow* window);
  
@@ -1358,7 +1528,7 @@ index 5568396d2d0a06edfd142f292dc6883415e14b8b..749cabb8cd0e2ea107b0ffd09993370f
    // Returns all stored windows.
    std::vector<WaylandWindow*> GetAllWindows() const;
  
-@@ -135,6 +154,13 @@ class WaylandWindowManager {
+@@ -135,6 +155,20 @@ class WaylandWindowManager {
    // Creates a new unique gfx::AcceleratedWidget.
    gfx::AcceleratedWidget AllocateAcceleratedWidget();
  
@@ -1369,10 +1539,17 @@ index 5568396d2d0a06edfd142f292dc6883415e14b8b..749cabb8cd0e2ea107b0ffd09993370f
 +  void RemoveForeignSurface(gfx::AcceleratedWidget widget);
 +  wl_surface* GetForeignSurface(gfx::AcceleratedWidget widget) const;
 +
++  // Names the xdg_surface the embedder created for a surface previously
++  // passed to AddForeignSurface(), so a menu or tooltip hosted inside that
++  // embedded window can get a real anchored xdg_popup instead of falling
++  // back to an unanchored, grab-less subsurface. See wayland_embedder.h.
++  void SetForeignXdgSurface(wl_surface* surface, xdg_surface* xdg_surface);
++  xdg_surface* GetForeignXdgSurface(wl_surface* surface) const;
++
    // Returns the current value that to be used as windows' UI scale. If UI
    // scaling feature is disabled or unavailable (eg: per-surface scaling
    // unsupported), 1 is returned. If present, the value passed in through the
-@@ -152,6 +178,8 @@ class WaylandWindowManager {
+@@ -152,6 +186,8 @@ class WaylandWindowManager {
    raw_ptr<WaylandWindow> pointer_focused_window_ = nullptr;
    raw_ptr<WaylandWindow> keyboard_focused_window_ = nullptr;
    raw_ptr<WaylandWindow> text_input_focused_window_ = nullptr;
@@ -1381,12 +1558,16 @@ index 5568396d2d0a06edfd142f292dc6883415e14b8b..749cabb8cd0e2ea107b0ffd09993370f
  
    const raw_ptr<WaylandConnection> connection_;
  
-@@ -161,6 +189,9 @@ class WaylandWindowManager {
+@@ -161,6 +197,13 @@ class WaylandWindowManager {
                   raw_ptr<WaylandWindow, CtnExperimental>>
        window_map_;
  
 +  base::flat_map<gfx::AcceleratedWidget, raw_ptr<wl_surface, CtnExperimental>>
 +      foreign_surfaces_;
++
++  base::flat_map<raw_ptr<wl_surface, CtnExperimental>,
++                 raw_ptr<xdg_surface, CtnExperimental>>
++      foreign_xdg_surfaces_;
 +
    // The cache of |primary_subsurface_| of the last closed WaylandWindow. This
    // will be destroyed lazily to make sure the window closing animation works
@@ -1450,10 +1631,10 @@ index 1b3f02bd736af3468103d52650cbfa823d0282d6..bfef0bded56648bc6ea42723da895242
    // is used as a barrier to ensure all previous requests and the resulting
 diff --git ui/ozone/platform/wayland/wayland_embedder.cc ui/ozone/platform/wayland/wayland_embedder.cc
 new file mode 100644
-index 0000000000000000000000000000000000000000..a84a5606a66ddbf04215c2e575b81942ad745e1d
+index 0000000000000000000000000000000000000000..983450c0c7a134b0c108fa88e96917c8183401a5
 --- /dev/null
 +++ ui/ozone/platform/wayland/wayland_embedder.cc
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,63 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -1510,13 +1691,19 @@ index 0000000000000000000000000000000000000000..a84a5606a66ddbf04215c2e575b81942
 +  }
 +}
 +
++void RegisterForeignXdgSurface(wl_surface* surface, xdg_surface* xdg_surface) {
++  if (g_connection && surface && xdg_surface) {
++    g_connection->window_manager()->SetForeignXdgSurface(surface, xdg_surface);
++  }
++}
++
 +}  // namespace ui
 diff --git ui/ozone/platform/wayland/wayland_embedder.h ui/ozone/platform/wayland/wayland_embedder.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..b1dbbd9d9e98029bf12d05d733339adca10bb294
+index 0000000000000000000000000000000000000000..0e3b3647bededaf1cea844256f12ba7b75365865
 --- /dev/null
 +++ ui/ozone/platform/wayland/wayland_embedder.h
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,70 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -1529,6 +1716,7 @@ index 0000000000000000000000000000000000000000..b1dbbd9d9e98029bf12d05d733339adc
 +
 +struct wl_display;
 +struct wl_surface;
++struct xdg_surface;
 +
 +namespace ui {
 +
@@ -1566,6 +1754,18 @@ index 0000000000000000000000000000000000000000..b1dbbd9d9e98029bf12d05d733339adc
 +gfx::AcceleratedWidget RegisterForeignWaylandSurface(wl_surface* surface);
 +COMPONENT_EXPORT(OZONE)
 +void UnregisterForeignWaylandSurface(gfx::AcceleratedWidget widget);
++
++// Names the xdg_surface role the embedder gave |surface|, previously passed to
++// RegisterForeignWaylandSurface(). A menu or tooltip hosted inside a window
++// embedded in |surface| then gets a real xdg_popup anchored to it, instead of
++// an unanchored, grab-less subsurface. |surface| must still be registered;
++// cleared by UnregisterForeignWaylandSurface(). Ignored if Ozone/Wayland is
++// not running. UI thread only.
++//
++// Optional: GTK and most toolkits do not expose the xdg_surface of a window
++// they created, so an embedder built on one of those cannot call this.
++COMPONENT_EXPORT(OZONE)
++void RegisterForeignXdgSurface(wl_surface* surface, xdg_surface* xdg_surface);
 +
 +// Internal. WaylandConnection publishes the display it is using here.
 +void SetActiveWaylandDisplay(wl_display* display);
