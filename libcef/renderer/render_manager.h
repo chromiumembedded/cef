@@ -49,6 +49,7 @@ class CefRenderManager : public cef::mojom::RenderManager {
   static CefRenderManager* Get();
 
   // Called from ContentRendererClient methods of the same name.
+  void RenderThreadStarted();
   void RenderThreadConnected();
   void RenderFrameCreated(content::RenderFrame* render_frame,
                           CefRenderFrameObserver* render_frame_observer,

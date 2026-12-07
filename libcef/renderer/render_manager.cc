@@ -84,6 +84,25 @@ CefRenderManager* CefRenderManager::Get() {
   return g_manager;
 }
 
+void CefRenderManager::RenderThreadStarted() {
+  // Register custom schemes before Blink locks its scheme registries after
+  // ContentRendererClient::RenderThreadStarted() returns.
+  const CefAppManager::SchemeInfoList* schemes =
+      CefAppManager::Get()->GetCustomSchemes();
+  for (const auto& info : *schemes) {
+    // Some attributes are excluded here because they use url/url_util.h APIs
+    // instead.
+    const blink::WebString& scheme =
+        blink::WebString::FromUtf8(info.scheme_name);
+    if (info.is_display_isolated) {
+      blink::WebSecurityPolicy::RegisterURLSchemeAsDisplayIsolated(scheme);
+    }
+    if (info.is_fetch_enabled) {
+      blink_glue::RegisterURLSchemeAsSupportingFetchAPI(scheme);
+    }
+  }
+}
+
 void CefRenderManager::RenderThreadConnected() {
   // Retrieve the new render thread information synchronously.
   auto params = cef::mojom::NewRenderThreadInfo::New();
@@ -221,23 +240,6 @@ void CefRenderManager::WebKitInitialized() {
 
   // Create global objects associated with the default Isolate.
   CefV8IsolateCreated();
-
-  const CefAppManager::SchemeInfoList* schemes =
-      CefAppManager::Get()->GetCustomSchemes();
-  if (!schemes->empty()) {
-    // Register the custom schemes. Some attributes are excluded here because
-    // they use url/url_util.h APIs instead.
-    for (const auto& info : *schemes) {
-      const blink::WebString& scheme =
-          blink::WebString::FromUtf8(info.scheme_name);
-      if (info.is_display_isolated) {
-        blink::WebSecurityPolicy::RegisterURLSchemeAsDisplayIsolated(scheme);
-      }
-      if (info.is_fetch_enabled) {
-        blink_glue::RegisterURLSchemeAsSupportingFetchAPI(scheme);
-      }
-    }
-  }
 
   if (!cross_origin_whitelist_entries_.empty()) {
     // Add the cross-origin white list entries.

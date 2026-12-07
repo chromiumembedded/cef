@@ -1,8 +1,8 @@
 diff --git ui/accessibility/platform/ax_platform_node_win.cc ui/accessibility/platform/ax_platform_node_win.cc
-index 88c2f6b9c2dd81035d89be3da3832bc9f6dfc28e..d1b0bd2874e9f1aee2d5277bd6b18a547050e115 100644
+index 99a50aff7b604461cb96da9f34b44725780d4cae..3830a8b3811a1f0fa4d45d37aeff32ec65d12ef1 100644
 --- ui/accessibility/platform/ax_platform_node_win.cc
 +++ ui/accessibility/platform/ax_platform_node_win.cc
-@@ -1685,6 +1685,10 @@ IFACEMETHODIMP AXPlatformNodeWin::accLocation(LONG* physical_pixel_left,
+@@ -1684,6 +1684,10 @@ IFACEMETHODIMP AXPlatformNodeWin::accLocation(LONG* physical_pixel_left,
    AXPlatform::GetInstance().SetMsaaActive();
    AXPlatform::GetInstance().OnMinimalPropertiesUsed();
  

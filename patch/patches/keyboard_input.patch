@@ -15,10 +15,10 @@ index 37987870606d5d06f6029813b0b53dc1546089b6..c9ed70f6384503488e64331df03a15a4
  
  class COMPONENT_EXPORT(INPUT) WebMouseEventBuilder {
 diff --git components/input/web_input_event_builders_mac.mm components/input/web_input_event_builders_mac.mm
-index 79f42d45693bd8ac5404bce7f203a4ba3b24839a..4178c7ac1d226aaace3f7b9d10243a81633a428c 100644
+index 670e1447af8471103b96e5467014423b5b6ac8a2..4712b212ebd42d72b8e62efc6892a306a6dc0b07 100644
 --- components/input/web_input_event_builders_mac.mm
 +++ components/input/web_input_event_builders_mac.mm
-@@ -266,7 +266,8 @@ blink::WebInputEvent::Type GesturePinchInputEventTypeFromPhase(
+@@ -266,7 +266,8 @@ bool IsSystemKeyEvent(const blink::WebKeyboardEvent& event) {
  
  }  // namespace
  
@@ -28,7 +28,7 @@ index 79f42d45693bd8ac5404bce7f203a4ba3b24839a..4178c7ac1d226aaace3f7b9d10243a81
    ui::ComputeEventLatencyOS(base::apple::OwnedNSEvent(event));
  
    ui::DomCode dom_code = ui::DomCodeFromNSEvent(event);
-@@ -307,7 +308,7 @@ blink::WebKeyboardEvent WebKeyboardEventBuilder::Build(NSEvent* event) {
+@@ -307,7 +308,7 @@ bool IsSystemKeyEvent(const blink::WebKeyboardEvent& event) {
  
    result.native_key_code = [event keyCode];
    result.dom_code = static_cast<int>(dom_code);
@@ -38,15 +38,14 @@ index 79f42d45693bd8ac5404bce7f203a4ba3b24839a..4178c7ac1d226aaace3f7b9d10243a81
    NSString* unmodified_str = UnmodifiedTextFromEvent(event);
  
 diff --git ui/events/keycodes/keyboard_code_conversion_mac.h ui/events/keycodes/keyboard_code_conversion_mac.h
-index edd1b216cf804bc2efc61aee71824fbdc934b872..c8fa822a46958717ce290e954a237cc399e110a1 100644
+index d0d9234dfbd69264b9824c7f9a90fdbc82a7ff36..f0293e473144745b7f9b829fe285c8498c1b04e5 100644
 --- ui/events/keycodes/keyboard_code_conversion_mac.h
 +++ ui/events/keycodes/keyboard_code_conversion_mac.h
-@@ -54,14 +54,19 @@ EVENTS_BASE_EXPORT KeyboardCode KeyboardCodeFromNSEvent(NSEvent* event);
- 
+@@ -55,14 +55,18 @@ EVENTS_BASE_EXPORT KeyboardCode KeyboardCodeFromNSEvent(NSEvent* event);
  EVENTS_BASE_EXPORT std::tuple<UniChar, bool> NsKeyCodeAndModifiersToCharacter(
      unsigned short key_code,
--    int modifiers);
-+    int modifiers,
+     int modifiers,
+-    TISInputSourceRef input_source = nullptr);
 +    TISInputSourceRef input_source = nullptr,
 +    int keyboard_type = -1);
  
@@ -56,88 +55,80 @@ index edd1b216cf804bc2efc61aee71824fbdc934b872..c8fa822a46958717ce290e954a237cc3
  // mapping and the callee should may wish to convert this to
  // |DomKey::UNIDENTIFIED| before handing the value off.
 -EVENTS_BASE_EXPORT DomKey DomKeyFromNSEvent(NSEvent* event);
-+EVENTS_BASE_EXPORT DomKey DomKeyFromNSEvent(
-+    NSEvent* event,
-+    TISInputSourceRef input_source = nullptr,
-+    int keyboard_type = -1);
++EVENTS_BASE_EXPORT DomKey
++DomKeyFromNSEvent(NSEvent* event,
++                  TISInputSourceRef input_source = nullptr,
++                  int keyboard_type = -1);
  
  // Map |key_code| to a unicode char based on the params provided.
  EVENTS_BASE_EXPORT UniChar
 diff --git ui/events/keycodes/keyboard_code_conversion_mac.mm ui/events/keycodes/keyboard_code_conversion_mac.mm
-index 133fc8f1f5e8c01d7a1783714e040ae8c3789dc8..dea9322f3b6d2392c756ca92272ebd85d22a3849 100644
+index 5f2bb138e6bbd72f59a552c5c88c159f6769ee43..688e740cd79b45a177fefa4c6d5f4599cf91b038 100644
 --- ui/events/keycodes/keyboard_code_conversion_mac.mm
 +++ ui/events/keycodes/keyboard_code_conversion_mac.mm
-@@ -243,7 +243,9 @@ char32_t ReadLastUnicodeCharacter(NSString* characters) {
- // NsKeyCodeAndModifiersToCharacter() is efficient (around 6E-4 ms).
+@@ -244,7 +244,8 @@ char32_t ReadLastUnicodeCharacter(NSString* characters) {
  std::tuple<UniChar, bool> NsKeyCodeAndModifiersToCharacter(
      unsigned short key_code,
--    int modifiers) {
-+    int modifiers,
-+    TISInputSourceRef source,
+     int modifiers,
+-    TISInputSourceRef input_source) {
++    TISInputSourceRef input_source,
 +    int keyboard_type) {
    // Convert NSEvent modifiers to format UCKeyTranslate accepts. See docs
    // on UCKeyTranslate for more info.
    int unicode_modifiers = 0;
-@@ -263,17 +265,22 @@ std::tuple<UniChar, bool> NsKeyCodeAndModifiersToCharacter(
-   UInt32 modifier_key_state = (unicode_modifiers >> 8) & 0xFF;
- 
-   UInt32 dead_key_state = 0;
--  base::apple::ScopedCFTypeRef<TISInputSourceRef> input_source(
--      TISCopyCurrentKeyboardLayoutInputSource());
-+  base::apple::ScopedCFTypeRef<TISInputSourceRef> detected_source;
-+  if (!source) {
-+    detected_source.reset(TISCopyCurrentKeyboardLayoutInputSource());
-+    source = detected_source.get();
-+  }
-+  const auto native_keyboard_type = keyboard_type < 0 ? LMGetKbdLast()
-+                                                     : keyboard_type;
+@@ -269,15 +270,17 @@ char32_t ReadLastUnicodeCharacter(NSString* characters) {
+     current_input_source.reset(TISCopyCurrentKeyboardLayoutInputSource());
+     input_source = current_input_source.get();
+   }
++  const auto native_keyboard_type =
++      keyboard_type < 0 ? LMGetKbdLast() : keyboard_type;
    UniChar translated_char = TranslatedUnicodeCharFromKeyCode(
--      input_source.get(), static_cast<UInt16>(key_code), kUCKeyActionDown,
+       input_source, static_cast<UInt16>(key_code), kUCKeyActionDown,
 -      modifier_key_state, LMGetKbdLast(), &dead_key_state);
-+      source, static_cast<UInt16>(key_code), kUCKeyActionDown,
 +      modifier_key_state, native_keyboard_type, &dead_key_state);
  
    bool is_dead_key = dead_key_state != 0;
    if (is_dead_key) {
      translated_char = TranslatedUnicodeCharFromKeyCode(
--        input_source.get(), static_cast<UInt16>(kVK_Space), kUCKeyActionDown, 0,
+         input_source, static_cast<UInt16>(kVK_Space), kUCKeyActionDown, 0,
 -        LMGetKbdLast(), &dead_key_state);
-+        source, static_cast<UInt16>(kVK_Space), kUCKeyActionDown, 0,
 +        native_keyboard_type, &dead_key_state);
    }
  
    return {translated_char, is_dead_key};
-@@ -840,7 +847,8 @@ DomCode DomCodeFromNSEvent(NSEvent* event) {
+@@ -846,7 +849,9 @@ DomCode DomCodeFromNSEvent(NSEvent* event) {
  //  5. Return key as the key attribute value for this key event.
  //
  // Taken from https://w3c.github.io/uievents-key/#selecting-key-attribute-values
 -DomKey DomKeyFromNSEvent(NSEvent* event) {
-+DomKey DomKeyFromNSEvent(NSEvent* event, TISInputSourceRef input_source,
-+                       int keyboard_type) {
++DomKey DomKeyFromNSEvent(NSEvent* event,
++                         TISInputSourceRef input_source,
++                         int keyboard_type) {
    switch (event.type) {
      case NSEventTypeKeyDown:
      case NSEventTypeKeyUp: {
-@@ -854,7 +862,8 @@ DomKey DomKeyFromNSEvent(NSEvent* event) {
+@@ -859,8 +864,8 @@ DomKey DomKeyFromNSEvent(NSEvent* event) {
+ 
        // Step pre-3. Not specified in the spec, but we need special handling for
        // dead keys in macOS.
-       auto [maybe_dead_key, is_dead_key] =
+-      auto [maybe_dead_key, is_dead_key] =
 -          NsKeyCodeAndModifiersToCharacter(event.keyCode, event.modifierFlags);
-+          NsKeyCodeAndModifiersToCharacter(event.keyCode, event.modifierFlags,
-+                                          input_source, keyboard_type);
++      auto [maybe_dead_key, is_dead_key] = NsKeyCodeAndModifiersToCharacter(
++          event.keyCode, event.modifierFlags, input_source, keyboard_type);
        if (is_dead_key) {
          return DomKey::DeadKeyFromCombiningCharacter(maybe_dead_key);
        }
-@@ -880,7 +889,8 @@ DomKey DomKeyFromNSEvent(NSEvent* event) {
+@@ -886,7 +891,8 @@ DomKey DomKeyFromNSEvent(NSEvent* event) {
        // removed except for glyph modifier keys.
        if ((event.modifierFlags & kGlyphModifiers) != event.modifierFlags) {
          character = std::get<UniChar>(NsKeyCodeAndModifiersToCharacter(
 -            event.keyCode, event.modifierFlags & kGlyphModifiers));
-+            event.keyCode, event.modifierFlags & kGlyphModifiers,
-+            input_source, keyboard_type));
++            event.keyCode, event.modifierFlags & kGlyphModifiers, input_source,
++            keyboard_type));
        }
        if (IsDomKeyUnicodeCharacter(character)) {
          return DomKeyFromNsCharCode(character);
-@@ -894,7 +904,7 @@ DomKey DomKeyFromNSEvent(NSEvent* event) {
+@@ -900,7 +906,7 @@ DomKey DomKeyFromNSEvent(NSEvent* event) {
        return DomKeyFromKeyCode(event.keyCode);
      }
      default:
@@ -147,10 +138,10 @@ index 133fc8f1f5e8c01d7a1783714e040ae8c3789dc8..dea9322f3b6d2392c756ca92272ebd85
  }
  
 diff --git ui/events/keycodes/platform_key_map_win.cc ui/events/keycodes/platform_key_map_win.cc
-index 4846ee2c509626a22e0daed202508c329f15d2f3..ed9dfe448efc9c866d39b07d1587fa64fb3f5c2f 100644
+index 2f5414c47f663ebab8d61d8024bead75d34e185b..54d86ea46759cb6cc2ad14ad3255eef9c007044a 100644
 --- ui/events/keycodes/platform_key_map_win.cc
 +++ ui/events/keycodes/platform_key_map_win.cc
-@@ -270,6 +270,11 @@ PlatformKeyMap::PlatformKeyMap(HKL layout) {
+@@ -273,6 +273,11 @@ PlatformKeyMap::PlatformKeyMap(HKL layout) {
    UpdateLayout(layout);
  }
  

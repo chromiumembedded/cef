@@ -171,10 +171,10 @@ index cd235694d9b25449926daf8b86fad4683035a806..e2dd855d6a39b4f59c8b0ea57fd8e142
      DCHECK_EQ(parent_view, host->GetHostView());
      std::unique_ptr<ModalDialogHostObserver> observer =
 diff --git components/constrained_window/native_web_contents_modal_dialog_manager_views.cc components/constrained_window/native_web_contents_modal_dialog_manager_views.cc
-index f989d38c439dc3d4c38d1f15bcd2ad13bc2206b2..848baa849a6201274d09fdc9d672ce8ec0050f99 100644
+index d6a4e8f1360013d30c6b1cbf21b07de7bdb9b4a6..36fff71c169648aa79d8bcc957d29420856fd464 100644
 --- components/constrained_window/native_web_contents_modal_dialog_manager_views.cc
 +++ components/constrained_window/native_web_contents_modal_dialog_manager_views.cc
-@@ -190,9 +190,20 @@ void NativeWebContentsModalDialogManagerViews::HostChanged(
+@@ -187,9 +187,20 @@ void NativeWebContentsModalDialogManagerViews::HostChanged(
    if (host_) {
      host_->AddObserver(this);
  
@@ -216,7 +216,7 @@ index a1410173b87559db21104cc5012f2a28ad760d3c..866e555f39427dc5eca20a072272157e
    virtual gfx::Point GetDialogPosition(const gfx::Size& size) = 0;
  
 diff --git ui/views/window/dialog_delegate.cc ui/views/window/dialog_delegate.cc
-index b1149cc27193740404e31508b63b91c782038504..2193cc413038565fb1b4b0dad86c94b53a175953 100644
+index badf0a72adf4444afd7574418148f1b250dc331b..6cd25e5a94be3aabbda027164eadc3dba39b579a 100644
 --- ui/views/window/dialog_delegate.cc
 +++ ui/views/window/dialog_delegate.cc
 @@ -108,10 +108,12 @@ DialogDelegate::DialogDelegate() {
@@ -284,10 +284,10 @@ index b1149cc27193740404e31508b63b91c782038504..2193cc413038565fb1b4b0dad86c94b5
    // Web-modal (ui::mojom::ModalType::kChild) dialogs with parents are marked as
    // child widgets to prevent top-level window behavior (independent movement,
 diff --git ui/views/window/dialog_delegate.h ui/views/window/dialog_delegate.h
-index 54331d0064b9275c74b7971c11eac66390f74474..35a9be1f1564e0b9c299ae3e2d67cc6164dbcc6e 100644
+index 4b6c2b63ee3d1b7239e5242b848cc873280ec631..155f3e20cae88f692421dbdd715e77a2333cb10c 100644
 --- ui/views/window/dialog_delegate.h
 +++ ui/views/window/dialog_delegate.h
-@@ -303,13 +303,18 @@ class VIEWS_EXPORT DialogDelegate : public WidgetDelegate {
+@@ -302,13 +302,18 @@ class VIEWS_EXPORT DialogDelegate : public WidgetDelegate {
    // WidgetDelegate::SetOwnedByWidget().
    static Widget* CreateDialogWidget(std::unique_ptr<WidgetDelegate> delegate,
                                      gfx::NativeWindow context,
@@ -309,7 +309,7 @@ index 54331d0064b9275c74b7971c11eac66390f74474..35a9be1f1564e0b9c299ae3e2d67cc61
  
    // Returns the dialog widget InitParams for a given |context| or |parent|.
    // If |bounds| is not empty, used to initially place the dialog, otherwise
-@@ -317,7 +322,9 @@ class VIEWS_EXPORT DialogDelegate : public WidgetDelegate {
+@@ -316,7 +321,9 @@ class VIEWS_EXPORT DialogDelegate : public WidgetDelegate {
    static Widget::InitParams GetDialogWidgetInitParams(WidgetDelegate* delegate,
                                                        gfx::NativeWindow context,
                                                        gfx::NativeView parent,

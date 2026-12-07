@@ -1,5 +1,5 @@
 diff --git content/browser/child_process_launcher_helper_linux.cc content/browser/child_process_launcher_helper_linux.cc
-index 230b4d7c7b5c74fe374e7e26bd4df4be2faaf7fa..d78b75691402597471a2d55fdc003061cfe606fd 100644
+index 84c3f31bfa5d9207a4cba5f826379ccea868b3d3..6e42cc6eca41ebd7f663199521f38614d0d1f90b 100644
 --- content/browser/child_process_launcher_helper_linux.cc
 +++ content/browser/child_process_launcher_helper_linux.cc
 @@ -193,7 +193,7 @@ ZygoteCommunication* ChildProcessLauncherHelper::GetZygoteForLaunch() {

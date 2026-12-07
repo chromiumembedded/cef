@@ -1087,7 +1087,8 @@ void InterceptedRequest::ContinueToBeforeRedirect(
   if (request_.trusted_params) {
     request_.trusted_params->isolation_info =
         request_.trusted_params->isolation_info.CreateForRedirect(
-            url::Origin::Create(request_.url));
+            url::Origin::Create(request_.url),
+            request_.update_first_party_url_on_redirect);
   }
 
   // Remove existing Cookie headers. They may be re-added after Restart().
@@ -1590,6 +1591,13 @@ void ProxyURLLoaderFactory::Clone(
     mojo::PendingReceiver<network::mojom::URLLoaderFactory> factory) {
   CEF_REQUIRE_IOT();
   proxy_receivers_.Add(this, std::move(factory));
+}
+
+void ProxyURLLoaderFactory::OnLoaderFailedWithRemoteEndpoint(
+    int32_t request_id,
+    const net::IPEndPoint& remote_endpoint) {
+  // Informational notification only. CEF does not expose failed-request
+  // endpoints; failure handling proceeds through URLLoaderClient::OnComplete().
 }
 
 void ProxyURLLoaderFactory::OnLoaderCreated(

@@ -1,8 +1,8 @@
 diff --git chrome/browser/ui/autofill/address_bubbles_controller.cc chrome/browser/ui/autofill/address_bubbles_controller.cc
-index f422e81db87d9c62c03651ace737f7bc6ceb05eb..84a8ec11d14b84605550a23f9b893194e88684c9 100644
+index 6afb315f3869f4d84315cab27cc610c6ac829baf..7b96b440f3ccc469bd96144f4fdf858c6d353ef4 100644
 --- chrome/browser/ui/autofill/address_bubbles_controller.cc
 +++ chrome/browser/ui/autofill/address_bubbles_controller.cc
-@@ -55,11 +55,15 @@ AutofillBubbleBase* ShowSaveBubble(
+@@ -54,11 +54,15 @@ AutofillBubbleBase* ShowSaveBubble(
      content::WebContents* web_contents,
      bool shown_by_user_gesture,
      base::WeakPtr<AddressBubbleControllerDelegate> delegate) {
@@ -20,7 +20,7 @@ index f422e81db87d9c62c03651ace737f7bc6ceb05eb..84a8ec11d14b84605550a23f9b893194
        ->ShowSaveAddressProfileBubble(web_contents, std::move(controller),
                                       shown_by_user_gesture);
  }
-@@ -70,10 +74,14 @@ AutofillBubbleBase* ShowUpdateBubble(
+@@ -69,10 +73,14 @@ AutofillBubbleBase* ShowUpdateBubble(
      content::WebContents* web_contents,
      bool shown_by_user_gesture,
      base::WeakPtr<AddressBubbleControllerDelegate> delegate) {
@@ -37,10 +37,10 @@ index f422e81db87d9c62c03651ace737f7bc6ceb05eb..84a8ec11d14b84605550a23f9b893194
        ->ShowUpdateAddressProfileBubble(
            web_contents, std::move(update_controller), shown_by_user_gesture);
  }
-@@ -81,11 +89,15 @@ AutofillBubbleBase* ShowUpdateBubble(
- #if BUILDFLAG(ENABLE_DICE_SUPPORT)
- AutofillBubbleBase* ShowSignInPromo(content::WebContents* web_contents,
-                                     const AutofillProfile& autofill_profile) {
+@@ -83,14 +91,17 @@ AutofillBubbleBase* ShowSignInPromo(
+     content::WebContents* web_contents,
+     bool /*shown_by_user_gesture*/,
+     base::WeakPtr<AddressBubbleControllerDelegate> delegate) {
 +  auto browser_window =
 +      BrowserWindow::FindBrowserWindowWithWebContents(web_contents);
 +  if (!browser_window) {
@@ -50,43 +50,47 @@ index f422e81db87d9c62c03651ace737f7bc6ceb05eb..84a8ec11d14b84605550a23f9b893194
    // `BrowserWindowInterface` and use that instead.
 -  return BrowserWindow::FindBrowserWindowWithWebContents(web_contents)
 -      ->GetAutofillBubbleHandler()
--      ->ShowAddressSignInPromo(web_contents, autofill_profile);
+-      ->ShowAddressSignInPromo(
+-          web_contents, autofill_profile,
+-          base::BindOnce(&AddressBubbleControllerDelegate::OnBubbleClosed,
+-                         std::move(delegate)));
 +  return browser_window->GetAutofillBubbleHandler()->ShowAddressSignInPromo(
-+      web_contents, autofill_profile);
++      web_contents, autofill_profile,
++      base::BindOnce(&AddressBubbleControllerDelegate::OnBubbleClosed,
++                     std::move(delegate)));
  }
  #endif  // BUILDFLAG(ENABLE_DICE_SUPPORT)
  
-@@ -245,8 +257,6 @@ void AddressBubblesController::DoShowBubble() {
+@@ -249,7 +260,6 @@ AutofillBubbleBase* AddressBubblesController::DoShowBubble() {
  
-   SetBubbleView(*show_bubble_view_callback_.Run(
-       web_contents(), shown_by_user_gesture_, GetWeakPtr()));
--
--  CHECK(bubble_view());
+   AutofillBubbleBase* const bubble = show_bubble_view_callback_.Run(
+       web_contents(), shown_by_user_gesture_, GetWeakPtr());
+-  CHECK(bubble);
+   return bubble;
  }
  
- BubbleType AddressBubblesController::GetBubbleType() const {
-@@ -313,10 +323,13 @@ void AddressBubblesController::SetUpBubble(
+@@ -322,10 +332,12 @@ void AddressBubblesController::SetUpBubble(
  }
  
  void AddressBubblesController::MaybeShowIOSDektopAddressPromo() {
+-  BrowserWindowInterface* browser =
+-      BrowserWindow::FindBrowserWindowWithWebContents(web_contents())
+-          ->AsBrowserView()
+-          ->browser();
 +  auto browser_window =
 +      BrowserWindow::FindBrowserWindowWithWebContents(web_contents());
 +  if (!browser_window) {
 +    return;
 +  }
-   BrowserWindowInterface* browser =
--      BrowserWindow::FindBrowserWindowWithWebContents(web_contents())
--          ->AsBrowserView()
--          ->browser();
-+      browser_window->AsBrowserView()->browser();
++  BrowserWindowInterface* browser = browser_window->AsBrowserView()->browser();
  
    // Verify if user is eligible for iOS promo, and attempt showing if they are.
    ios_promos_utils::VerifyIOSPromoEligibility(
 diff --git chrome/browser/ui/autofill/payments/chrome_payments_autofill_client.cc chrome/browser/ui/autofill/payments/chrome_payments_autofill_client.cc
-index e635aba6a92a43fd3132e4b746ba1ee43f6cd9c2..191f2cc060023ab25bf7591e19b1911201c13ea5 100644
+index 5418283ea72eff4d8bb789317ed77ec6081d8160..06d0e411b332ffb08b38bb8943a8bd03df0e00a3 100644
 --- chrome/browser/ui/autofill/payments/chrome_payments_autofill_client.cc
 +++ chrome/browser/ui/autofill/payments/chrome_payments_autofill_client.cc
-@@ -1246,7 +1246,7 @@ bool ChromePaymentsAutofillClient::IsTabModalPopup() const {
+@@ -1228,7 +1228,7 @@ bool ChromePaymentsAutofillClient::IsTabModalPopup() const {
  #if !BUILDFLAG(IS_ANDROID)
    tabs::TabInterface* const tab_interface =
        tabs::TabInterface::MaybeGetFromContents(web_contents());
@@ -96,28 +100,17 @@ index e635aba6a92a43fd3132e4b746ba1ee43f6cd9c2..191f2cc060023ab25bf7591e19b19112
  #else
    return false;
 diff --git chrome/browser/ui/autofill/payments/save_card_bubble_controller_impl.cc chrome/browser/ui/autofill/payments/save_card_bubble_controller_impl.cc
-index 668600f97c242552bd85ee14299e18a81806ae7e..d56bf4cb1c7d31b497d3ff808c9da58f8eeeab7b 100644
+index 6831a97704fda88a504d68ce73758bbe7dedcbd0..5631d17d6d68974d6010d1e8739b89c90d6f484f 100644
 --- chrome/browser/ui/autofill/payments/save_card_bubble_controller_impl.cc
 +++ chrome/browser/ui/autofill/payments/save_card_bubble_controller_impl.cc
-@@ -900,7 +900,9 @@ SaveCardBubbleControllerImpl::GetAutofillBubbleHandler() {
-     return nullptr;
-   }
-   BrowserWindowInterface* browser = tab->GetBrowserWindowInterface();
--  CHECK(browser);
-+  if (!browser) {
-+    return nullptr;
-+  }
-   return AutofillBubbleHandler::Get(browser->GetUnownedUserDataHost());
- }
- 
-@@ -910,7 +912,9 @@ void SaveCardBubbleControllerImpl::DoShowBubble() {
+@@ -871,7 +871,9 @@ AutofillBubbleBase* SaveCardBubbleControllerImpl::DoShowBubble() {
    }
  
    AutofillBubbleHandler* autofill_bubble_handler = GetAutofillBubbleHandler();
 -  CHECK(autofill_bubble_handler);
 +  if (!autofill_bubble_handler) {
-+    return;
++    return nullptr;
 +  }
+   AutofillBubbleBase* bubble = nullptr;
    if (current_bubble_type_ == PaymentsBubbleType::kUploadComplete) {
-     SetBubbleView(*autofill_bubble_handler->ShowSaveCardConfirmationBubble(
-         web_contents(), this));
+     bubble = autofill_bubble_handler->ShowSaveCardConfirmationBubble(

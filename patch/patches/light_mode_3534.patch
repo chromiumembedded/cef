@@ -32,10 +32,10 @@ index daecebb5070705c1eb5281a3a7df4ace6b89c119..aed51c2e6b06e3527bd6c2003e4b6a82
    return (dark_mode_support.allow_dark_mode_for_app ||
            dark_mode_support.set_preferred_app_mode) &&
 diff --git chrome/browser/ui/views/chrome_browser_main_extra_parts_views_linux.cc chrome/browser/ui/views/chrome_browser_main_extra_parts_views_linux.cc
-index 65d9f24b665a1f244a759f1dc51e30adc13090df..9447b849d1f7ba5125c92616f7093549c662030e 100644
+index 0537a4d1443bc690abe2acb3151c5083840c715c..c74a1411119aed3998d13dcb7d454f804501e122 100644
 --- chrome/browser/ui/views/chrome_browser_main_extra_parts_views_linux.cc
 +++ chrome/browser/ui/views/chrome_browser_main_extra_parts_views_linux.cc
-@@ -69,7 +69,10 @@ void ChromeBrowserMainExtraPartsViewsLinux::ToolkitInitialized() {
+@@ -86,7 +86,10 @@ void ChromeBrowserMainExtraPartsViewsLinux::ToolkitInitialized() {
  #endif
  
  #if BUILDFLAG(USE_DBUS)
@@ -48,7 +48,7 @@ index 65d9f24b665a1f244a759f1dc51e30adc13090df..9447b849d1f7ba5125c92616f7093549
  }
  
 diff --git ui/native_theme/native_theme.cc ui/native_theme/native_theme.cc
-index 412c163a231ba7b70930acb84e7921bffcbbda17..190b7584c45dbef5e2b5791bbeb2a37cd8937cf6 100644
+index 02e2c039e8385638f38eb0ca24a65036446b93d3..7bc14d8b60474a8d87737ba3b7fad01b867bab5e 100644
 --- ui/native_theme/native_theme.cc
 +++ ui/native_theme/native_theme.cc
 @@ -70,7 +70,10 @@ PreferredColorSchemeOverride() {

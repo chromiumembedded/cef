@@ -245,7 +245,7 @@ void CefVideoConsumerOSR::OnFrameCaptured(
 
   // The SkBitmap's pixels will be marked as immutable, but the installPixels()
   // API requires a non-const pointer. So, cast away the const.
-  void* const pixels = const_cast<void*>(mapping.memory());
+  void* const pixels = const_cast<uint8_t*>(mapping.data());
 
   view_->OnPaint(damage_rect, info->coded_size, pixels);
 }

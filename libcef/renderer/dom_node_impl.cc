@@ -97,6 +97,8 @@ cef_dom_form_control_type_t GetCefFormControlType(FormControlType type) {
       return DOM_FORM_CONTROL_TYPE_SELECT_MULTIPLE;
     case FormControlType::kTextArea:
       return DOM_FORM_CONTROL_TYPE_TEXT_AREA;
+    case FormControlType::kRangeGroup:
+      return DOM_FORM_CONTROL_TYPE_RANGE_GROUP;
   }
   return DOM_FORM_CONTROL_TYPE_UNSUPPORTED;
 }

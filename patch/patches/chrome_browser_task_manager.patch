@@ -1,8 +1,8 @@
 diff --git chrome/browser/task_manager/sampling/task_manager_impl.cc chrome/browser/task_manager/sampling/task_manager_impl.cc
-index e87fcd191a32c5dae34efe16f312824755b9e874..a66f59d01f3829b38349c88a38ab7d34c0ca7444 100644
+index a5f88ea5962481b91621e4f337601c3e863bbc7a..abf99fa2711f06aeb3c8e4da1f368e8fc9352f14 100644
 --- chrome/browser/task_manager/sampling/task_manager_impl.cc
 +++ chrome/browser/task_manager/sampling/task_manager_impl.cc
-@@ -713,6 +713,11 @@ void TaskManagerImpl::StopUpdating() {
+@@ -716,6 +716,11 @@ void TaskManagerImpl::StopUpdating() {
  
    is_running_ = false;
  

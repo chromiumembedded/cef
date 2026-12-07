@@ -53,7 +53,7 @@ base::ReadOnlySharedMemoryRegion CreateSharedMemoryRegion(
 #endif
     auto mapped_region = base::ReadOnlySharedMemoryRegion::Create(byte_size);
     if (mapped_region.IsValid()) {
-      memcpy(mapped_region.mapping.memory(), string.data(), byte_size);
+      memcpy(mapped_region.mapping.data(), string.data(), byte_size);
       region = std::move(mapped_region.region);
     }
   }

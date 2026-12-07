@@ -130,7 +130,7 @@ index 7d1beedfffbfdd34323cfb749bec83187b54778e..d4c79e26e51deb9a32fb9649a1c21a18
    // Factory for the creating refs in callbacks.
    base::WeakPtrFactory<VersionHandler> weak_ptr_factory_{this};
 diff --git chrome/browser/ui/webui/version/version_ui.cc chrome/browser/ui/webui/version/version_ui.cc
-index 7a9234630b90fce67d4e9e51f03c786355141f9d..1476e05e16eb056f0cecd622e0ccecf9bcb1d88d 100644
+index d550d79b12f58df464d5918f35e3dc43f4a28888..797bc7ce3c2cd2e4948aa0b2b65c0f8c56d43e2c 100644
 --- chrome/browser/ui/webui/version/version_ui.cc
 +++ chrome/browser/ui/webui/version/version_ui.cc
 @@ -19,6 +19,7 @@
@@ -138,7 +138,7 @@ index 7a9234630b90fce67d4e9e51f03c786355141f9d..1476e05e16eb056f0cecd622e0ccecf9
  #include "base/time/time.h"
  #include "build/build_config.h"
 +#include "cef/libcef/features/features.h"
- #include "chrome/browser/browser_process_impl.h"
+ #include "chrome/browser/browser_process.h"
  #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/ui/webui/version/version_handler.h"
 @@ -69,6 +70,10 @@

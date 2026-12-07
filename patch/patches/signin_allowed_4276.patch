@@ -1,25 +1,25 @@
 diff --git chrome/browser/signin/account_consistency_mode_manager.cc chrome/browser/signin/account_consistency_mode_manager.cc
-index 04b273a20e8cfb5fd4ecf9081ba940f17848b905..5f52629953ad9fb56f0fda2a2f1c8908b15e06c9 100644
+index c41ff73f9e03ca5bb2d4b57c2e60fb28dc03ebad..9d2fcfe528c93f6e28123cee22dbc08d64bbf102 100644
 --- chrome/browser/signin/account_consistency_mode_manager.cc
 +++ chrome/browser/signin/account_consistency_mode_manager.cc
-@@ -12,6 +12,7 @@
- #include "base/metrics/histogram_macros.h"
+@@ -16,6 +16,7 @@
+ #include "base/notreached.h"
  #include "base/strings/string_util.h"
  #include "build/build_config.h"
 +#include "cef/libcef/features/features.h"
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/profiles/profile_attributes_storage.h"
-@@ -148,7 +149,8 @@ AccountConsistencyModeManager::~AccountConsistencyModeManager() = default;
+@@ -240,7 +241,8 @@ void AccountConsistencyModeManager::Shutdown() {
  // static
  void AccountConsistencyModeManager::RegisterProfilePrefs(
      user_prefs::PrefRegistrySyncable* registry) {
 -  registry->RegisterBooleanPref(prefs::kSigninAllowedOnNextStartup, true);
 +  registry->RegisterBooleanPref(prefs::kSigninAllowedOnNextStartup,
 +                                !BUILDFLAG(ENABLE_CEF));
+   registry->RegisterBooleanPref(prefs::kSigninAllowedOnNextStartupCache, true);
  }
  
- // static
 diff --git components/signin/internal/identity_manager/gaia_cookie_manager_service.cc components/signin/internal/identity_manager/gaia_cookie_manager_service.cc
 index 92b485477138bf1f69a99eee9307d15624338ba6..fa175ca5cd7afdcecf18ec6261e1c7cdbf6551cf 100644
 --- components/signin/internal/identity_manager/gaia_cookie_manager_service.cc

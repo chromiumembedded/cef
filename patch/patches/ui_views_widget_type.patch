@@ -1,5 +1,5 @@
 diff --git chrome/browser/ui/views/chrome_views_delegate_linux.cc chrome/browser/ui/views/chrome_views_delegate_linux.cc
-index c5808a079716b9b21039c0d30d7625a1ed6f26d4..2c9f04a07c16dba3d9af635ebd41679837becfa3 100644
+index 4835c7c9dda246379b887f7e34d302ad120964f5..0c4b3a3ff0f07ebfad6b41a7333d4fde4f5cc3ee 100644
 --- chrome/browser/ui/views/chrome_views_delegate_linux.cc
 +++ chrome/browser/ui/views/chrome_views_delegate_linux.cc
 @@ -87,6 +87,8 @@ NativeWidgetType GetNativeWidgetTypeForInitParams(

@@ -4,6 +4,7 @@
 
 #include "cef/libcef/browser/chrome/views/chrome_browser_widget.h"
 
+#include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "cef/libcef/browser/chrome/browser_util.h"
 #include "cef/libcef/browser/chrome/chrome_browser_host_impl.h"
@@ -17,6 +18,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/unload_controller.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "ui/views/views_features.h"
 
 #if BUILDFLAG(IS_MAC)
 #include "cef/libcef/browser/views/native_widget_mac.h"
@@ -72,6 +74,8 @@ void ChromeBrowserWidget::Init(BrowserView* browser_view, Browser* browser) {
 void ChromeBrowserWidget::Initialized() {
   initialized_ = true;
 
+  const auto* old_theme = GetNativeTheme();
+
   // Based on BrowserWidget::InitBrowserWidget.
   // This is the first call that will trigger theme-related client callbacks.
 #if BUILDFLAG(IS_LINUX)
@@ -81,6 +85,14 @@ void ChromeBrowserWidget::Initialized() {
   // Calls ThemeChanged().
   SetNativeTheme(ui::NativeTheme::GetInstanceForNativeUi());
 #endif
+
+  // CEF suppresses theme callbacks during Widget::Init(). Deliver the initial
+  // notification if SetNativeTheme skipped it because the theme is unchanged.
+  if (base::FeatureList::IsEnabled(
+          views::features::kSkipRedundantSetNativeThemeUpdate) &&
+      old_theme == GetNativeTheme()) {
+    ThemeChanged();
+  }
 }
 
 void ChromeBrowserWidget::AddAssociatedProfile(Profile* profile) {
@@ -243,10 +255,6 @@ void ChromeBrowserWidget::OnNativeWidgetDestroyed() {
     // Proceed with Browser-related object teardown. Order of destruction
     // is BrowserView, BrowserWidget (this), Browser.
 
-    // Release the unique_ptr reference that BrowserView holds to BrowserWidget
-    // as the BrowserView will be destroyed first.
-    browser_view()->DeleteBrowserWindow();
-
     // Destruction logic from BrowserWidget::OnNativeWidgetDestroyed.
     Browser* const browser = cef::BrowserForBWI(browser_view()->browser());
     auto* unload_controller = UnloadController::From(browser);
@@ -256,6 +264,12 @@ void ChromeBrowserWidget::OnNativeWidgetDestroyed() {
     // Invoke the pre-window-destruction lifecycle hook before the BrowserView
     // and BrowserWidget are destroyed.
     browser->GetFeatures().TearDownPreBrowserWindowDestruction();
+
+    // Release the unique_ptr reference that BrowserView holds to BrowserWidget
+    // as the BrowserView will be destroyed first. Keep this reference through
+    // OnWindowClosing above, which may rebuild session commands and query the
+    // BrowserView's window placement even after all tabs have closed.
+    browser_view()->DeleteBrowserWindow();
 
     // Release the unique_ptr reference that Browser holds to BrowserView
     // (BrowserWindow) as the BrowserView will be destroyed first.

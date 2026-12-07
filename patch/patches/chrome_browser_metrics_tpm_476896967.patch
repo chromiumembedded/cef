@@ -1,5 +1,5 @@
 diff --git chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc
-index f6cd1068db7d73b12e362c8cd96ba7e6d1e39c9e..a299142b8ae3907d7ce5cb2ad3ba3176861a1750 100644
+index 533fbc771499a3250c8e3c87ee9496bb5a92e9f5..6d882e5f5065689972a51aa8ac25f76f9096d828 100644
 --- chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc
 +++ chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc
 @@ -36,6 +36,7 @@
@@ -10,7 +10,7 @@ index f6cd1068db7d73b12e362c8cd96ba7e6d1e39c9e..a299142b8ae3907d7ce5cb2ad3ba3176
  #include "chrome/browser/about_flags.h"
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/buildflags.h"
-@@ -1181,6 +1182,7 @@ void ChromeBrowserMainExtraPartsMetrics::PostBrowserStart() {
+@@ -1167,6 +1168,7 @@ void ChromeBrowserMainExtraPartsMetrics::PostBrowserStart() {
  #endif  // BUILDFLAG(IS_WIN)
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
@@ -18,7 +18,7 @@ index f6cd1068db7d73b12e362c8cd96ba7e6d1e39c9e..a299142b8ae3907d7ce5cb2ad3ba3176
    // Deliberately delayed and sampled to avoid contending with early crypto and
    // DBSC operations right after startup. The measurement runs slow TPM
    // operations, which must not block shutdown.
-@@ -1194,6 +1196,7 @@ void ChromeBrowserMainExtraPartsMetrics::PostBrowserStart() {
+@@ -1180,6 +1182,7 @@ void ChromeBrowserMainExtraPartsMetrics::PostBrowserStart() {
                         unexportable_keys::GetDefaultConfig()),
          base::Seconds(45));
    }

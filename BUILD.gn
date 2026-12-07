@@ -1084,6 +1084,7 @@ source_set("libcef_static") {
     ]
 
     deps += [
+      "//chrome/app:startup_timestamps_win",
       "//chrome/browser/win/isolated_browser:isolated_browser_support",
       "//chrome/install_static:secondary_module",
       "//chrome/chrome_elf",
@@ -1127,7 +1128,6 @@ source_set("libcef_static") {
 
     if (use_dbus) {
       deps += [ "//dbus" ]
-      defines = [ "USE_DBUS" ]
     }
   }
 
@@ -1804,6 +1804,10 @@ libcef_sources_common = includes_common +
 libcef_deps_common = [
   ":libcef_static",
   ":libcef_test_support",
+]
+
+# These actions generate headers listed in libcef_sources_common.
+libcef_public_deps_common = [
   ":make_pack_header_resources",
   ":make_pack_header_strings",
   ":make_pack_header_command_ids",
@@ -1937,6 +1941,7 @@ if (is_mac) {
 
     sources = libcef_sources_common + includes_mac
 
+    public_deps = libcef_public_deps_common
     deps = libcef_deps_common + [
       ":cef_framework_cef_binaries",
       ":cef_framework_resources",
@@ -1982,6 +1987,7 @@ if (is_mac) {
 
     sources = libcef_sources_common
 
+    public_deps = libcef_public_deps_common
     deps = libcef_deps_common
 
     configs += [

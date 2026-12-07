@@ -241,8 +241,6 @@ cef_permission_request_types_t GetCefRequestType(
       return CEF_PERMISSION_TYPE_SENSORS;
     case permissions::RequestType::kStorageAccess:
       return CEF_PERMISSION_TYPE_STORAGE_ACCESS;
-    case permissions::RequestType::kTopLevelStorageAccess:
-      return CEF_PERMISSION_TYPE_TOP_LEVEL_STORAGE_ACCESS;
     case permissions::RequestType::kVrSession:
       return CEF_PERMISSION_TYPE_VR_SESSION;
     case permissions::RequestType::kWebAppInstallation:

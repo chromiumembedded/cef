@@ -620,10 +620,10 @@ bool TestFailed();
   GTEST_TEST_BOOLEAN_(__result, #condition, false, true, \
                       GTEST_NONFATAL_FAILURE_)
 
-#define V_EXPECT_FALSE(condition)                           \
-  __result = !!(condition);                                 \
-  __verify &= !__result;                                    \
-  GTEST_TEST_BOOLEAN_(!(__result), #condition, true, false, \
+#define V_EXPECT_FALSE(condition)                        \
+  __result = !!(condition);                              \
+  __verify &= !__result;                                 \
+  GTEST_TEST_BOOLEAN_(__result, #condition, true, false, \
                       GTEST_NONFATAL_FAILURE_)
 
 #endif  // CEF_TESTS_CEFTESTS_TEST_HANDLER_H_

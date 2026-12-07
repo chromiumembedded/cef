@@ -1,8 +1,8 @@
 diff --git ipc/ipc_mojo_bootstrap.cc ipc/ipc_mojo_bootstrap.cc
-index d0de2819d0b81671968105196e77e3e2ed557230..829519d4270f8cd724b8bc59d4946f333b407b9d 100644
+index 9fa30713ca5fd1b017c3c78417adc29572864938..9357f412f6d3e6c2b748f119c322ee925a61376b 100644
 --- ipc/ipc_mojo_bootstrap.cc
 +++ ipc/ipc_mojo_bootstrap.cc
-@@ -972,7 +972,8 @@ class ChannelAssociatedGroupController
+@@ -994,7 +994,8 @@ class ChannelAssociatedGroupController
            endpoint->disconnect_reason());
  
        base::AutoUnlock unlocker(lock_);
@@ -13,10 +13,10 @@ index d0de2819d0b81671968105196e77e3e2ed557230..829519d4270f8cd724b8bc59d4946f33
        endpoint->task_runner()->PostTask(
            FROM_HERE,
 diff --git mojo/public/cpp/bindings/associated_receiver.h mojo/public/cpp/bindings/associated_receiver.h
-index 7e0079e13ef7d2b5f3fbbe110cc5fda501434776..3705b270ed583039c3cc159ea7d037924395acd3 100644
+index 88080c90168128c5cb063d70ce51d0a7a88f56c2..3c1e43eda8059145e255bd6c5825e1559917b7e8 100644
 --- mojo/public/cpp/bindings/associated_receiver.h
 +++ mojo/public/cpp/bindings/associated_receiver.h
-@@ -51,6 +51,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) AssociatedReceiverBase {
+@@ -50,6 +50,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) AssociatedReceiverBase {
    void set_disconnect_handler(base::OnceClosure error_handler);
    void set_disconnect_with_reason_handler(
        ConnectionErrorWithReasonCallback error_handler);
@@ -25,7 +25,7 @@ index 7e0079e13ef7d2b5f3fbbe110cc5fda501434776..3705b270ed583039c3cc159ea7d03792
    void reset_on_disconnect();
  
    bool is_bound() const { return !!endpoint_client_; }
-@@ -161,6 +163,7 @@ class AssociatedReceiver : public internal::AssociatedReceiverBase {
+@@ -160,6 +162,7 @@ class AssociatedReceiver : public internal::AssociatedReceiverBase {
    // Like above but when invoked |handler| will receive additional metadata
    // about why the remote endpoint was closed, if provided.
    using AssociatedReceiverBase::set_disconnect_with_reason_handler;
@@ -34,10 +34,10 @@ index 7e0079e13ef7d2b5f3fbbe110cc5fda501434776..3705b270ed583039c3cc159ea7d03792
    // Resets this AssociatedReceiver on disconnect. Note that this replaces any
    // previously set disconnection handler. Must be called on a bound
 diff --git mojo/public/cpp/bindings/associated_remote.h mojo/public/cpp/bindings/associated_remote.h
-index 05257f8b06bbc17df0a2cd80ee1ca5b3bea81508..f70b18236dea18faa04c974c1514a4d2086782e8 100644
+index d67528844ffe179b4475362833620996ee7517aa..6da5d0604226526cb4ec0bb29c329ad303b3d3bc 100644
 --- mojo/public/cpp/bindings/associated_remote.h
 +++ mojo/public/cpp/bindings/associated_remote.h
-@@ -155,6 +155,11 @@ class AssociatedRemote {
+@@ -154,6 +154,11 @@ class AssociatedRemote {
      internal_state_.set_connection_error_with_reason_handler(
          std::move(handler));
    }
@@ -77,10 +77,10 @@ index ba6d81eaccbb608c89eb4571b564b32f61e49c00..e0542ae97760af7a10aa276656221877
  }  // namespace mojo
  
 diff --git mojo/public/cpp/bindings/connector.h mojo/public/cpp/bindings/connector.h
-index 3bd727735ea7065b90a1e7abeaa7c8699ce0ff0c..33e23da5edd3f2e21e531ed9a403168d980513fa 100644
+index 015f5af20be2a5a3b6eafb769ff15d0cd8edcc41..edcea09ba5afe32c7f2db44a5484001c23587a94 100644
 --- mojo/public/cpp/bindings/connector.h
 +++ mojo/public/cpp/bindings/connector.h
-@@ -150,6 +150,11 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) Connector : public MessageReceiver {
+@@ -115,6 +115,11 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) Connector : public MessageReceiver {
      return error_;
    }
  
@@ -92,8 +92,8 @@ index 3bd727735ea7065b90a1e7abeaa7c8699ce0ff0c..33e23da5edd3f2e21e531ed9a403168d
    // Starts receiving on the Connector's message pipe, allowing incoming
    // messages and error events to be dispatched. Once called, the Connector is
    // effectively bound to `task_runner`. Initialization methods like
-@@ -331,6 +336,7 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) Connector : public MessageReceiver {
-   std::optional<HandleSignalTracker> peer_remoteness_tracker_;
+@@ -288,6 +293,7 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) Connector : public MessageReceiver {
+   std::unique_ptr<SimpleWatcher> handle_watcher_;
  
    std::atomic<bool> error_ GUARDED_BY_CONTEXT(sequence_checker_);
 +  MojoResult handle_ready_result_ = MOJO_RESULT_OK;
@@ -101,7 +101,7 @@ index 3bd727735ea7065b90a1e7abeaa7c8699ce0ff0c..33e23da5edd3f2e21e531ed9a403168d
    bool enforce_errors_from_incoming_receiver_ = true;
  
 diff --git mojo/public/cpp/bindings/interface_endpoint_client.h mojo/public/cpp/bindings/interface_endpoint_client.h
-index c2054d4a013a5ac064735fcb84546aadcb42f5b1..7e93b109a6e91d7d7b14a5e05a21d089a3b819a7 100644
+index eb3d593df2583aa2a94a29c0c923b839fb36a1e9..87f091876c5138514464d24563f19ca1b9579201 100644
 --- mojo/public/cpp/bindings/interface_endpoint_client.h
 +++ mojo/public/cpp/bindings/interface_endpoint_client.h
 @@ -77,6 +77,7 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) InterfaceEndpointClient
@@ -128,7 +128,7 @@ index c2054d4a013a5ac064735fcb84546aadcb42f5b1..7e93b109a6e91d7d7b14a5e05a21d089
    }
  
    // Returns true if an error was encountered.
-@@ -163,7 +173,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) InterfaceEndpointClient
+@@ -164,7 +174,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) InterfaceEndpointClient
  
    // NOTE: |message| must have passed message header validation.
    bool HandleIncomingMessage(Message* message);
@@ -138,7 +138,7 @@ index c2054d4a013a5ac064735fcb84546aadcb42f5b1..7e93b109a6e91d7d7b14a5e05a21d089
  
    // The following methods send interface control messages.
    // They must only be called when the handle is not in pending association
-@@ -353,6 +364,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) InterfaceEndpointClient
+@@ -372,6 +383,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) InterfaceEndpointClient
  
    base::OnceClosure error_handler_;
    ConnectionErrorWithReasonCallback error_with_reason_handler_;
@@ -148,7 +148,7 @@ index c2054d4a013a5ac064735fcb84546aadcb42f5b1..7e93b109a6e91d7d7b14a5e05a21d089
  
    const scoped_refptr<base::SequencedTaskRunner> task_runner_;
 diff --git mojo/public/cpp/bindings/lib/associated_receiver.cc mojo/public/cpp/bindings/lib/associated_receiver.cc
-index 612c6db151ee5ac574430138fbf17bb345fdf45f..ecdadf38dd8146ec84d6192e1453abe8b8df9c4d 100644
+index 14cf8fd1dc903bb6beb0d6813d040ae4116e3fdd..44b22b00a6e40a998872153c3e2648b15929d81b 100644
 --- mojo/public/cpp/bindings/lib/associated_receiver.cc
 +++ mojo/public/cpp/bindings/lib/associated_receiver.cc
 @@ -57,6 +57,13 @@ void AssociatedReceiverBase::set_disconnect_with_reason_handler(
@@ -166,10 +166,10 @@ index 612c6db151ee5ac574430138fbf17bb345fdf45f..ecdadf38dd8146ec84d6192e1453abe8
    DCHECK(is_bound());
    set_disconnect_handler(
 diff --git mojo/public/cpp/bindings/lib/binding_state.cc mojo/public/cpp/bindings/lib/binding_state.cc
-index 00d47f62a4eeffdd9631a2fdbbf5ac55d14c7424..615358512fe05514eaa5d2d0ca0482357c5225e2 100644
+index f0f005c2bd232a7164d571e652df71639ba9fdf4..8287a5deff4d68412f37f8b240318dd20e11d5ed 100644
 --- mojo/public/cpp/bindings/lib/binding_state.cc
 +++ mojo/public/cpp/bindings/lib/binding_state.cc
-@@ -95,6 +95,13 @@ void BindingStateBase::set_connection_error_with_reason_handler(
+@@ -96,6 +96,13 @@ void BindingStateBase::set_connection_error_with_reason_handler(
        std::move(error_handler));
  }
  
@@ -184,10 +184,10 @@ index 00d47f62a4eeffdd9631a2fdbbf5ac55d14c7424..615358512fe05514eaa5d2d0ca048235
    return base::BindOnce(
        [](ReportBadMessageCallback inner_callback,
 diff --git mojo/public/cpp/bindings/lib/binding_state.h mojo/public/cpp/bindings/lib/binding_state.h
-index c7569792a1216ccfe89b7e2ec3bfdd1ed8fec650..fbd271614270b9916808403946aa13dc9614a987 100644
+index fd68faaa59e7725abaa3db89320903057a7458f7..56719f988c4ca1e9553c92fea927a07fc0d8a3c0 100644
 --- mojo/public/cpp/bindings/lib/binding_state.h
 +++ mojo/public/cpp/bindings/lib/binding_state.h
-@@ -61,6 +61,9 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) BindingStateBase {
+@@ -63,6 +63,9 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) BindingStateBase {
    void set_connection_error_with_reason_handler(
        ConnectionErrorWithReasonCallback error_handler);
  
@@ -198,10 +198,10 @@ index c7569792a1216ccfe89b7e2ec3bfdd1ed8fec650..fbd271614270b9916808403946aa13dc
  
    MessagePipeHandle handle() const {
 diff --git mojo/public/cpp/bindings/lib/connector.cc mojo/public/cpp/bindings/lib/connector.cc
-index e6c35737a21f550ca926d7a408be8f9fe3f989ae..d90a732eef461e7aa735fb78ffc28660e1ecb1ec 100644
+index ce19c91f776f1f4588b0bca3c952e6401b0f4c41..9ca2ea47e6c1e4359eeaa18f86fd9fb9a51692d8 100644
 --- mojo/public/cpp/bindings/lib/connector.cc
 +++ mojo/public/cpp/bindings/lib/connector.cc
-@@ -417,6 +417,8 @@ void Connector::OnSyncHandleWatcherHandleReady(const char* interface_name,
+@@ -366,6 +366,8 @@ void Connector::OnSyncHandleWatcherHandleReady(const char* interface_name,
  void Connector::OnHandleReadyInternal(MojoResult result) {
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
  
@@ -211,10 +211,10 @@ index e6c35737a21f550ca926d7a408be8f9fe3f989ae..d90a732eef461e7aa735fb78ffc28660
      // No more messages on the pipe and the peer is closed.
      HandleError(false /* force_pipe_reset */, false /* force_async_handler */);
 diff --git mojo/public/cpp/bindings/lib/interface_endpoint_client.cc mojo/public/cpp/bindings/lib/interface_endpoint_client.cc
-index af78709f942017e59286d37784dcdaf373efa4be..f6a659548439f941d60361eb2e441be78f9963b2 100644
+index 7c5c8017c06ba05cd7c93ad7af133752eb4d94b3..15b92f40aaa110447bd43e4c591b55c80acc3215 100644
 --- mojo/public/cpp/bindings/lib/interface_endpoint_client.cc
 +++ mojo/public/cpp/bindings/lib/interface_endpoint_client.cc
-@@ -653,7 +653,8 @@ bool InterfaceEndpointClient::HandleIncomingMessage(Message* message) {
+@@ -663,7 +663,8 @@ bool InterfaceEndpointClient::HandleIncomingMessage(Message* message) {
  }
  
  void InterfaceEndpointClient::NotifyError(
@@ -224,7 +224,7 @@ index af78709f942017e59286d37784dcdaf373efa4be..f6a659548439f941d60361eb2e441be7
    TRACE_EVENT("toplevel", "Closed mojo endpoint",
                [&](perfetto::EventContext& ctx) {
                  auto* info = ctx.event()->set_chrome_mojo_event_info();
-@@ -690,6 +691,14 @@ void InterfaceEndpointClient::NotifyError(
+@@ -700,6 +701,14 @@ void InterfaceEndpointClient::NotifyError(
      } else {
        std::move(error_with_reason_handler_).Run(0, std::string());
      }
@@ -239,7 +239,7 @@ index af78709f942017e59286d37784dcdaf373efa4be..f6a659548439f941d60361eb2e441be7
    }
  }
  
-@@ -834,7 +843,8 @@ void InterfaceEndpointClient::OnAssociationEvent(
+@@ -865,7 +874,8 @@ void InterfaceEndpointClient::OnAssociationEvent(
      task_runner_->PostTask(FROM_HERE,
                             base::BindOnce(&InterfaceEndpointClient::NotifyError,
                                            weak_ptr_factory_.GetWeakPtr(),
@@ -250,10 +250,10 @@ index af78709f942017e59286d37784dcdaf373efa4be..f6a659548439f941d60361eb2e441be7
  }
  
 diff --git mojo/public/cpp/bindings/lib/interface_ptr_state.cc mojo/public/cpp/bindings/lib/interface_ptr_state.cc
-index ee16dc4ed26c1c349b9668aa4f725617819f6178..0b89d17bbd639bd570ecc19e79a126fce35c3a41 100644
+index 8858533ee0fb162cdc9789e880318cac3c22687d..f36567ba8609accb7e84f0834fce81e60e47f2be 100644
 --- mojo/public/cpp/bindings/lib/interface_ptr_state.cc
 +++ mojo/public/cpp/bindings/lib/interface_ptr_state.cc
-@@ -110,6 +110,13 @@ void InterfacePtrStateBase::set_idle_handler(base::TimeDelta timeout,
+@@ -104,6 +104,13 @@ void InterfacePtrStateBase::set_idle_handler(base::TimeDelta timeout,
    endpoint_client_->SetIdleHandler(timeout, std::move(handler));
  }
  
@@ -268,10 +268,10 @@ index ee16dc4ed26c1c349b9668aa4f725617819f6178..0b89d17bbd639bd570ecc19e79a126fc
    return endpoint_client_->GetNumUnackedMessagesForTesting();
  }
 diff --git mojo/public/cpp/bindings/lib/interface_ptr_state.h mojo/public/cpp/bindings/lib/interface_ptr_state.h
-index 3dcc1ead0132a3c7f6f97d8367ffcaab0e0cc523..dbef7cb423e3184f9c73fa1b6c224c8d4c8e6e27 100644
+index c999738098438504a3906955bf11d3ef2193fba2..89399df8034acc8021ffc45b9eaa800facf694c4 100644
 --- mojo/public/cpp/bindings/lib/interface_ptr_state.h
 +++ mojo/public/cpp/bindings/lib/interface_ptr_state.h
-@@ -90,6 +90,9 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) InterfacePtrStateBase {
+@@ -82,6 +82,9 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) InterfacePtrStateBase {
    void set_connection_error_handler(base::OnceClosure error_handler);
    void set_connection_error_with_reason_handler(
        ConnectionErrorWithReasonCallback error_handler);
@@ -281,27 +281,12 @@ index 3dcc1ead0132a3c7f6f97d8367ffcaab0e0cc523..dbef7cb423e3184f9c73fa1b6c224c8d
    void set_idle_handler(base::TimeDelta timeout,
                          base::RepeatingClosure handler);
    AssociatedGroup* associated_group();
-@@ -225,6 +228,14 @@ class InterfacePtrState : public InterfacePtrStateBase {
-         std::move(error_handler));
-   }
- 
-+  void set_connection_error_with_reason_and_result_handler(
-+      ConnectionErrorWithReasonAndResultCallback error_handler) {
-+    ConfigureProxyIfNecessary();
-+
-+    InterfacePtrStateBase::set_connection_error_with_reason_and_result_handler(
-+        std::move(error_handler));
-+  }
-+
-   void set_idle_handler(base::TimeDelta timeout,
-                         base::RepeatingClosure handler) {
-     ConfigureProxyIfNecessary();
 diff --git mojo/public/cpp/bindings/lib/multiplex_router.cc mojo/public/cpp/bindings/lib/multiplex_router.cc
-index fb884750c6ed5e32637301877c765ceec7b694b3..93c3380a21358170730c3fed4f77d8ac8d084a3e 100644
+index 53209748606f2daf02b3210fb38eab02735a4286..4d97b577e84e3f870dae6ff4dc54f2775832411b 100644
 --- mojo/public/cpp/bindings/lib/multiplex_router.cc
 +++ mojo/public/cpp/bindings/lib/multiplex_router.cc
-@@ -85,6 +85,12 @@ class MultiplexRouter::InterfaceEndpoint
-     disconnect_reason_ = disconnect_reason;
+@@ -91,6 +91,12 @@ class MultiplexRouter::InterfaceEndpoint
+             : nullptr;
    }
  
 +  MojoResult error_result() const { return error_result_; }
@@ -313,15 +298,15 @@ index fb884750c6ed5e32637301877c765ceec7b694b3..93c3380a21358170730c3fed4f77d8ac
    base::SequencedTaskRunner* task_runner() const { return task_runner_.get(); }
  
    InterfaceEndpointClient* client() const { return client_; }
-@@ -264,6 +270,7 @@ class MultiplexRouter::InterfaceEndpoint
-   bool handle_created_;
+@@ -274,6 +280,7 @@ class MultiplexRouter::InterfaceEndpoint
  
-   std::optional<DisconnectReason> disconnect_reason_;
+   // Rarely set; out of line to keep InterfaceEndpoint small.
+   std::unique_ptr<DisconnectReason> disconnect_reason_;
 +  MojoResult error_result_ = MOJO_RESULT_OK;
  
    // The task runner on which |client_|'s methods can be called.
    scoped_refptr<base::SequencedTaskRunner> task_runner_;
-@@ -928,6 +935,8 @@ void MultiplexRouter::OnPipeConnectionError(bool force_async_dispatch) {
+@@ -935,6 +942,8 @@ void MultiplexRouter::OnPipeConnectionError(bool force_async_dispatch) {
          endpoint->client()->ForgetAsyncRequest(request_id);
        }
  
@@ -330,7 +315,7 @@ index fb884750c6ed5e32637301877c765ceec7b694b3..93c3380a21358170730c3fed4f77d8ac
        tasks_.push_back(Task::CreateNotifyErrorTask(endpoint.get()));
      }
  
-@@ -1127,7 +1136,7 @@ bool MultiplexRouter::ProcessNotifyErrorTask(
+@@ -1134,7 +1143,7 @@ bool MultiplexRouter::ProcessNotifyErrorTask(
      // It is safe to call into |client| without the lock. Because |client| is
      // always accessed on the same sequence, including DetachEndpointClient().
      MayAutoUnlock unlocker(&lock_);
@@ -340,10 +325,10 @@ index fb884750c6ed5e32637301877c765ceec7b694b3..93c3380a21358170730c3fed4f77d8ac
    return true;
  }
 diff --git mojo/public/cpp/bindings/receiver.h mojo/public/cpp/bindings/receiver.h
-index 731c6a67b11dfc510cf3835ede4fd9fb4b52796f..1d56536630359ff816cba53f427dbbbacb63cf01 100644
+index 3f3780246e9571e188a96d45a904b1a296324a34..6b292733fad7164bc92e23d99938801108841aac 100644
 --- mojo/public/cpp/bindings/receiver.h
 +++ mojo/public/cpp/bindings/receiver.h
-@@ -105,6 +105,12 @@ class Receiver {
+@@ -104,6 +104,12 @@ class Receiver {
      internal_state_.set_connection_error_with_reason_handler(
          std::move(error_handler));
    }
@@ -416,10 +401,10 @@ index dd498d434b193c8100d34458b873752fb6d893ad..cebc1d21c15b2de1d1cd36ee33885a64
  }
  
 diff --git mojo/public/cpp/bindings/receiver_set.h mojo/public/cpp/bindings/receiver_set.h
-index 1555facedbe70798090ec90ab474ee0fc96cde9a..5d191a78907ca3b2e5e3d19ecc5860d33f928a3b 100644
+index 17c0358071984703cf5e25123f959cbfeaf76f5b..44ee4708346fa91be1aace48ca8165a533fcfa67 100644
 --- mojo/public/cpp/bindings/receiver_set.h
 +++ mojo/public/cpp/bindings/receiver_set.h
-@@ -73,7 +73,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) ReceiverSetState {
+@@ -74,7 +74,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) ReceiverSetState {
      virtual void* GetContext() = 0;
      virtual void InstallDispatchHooks(
          std::unique_ptr<MessageFilter> filter,
@@ -429,7 +414,7 @@ index 1555facedbe70798090ec90ab474ee0fc96cde9a..5d191a78907ca3b2e5e3d19ecc5860d3
      virtual void FlushForTesting() = 0;
      virtual void ResetWithReason(uint32_t custom_reason_code,
                                   std::string_view description) = 0;
-@@ -95,7 +96,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) ReceiverSetState {
+@@ -96,7 +97,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) ReceiverSetState {
      void WillDispatch();
      void DidDispatchOrReject();
      void OnDisconnect(uint32_t custom_reason_code,
@@ -439,7 +424,7 @@ index 1555facedbe70798090ec90ab474ee0fc96cde9a..5d191a78907ca3b2e5e3d19ecc5860d3
  
      // RAW_PTR_EXCLUSION: Binary size increase.
      RAW_PTR_EXCLUSION ReceiverSetState& state_;
-@@ -131,6 +133,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) ReceiverSetState {
+@@ -132,6 +134,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) ReceiverSetState {
    void set_disconnect_handler(base::RepeatingClosure handler);
    void set_disconnect_with_reason_handler(
        RepeatingConnectionErrorWithReasonCallback handler);
@@ -448,7 +433,7 @@ index 1555facedbe70798090ec90ab474ee0fc96cde9a..5d191a78907ca3b2e5e3d19ecc5860d3
  
    ReportBadMessageCallback GetBadMessageCallback();
    ReceiverId Add(std::unique_ptr<ReceiverState> receiver,
-@@ -143,11 +147,14 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) ReceiverSetState {
+@@ -144,11 +148,14 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS) ReceiverSetState {
    void SetDispatchContext(void* context, ReceiverId receiver_id);
    void OnDisconnect(ReceiverId id,
                      uint32_t custom_reason_code,
@@ -464,7 +449,7 @@ index 1555facedbe70798090ec90ab474ee0fc96cde9a..5d191a78907ca3b2e5e3d19ecc5860d3
    ReceiverId next_receiver_id_ = 0;
    EntryMap entries_;
    raw_ptr<void, DanglingUntriaged> current_context_ = nullptr;
-@@ -510,11 +517,12 @@ class ReceiverSetBase {
+@@ -547,11 +554,12 @@ class ReceiverSetBase {
      const void* GetContext() const override { return &context_; }
      void* GetContext() override { return &context_; }
  
@@ -482,10 +467,10 @@ index 1555facedbe70798090ec90ab474ee0fc96cde9a..5d191a78907ca3b2e5e3d19ecc5860d3
      }
  
 diff --git mojo/public/cpp/bindings/remote.h mojo/public/cpp/bindings/remote.h
-index 8b155478058754be4c4863fdfb998ec4eca0215e..6e266589d5615d1cf5cdc11bdb14b5f0711aeb1a 100644
+index acc004147add5847d7d110aac43b65443f243302..8cd878e35b95cb3e8fef9a3e183422d18aebb0cb 100644
 --- mojo/public/cpp/bindings/remote.h
 +++ mojo/public/cpp/bindings/remote.h
-@@ -159,6 +159,11 @@ class Remote {
+@@ -157,6 +157,11 @@ class Remote {
      internal_state_.set_connection_error_with_reason_handler(
          std::move(handler));
    }

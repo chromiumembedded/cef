@@ -58,9 +58,9 @@ bool IsWindowVisible(x11::Connection* connection, x11::Window window) {
 
   // Minimized windows are not visible.
   std::vector<x11::Atom> wm_states;
-  if (connection->GetArrayProperty(window, x11::GetAtom("_NET_WM_STATE"),
+  if (connection->GetArrayProperty(window, connection->GetAtom("_NET_WM_STATE"),
                                    &wm_states)) {
-    x11::Atom hidden_atom = x11::GetAtom("_NET_WM_STATE_HIDDEN");
+    x11::Atom hidden_atom = connection->GetAtom("_NET_WM_STATE_HIDDEN");
     if (std::ranges::contains(wm_states, hidden_atom)) {
       return false;
     }
@@ -94,7 +94,7 @@ x11::Window FindToplevelParent(x11::Connection* connection,
 
     top_level_window = window;
     if (!PropertyExists(connection, query_tree->parent,
-                        x11::GetAtom(kNetWMPid)) ||
+                        connection->GetAtom(kNetWMPid)) ||
         query_tree->parent == query_tree->root) {
       break;
     }
@@ -164,10 +164,10 @@ CefWindowX11::CefWindowX11(CefRefPtr<CefBrowserHostBase> browser,
   ui::X11EventSource::GetInstance()->AddPlatformEventDispatcher(this);
 
   std::vector<x11::Atom> protocols = {
-      x11::GetAtom(kWMDeleteWindow),
-      x11::GetAtom(kNetWMPing),
+      connection_->GetAtom(kWMDeleteWindow),
+      connection_->GetAtom(kNetWMPing),
   };
-  connection_->SetArrayProperty(xwindow_, x11::GetAtom(kWMProtocols),
+  connection_->SetArrayProperty(xwindow_, connection_->GetAtom(kWMProtocols),
                                 x11::Atom::ATOM, protocols);
 
   // We need a WM_CLIENT_MACHINE value so we integrate with the desktop
@@ -181,7 +181,7 @@ CefWindowX11::CefWindowX11(CefRefPtr<CefBrowserHostBase> browser,
   static_assert(sizeof(uint32_t) >= sizeof(pid_t),
                 "pid_t should not be larger than uint32_t");
   uint32_t pid = getpid();
-  connection_->SetProperty(xwindow_, x11::GetAtom(kNetWMPid),
+  connection_->SetProperty(xwindow_, connection_->GetAtom(kNetWMPid),
                            x11::Atom::CARDINAL, pid);
 
   // Set the initial window name, if provided.
@@ -206,12 +206,14 @@ void CefWindowX11::Close() {
   }
 
   ui::SendClientMessage(
-      xwindow_, xwindow_, x11::GetAtom(kWMProtocols),
-      {static_cast<uint32_t>(x11::GetAtom(kWMDeleteWindow)),
+      xwindow_, xwindow_, connection_->GetAtom(kWMProtocols),
+      {static_cast<uint32_t>(connection_->GetAtom(kWMDeleteWindow)),
        static_cast<uint32_t>(x11::Time::CurrentTime), 0, 0, 0},
       x11::EventMask::NoEvent);
 
-  auto host = GetHost();
+  // Call through the public base class interface. The Linux override is
+  // protected but still dispatched virtually.
+  views::DesktopWindowTreeHostPlatform* host = GetHost();
   if (host) {
     host->Close();
   }
@@ -250,7 +252,7 @@ void CefWindowX11::Show() {
       // DesktopWindowTreeHostLinux. The proxy property is referenced by
       // DesktopDragDropClientAuraX11::FindWindowFor.
       x11::Window window = x11::Window::None;
-      auto dndproxy_atom = x11::GetAtom(kXdndProxy);
+      auto dndproxy_atom = connection_->GetAtom(kXdndProxy);
       connection_->GetPropertyAs(toplevel_window, dndproxy_atom, &window);
 
       if (window != child) {
@@ -385,9 +387,9 @@ bool CefWindowX11::TopLevelAlwaysOnTop() const {
   }
 
   std::vector<x11::Atom> wm_states;
-  if (connection_->GetArrayProperty(toplevel_window, x11::GetAtom(kNetWMState),
-                                    &wm_states)) {
-    x11::Atom keep_above_atom = x11::GetAtom(kNetWMStateKeepAbove);
+  if (connection_->GetArrayProperty(
+          toplevel_window, connection_->GetAtom(kNetWMState), &wm_states)) {
+    x11::Atom keep_above_atom = connection_->GetAtom(kNetWMStateKeepAbove);
     if (std::ranges::contains(wm_states, keep_above_atom)) {
       return true;
     }
@@ -419,9 +421,9 @@ void CefWindowX11::ProcessXEvent(const x11::Event& event) {
       }
     }
   } else if (auto* client = event.As<x11::ClientMessageEvent>()) {
-    if (client->type == x11::GetAtom(kWMProtocols)) {
+    if (client->type == connection_->GetAtom(kWMProtocols)) {
       x11::Atom protocol = static_cast<x11::Atom>(client->data.data32[0]);
-      if (protocol == x11::GetAtom(kWMDeleteWindow)) {
+      if (protocol == connection_->GetAtom(kWMDeleteWindow)) {
         // We have received a close message from the window manager.
         if (!browser_ || browser_->TryCloseBrowser()) {
           // Allow the close.
@@ -436,7 +438,7 @@ void CefWindowX11::ProcessXEvent(const x11::Event& event) {
 
           delete this;
         }
-      } else if (protocol == x11::GetAtom(kNetWMPing)) {
+      } else if (protocol == connection_->GetAtom(kNetWMPing)) {
         x11::ClientMessageEvent reply_event = *client;
         reply_event.window = parent_xwindow_;
         connection_->SendEvent(reply_event, reply_event.window,
@@ -467,7 +469,7 @@ void CefWindowX11::ProcessXEvent(const x11::Event& event) {
       }
     }
   } else if (auto* property = event.As<x11::PropertyNotifyEvent>()) {
-    const auto& wm_state_atom = x11::GetAtom(kNetWMState);
+    const auto& wm_state_atom = connection_->GetAtom(kNetWMState);
     if (property->atom == wm_state_atom) {
       // State change event like minimize/maximize.
       if (browser_.get()) {

@@ -1,8 +1,8 @@
 diff --git ui/accessibility/platform/BUILD.gn ui/accessibility/platform/BUILD.gn
-index f0850f8dd184571bf1c3f7a5e26c6b719c6c1925..6e59bae387c21ee2f75f33d30159c7c2699aa383 100644
+index 7361f529c65a7e3da05324b01525ed5fc6eb3358..899344940e95f64b51f9499d46470cfe3bfc867f 100644
 --- ui/accessibility/platform/BUILD.gn
 +++ ui/accessibility/platform/BUILD.gn
-@@ -360,6 +360,10 @@ component("platform") {
+@@ -356,6 +356,10 @@ component("platform") {
        if (use_gio) {
          configs += [ "//build/linux:gio_config" ]
        }
@@ -14,10 +14,10 @@ index f0850f8dd184571bf1c3f7a5e26c6b719c6c1925..6e59bae387c21ee2f75f33d30159c7c2
    }
  }
 diff --git ui/gtk/BUILD.gn ui/gtk/BUILD.gn
-index d0bd633357bf5a52829fc9d124849b36d88495d8..a8dbb2dbb5680c95e012cea54d9c6950ad0356e9 100644
+index 4d37da7bca496ae31c59087d72d39cc663d7d24e..637b0bcc8bdf735b8fcb881d7c52cf9112d1122d 100644
 --- ui/gtk/BUILD.gn
 +++ ui/gtk/BUILD.gn
-@@ -199,6 +199,10 @@ component("gtk") {
+@@ -201,6 +201,10 @@ component("gtk") {
  
    # TODO: This should be removed.
    deps += [ "//ui/ozone" ]

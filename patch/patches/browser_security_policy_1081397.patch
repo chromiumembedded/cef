@@ -1,8 +1,8 @@
 diff --git content/browser/renderer_host/navigation_request.cc content/browser/renderer_host/navigation_request.cc
-index 4c35b986cf6c3880fdd0f1ed0a1026a921e28f82..5b528b0dc19c0441ef1c862405e4f0e0612ba118 100644
+index 3725b4c50a042a4fa83e5279a2cdf95fd55a5c31..b844df6445e53a411eb868200c1a35ea84ddfeae 100644
 --- content/browser/renderer_host/navigation_request.cc
 +++ content/browser/renderer_host/navigation_request.cc
-@@ -401,9 +401,13 @@ void AddAdditionalRequestHeaders(
+@@ -406,9 +406,13 @@ void AddAdditionalRequestHeaders(
      blink::mojom::Referrer* referrer,
      FrameTreeNode* frame_tree_node,
      bool is_browser_initiated) {
@@ -19,7 +19,7 @@ index 4c35b986cf6c3880fdd0f1ed0a1026a921e28f82..5b528b0dc19c0441ef1c862405e4f0e0
  
    bool is_reload = NavigationTypeUtils::IsReload(navigation_type);
    bool is_history = NavigationTypeUtils::IsHistory(navigation_type);
-@@ -10314,7 +10318,8 @@ std::optional<url::Origin> NavigationRequest::GetOriginToCommit() {
+@@ -10591,7 +10595,8 @@ std::optional<url::Origin> NavigationRequest::GetOriginToCommit() {
  }
  
  url::Origin NavigationRequest::GetOriginForURLLoaderFactoryBeforeResponse(
@@ -29,11 +29,10 @@ index 4c35b986cf6c3880fdd0f1ed0a1026a921e28f82..5b528b0dc19c0441ef1c862405e4f0e0
    // Calculate an approximation of the origin. The sandbox/csp are ignored.
    url::Origin origin = GetOriginForURLLoaderFactoryUnchecked();
  
-@@ -10331,6 +10336,19 @@ url::Origin NavigationRequest::GetOriginForURLLoaderFactoryBeforeResponse(
-   bool use_opaque_origin =
+@@ -10609,6 +10614,18 @@ url::Origin NavigationRequest::GetOriginForURLLoaderFactoryBeforeResponse(
        (sandbox_flags & network::mojom::WebSandboxFlags::kOrigin) ==
        network::mojom::WebSandboxFlags::kOrigin;
-+
+ 
 +  if (!origin.GetURL().IsStandard()) {
 +    // Always return an opaque origin for non-standard URLs. Otherwise, the
 +    // CanAccessDataForOrigin() check may fail for unregistered custom
@@ -46,10 +45,10 @@ index 4c35b986cf6c3880fdd0f1ed0a1026a921e28f82..5b528b0dc19c0441ef1c862405e4f0e0
 +    }
 +  }
 +
-   if (use_opaque_origin) {
-     origin = origin.DeriveNewOpaqueOrigin();
-   }
-@@ -10391,8 +10409,9 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
+   // Documents in PDF processes are given an opaque origin with a precursor as
+   // well, since they should not need any access to data from the origin the PDF
+   // was served from. This makes origin-based security checks (e.g., for
+@@ -10694,8 +10711,9 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
      return GetRenderFrameHost()->GetLastCommittedOrigin();
    }
  
@@ -61,7 +60,7 @@ index 4c35b986cf6c3880fdd0f1ed0a1026a921e28f82..5b528b0dc19c0441ef1c862405e4f0e0
  
    SCOPED_CRASH_KEY_BOOL("Bug1454273", "is_in_main_frame", IsInMainFrame());
    SCOPED_CRASH_KEY_STRING256(
-@@ -10427,10 +10446,17 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
+@@ -10730,10 +10748,17 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
        DetermineInitiatorRelationship(initiator_rfh,
                                       frame_tree_node_->current_frame_host()));
  
@@ -81,10 +80,10 @@ index 4c35b986cf6c3880fdd0f1ed0a1026a921e28f82..5b528b0dc19c0441ef1c862405e4f0e0
    // If the target of this navigation will be rendered in a RenderFrameHost,
    // then verify that the chosen origin is allowed to be accessed from that
 diff --git content/browser/renderer_host/navigation_request.h content/browser/renderer_host/navigation_request.h
-index 00922a2792826d2e715308e0ff8f99d03f539846..1931b20af0312a0c4fcc7638ae9425b0e0dc8941 100644
+index 9136fe116abed6342365b8e697e20221eab5468d..24514ae0df8d614e48e6bd4083e74235387f6acc 100644
 --- content/browser/renderer_host/navigation_request.h
 +++ content/browser/renderer_host/navigation_request.h
-@@ -2739,7 +2739,8 @@ class CONTENT_EXPORT NavigationRequest
+@@ -2769,7 +2769,8 @@ class CONTENT_EXPORT NavigationRequest
    // situations where the final frame host hasn't been determined but the origin
    // is needed to create URLLoaderFactory.
    url::Origin GetOriginForURLLoaderFactoryBeforeResponse(
@@ -95,10 +94,10 @@ index 00922a2792826d2e715308e0ff8f99d03f539846..1931b20af0312a0c4fcc7638ae9425b0
    // Superset of GetOriginForURLLoaderFactoryBeforeResponse(). Calculates
    // the origin with information from the final frame host. Can be called only
 diff --git content/browser/security/cpsp/child_process_security_policy_impl.cc content/browser/security/cpsp/child_process_security_policy_impl.cc
-index eb83358d752747bfa0035b8c1c2aa1b406a3d011..fd0190f92910ccc5a4efea2ed0e2d435ca5815e0 100644
+index f6924b8a9b7e0349edd2c1d7bc72bbcc3c1219f0..c79d49d0d5ed0a4a7257af5a0c70380ac1e2dac3 100644
 --- content/browser/security/cpsp/child_process_security_policy_impl.cc
 +++ content/browser/security/cpsp/child_process_security_policy_impl.cc
-@@ -2855,6 +2855,17 @@ bool ChildProcessSecurityPolicyImpl::PerformJailAndCitadelChecks(
+@@ -2928,6 +2928,17 @@ bool ChildProcessSecurityPolicyImpl::PerformJailAndCitadelChecks(
          if (actual_process_lock.MatchesScheme(url::kDataScheme)) {
            return true;
          }

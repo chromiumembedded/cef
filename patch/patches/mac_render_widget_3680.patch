@@ -1,8 +1,8 @@
 diff --git content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm
-index 53bc6fac1a8f8a287ab05438f019c5c0dd6bd767..28c6774ef7c8564ab37f2daa25602b427366bc4e 100644
+index 593a58f174e8a8fdefbb7b13d8aee7ba6f81375d..cb3ccdf59311305aff868ec89dffaff0a63bab60 100644
 --- content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm
 +++ content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm
-@@ -194,6 +194,13 @@ void ExtractUnderlines(NSAttributedString* string,
+@@ -216,6 +216,13 @@ void ExtractUnderlines(NSAttributedString* string,
  
  // RenderWidgetHostViewCocoa ---------------------------------------------------
  
@@ -16,7 +16,7 @@ index 53bc6fac1a8f8a287ab05438f019c5c0dd6bd767..28c6774ef7c8564ab37f2daa25602b42
  // Private methods:
  @interface RenderWidgetHostViewCocoa ()
  
-@@ -858,6 +865,15 @@ static NSWindow* __weak _deferredResignKeyWindow;
+@@ -947,6 +954,15 @@ - (AcceptMouseEvents)acceptsMouseEventsOption {
  }
  
  - (BOOL)acceptsFirstMouse:(NSEvent*)theEvent {

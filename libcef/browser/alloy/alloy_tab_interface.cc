@@ -129,6 +129,11 @@ base::CallbackListSubscription AlloyTabInterface::RegisterGroupChanged(
   return {};
 }
 
+base::CallbackListSubscription AlloyTabInterface::RegisterSplitChanged(
+    SplitChangedCallback callback) {
+  return {};
+}
+
 base::CallbackListSubscription AlloyTabInterface::RegisterBlockedStateChanged(
     BlockedStateChangedCallback callback) {
   return {};

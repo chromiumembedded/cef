@@ -1,8 +1,8 @@
 diff --git chrome/browser/ui/startup/startup_browser_creator.cc chrome/browser/ui/startup/startup_browser_creator.cc
-index 0c7f2212463d912766fd362a74f36b84dbfb5c8a..06b76376f4f9764a3f6a48a3691b116891b8f0d4 100644
+index c2d8654debd1d2575a82bb5738c8bd180e3842fa..821225b7aadec31b9f4fc64201a67491bd689dd0 100644
 --- chrome/browser/ui/startup/startup_browser_creator.cc
 +++ chrome/browser/ui/startup/startup_browser_creator.cc
-@@ -691,6 +691,13 @@ std::optional<bool> MaybeHandleValidateCrx(
+@@ -742,6 +742,13 @@ std::optional<bool> MaybeHandleValidateCrx(
    return false;
  }
  
@@ -16,8 +16,8 @@ index 0c7f2212463d912766fd362a74f36b84dbfb5c8a..06b76376f4f9764a3f6a48a3691b1168
  }  // namespace
  
  StartupBrowserCreator::StartupBrowserCreator() = default;
-@@ -1606,6 +1613,12 @@ void StartupBrowserCreator::ProcessCommandLineWithProfile(
-       {profile, mode}, last_opened_profiles);
+@@ -1702,6 +1709,12 @@ void StartupBrowserCreator::OnGuestProfileLoadedForAlreadyRunning(
+   ProcessCommandLineAlreadyRunning(command_line, cur_dir, profile_path_info);
  }
  
 +// static
@@ -29,7 +29,7 @@ index 0c7f2212463d912766fd362a74f36b84dbfb5c8a..06b76376f4f9764a3f6a48a3691b1168
  // static
  void StartupBrowserCreator::ProcessCommandLineAlreadyRunning(
      const base::CommandLine& command_line,
-@@ -1615,6 +1628,11 @@ void StartupBrowserCreator::ProcessCommandLineAlreadyRunning(
+@@ -1727,6 +1740,11 @@ void StartupBrowserCreator::ProcessCommandLineAlreadyRunning(
      return;
    }
  
@@ -40,9 +40,9 @@ index 0c7f2212463d912766fd362a74f36b84dbfb5c8a..06b76376f4f9764a3f6a48a3691b1168
 +
    Profile* profile = nullptr;
    if (profile_path_info.mode == StartupProfileMode::kBrowserWindow) {
-     ProfileManager* profile_manager = g_browser_process->profile_manager();
+     profile = profile_manager->GetProfileByPath(profile_path_info.path);
 diff --git chrome/browser/ui/startup/startup_browser_creator.h chrome/browser/ui/startup/startup_browser_creator.h
-index b76429d95ebc3800e2fc7a2117c6279008d33989..bd5b1bbc2f6af801d78d01184b1788a6843df7da 100644
+index d12ecdf6351228a0961abf32d6d29b0d8fcdc10a..140b5834ab9bfdf64c991ac5d84932116a21e454 100644
 --- chrome/browser/ui/startup/startup_browser_creator.h
 +++ chrome/browser/ui/startup/startup_browser_creator.h
 @@ -9,6 +9,7 @@

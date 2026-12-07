@@ -1,8 +1,8 @@
 diff --git chrome/browser/ui/views/frame/browser_native_widget_mac.h chrome/browser/ui/views/frame/browser_native_widget_mac.h
-index 85a71033065d007546ca6fca256717b2ca4ef21f..a7d975532f314b34cadf84079d9419da58103818 100644
+index 7c85a2167497313f036717fc0203c60ab8a5c724..29612e2dc9d275cebbb7f0c88c32f71de7b47f9d 100644
 --- chrome/browser/ui/views/frame/browser_native_widget_mac.h
 +++ chrome/browser/ui/views/frame/browser_native_widget_mac.h
-@@ -19,6 +19,7 @@
+@@ -20,6 +20,7 @@
  #include "ui/native_theme/native_theme.h"
  #include "ui/views/widget/native_widget_mac.h"
  
@@ -10,7 +10,7 @@ index 85a71033065d007546ca6fca256717b2ca4ef21f..a7d975532f314b34cadf84079d9419da
  class BrowserWidget;
  class BrowserView;
  @class BrowserWindowTouchBarController;
-@@ -76,6 +77,19 @@ class BrowserNativeWidgetMac : public views::NativeWidgetMac,
+@@ -77,6 +78,19 @@ class BrowserNativeWidgetMac : public views::NativeWidgetMac,
    bool ShouldUseInitialVisibleOnAllWorkspaces() const override;
    void AnnounceTextInInProcessWindow(const std::u16string& text) override;
  
@@ -31,7 +31,7 @@ index 85a71033065d007546ca6fca256717b2ca4ef21f..a7d975532f314b34cadf84079d9419da
    ~BrowserNativeWidgetMac() override;
  
 diff --git chrome/browser/ui/views/frame/browser_native_widget_mac.mm chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-index fd4cc9a121ef9a7bf20e1269bcb381eabf6fa055..7f91402fff7c26fc90791f65a872574657d55b20 100644
+index bb9776e4a89112fdfb8047937d6445dedd111bfc..2b74f33a2321238f4c82bff26491eceb80349a88 100644
 --- chrome/browser/ui/views/frame/browser_native_widget_mac.mm
 +++ chrome/browser/ui/views/frame/browser_native_widget_mac.mm
 @@ -22,6 +22,7 @@
@@ -50,7 +50,7 @@ index fd4cc9a121ef9a7bf20e1269bcb381eabf6fa055..7f91402fff7c26fc90791f65a8725746
  #include "chrome/common/pref_names.h"
  #include "chrome/grit/generated_resources.h"
  #include "components/bookmarks/common/bookmark_pref_names.h"
-@@ -411,8 +413,15 @@ void BrowserNativeWidgetMac::OnWidgetDestroyed(views::Widget* widget) {
+@@ -412,8 +414,15 @@ - (NSTouchBar*)makeTouchBar {
  void BrowserNativeWidgetMac::ValidateUserInterfaceItem(
      int32_t tag,
      remote_cocoa::mojom::ValidateUserInterfaceItemResult* result) {
@@ -68,7 +68,7 @@ index fd4cc9a121ef9a7bf20e1269bcb381eabf6fa055..7f91402fff7c26fc90791f65a8725746
    if (!browser || !chrome::SupportsCommand(browser, tag)) {
      result->enable = false;
      return;
-@@ -623,9 +632,16 @@ bool BrowserNativeWidgetMac::WillExecuteCommand(
+@@ -634,9 +643,16 @@ - (NSTouchBar*)makeTouchBar {
    if (!browser_view_) {
      return false;
    }
@@ -87,34 +87,49 @@ index fd4cc9a121ef9a7bf20e1269bcb381eabf6fa055..7f91402fff7c26fc90791f65a8725746
    if (is_before_first_responder) {
      // The specification for this private extensions API is incredibly vague.
      // For now, we avoid triggering chrome commands prior to giving the
-@@ -657,12 +673,23 @@ bool BrowserNativeWidgetMac::ExecuteCommand(
+@@ -668,20 +684,35 @@ - (NSTouchBar*)makeTouchBar {
      int32_t command,
-     WindowOpenDisposition window_open_disposition,
+     ui::mojom::WindowOpenDisposition window_open_disposition,
      bool is_before_first_responder) {
 -  if (!WillExecuteCommand(command, window_open_disposition,
--                          is_before_first_responder)) {
 +  if (!browser_view_) {
-     return false;
-   }
++    return false;
++  }
 +  return ExecuteCommand(browser_view_->browser(), command,
 +                        window_open_disposition, is_before_first_responder);
 +}
- 
--  BrowserWindowInterface* browser = browser_view_->browser();
++
 +// static
 +bool BrowserNativeWidgetMac::ExecuteCommand(
 +    BrowserWindowInterface* browser,
 +    int32_t command,
-+    WindowOpenDisposition window_open_disposition,
++    ui::mojom::WindowOpenDisposition window_open_disposition,
 +    bool is_before_first_responder) {
 +  if (!WillExecuteCommand(browser, command, window_open_disposition,
-+                          is_before_first_responder)) {
-+    return false;
-+  }
+                           is_before_first_responder)) {
+     return false;
+   }
  
+   // MenuController skips its own accelerator cancellation while a menu
+   // Textfield has focus so editing and system shortcuts keep the menu open.
+-  if (views::MenuController* const menu_controller =
+-          views::MenuController::GetForOwnerWidget(GetWidget())) {
+-    menu_controller->Cancel(views::MenuController::ExitType::kAll);
++  if (BrowserView* browser_view =
++          BrowserView::GetBrowserViewForBrowser(browser)) {
++    if (views::MenuController* const menu_controller =
++            views::MenuController::GetForOwnerWidget(
++                browser_view->GetWidget())) {
++      menu_controller->Cancel(views::MenuController::ExitType::kAll);
++    }
+   }
+ 
+-  BrowserWindowInterface* browser = browser_view_->browser();
+-
    if (command == IDC_TOGGLE_VERTICAL_TABS) {
      if (auto* controller =
-@@ -709,10 +736,13 @@ bool BrowserNativeWidgetMac::ExecuteCommand(
+             tabs::VerticalTabStripStateController::From(browser)) {
+@@ -727,10 +758,13 @@ - (NSTouchBar*)makeTouchBar {
        return true;
      }
    } else if (command == IDC_CLEAR_BROWSING_DATA) {
@@ -132,7 +147,7 @@ index fd4cc9a121ef9a7bf20e1269bcb381eabf6fa055..7f91402fff7c26fc90791f65a8725746
    }
  
    chrome::ExecuteCommandWithDisposition(browser, command,
-@@ -736,6 +766,18 @@ void BrowserNativeWidgetMac::PopulateCreateWindowParams(
+@@ -754,6 +788,18 @@ - (NSTouchBar*)makeTouchBar {
      params->style_mask = NSWindowStyleMaskFullSizeContentView |
                           NSWindowStyleMaskTitled | NSWindowStyleMaskResizable;
      params->window_title_hidden = true;
@@ -151,7 +166,7 @@ index fd4cc9a121ef9a7bf20e1269bcb381eabf6fa055..7f91402fff7c26fc90791f65a8725746
    } else if (browser_view_->GetIsNormalType() ||
               browser_view_->GetIsWebAppType()) {
      params->window_class = remote_cocoa::mojom::WindowClass::kBrowser;
-@@ -1046,6 +1088,18 @@ void BrowserNativeWidgetMac::UpdateGlassEligibility(bool is_glass_eligible) {
+@@ -1064,6 +1110,18 @@ - (NSTouchBar*)makeTouchBar {
      return;
    }
  

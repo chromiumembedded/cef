@@ -193,6 +193,9 @@ class ProxyURLLoaderFactory
       mojo::PendingReceiver<network::mojom::URLLoaderFactory> factory) override;
 
   // network::mojom::TrustedURLLoaderHeaderClient:
+  void OnLoaderFailedWithRemoteEndpoint(
+      int32_t request_id,
+      const net::IPEndPoint& remote_endpoint) override;
   void OnLoaderCreated(
       int32_t request_id,
       mojo::PendingReceiver<network::mojom::TrustedHeaderClient> receiver)

@@ -1,9 +1,9 @@
 diff --git chrome/browser/renderer_context_menu/render_view_context_menu.cc chrome/browser/renderer_context_menu/render_view_context_menu.cc
-index e4600f100fd3db36d5c0cb3646de1ace0e36c792..4b3faedaffe3a95c1b52b9da7a9825123c269dd7 100644
+index 153960cb89bfbd762c85d466f52f1fe9461bc872..92aca04d3a737ecc715708872ab8b89f9bd42f91 100644
 --- chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ chrome/browser/renderer_context_menu/render_view_context_menu.cc
-@@ -504,6 +504,18 @@ ui::ImageModel GetLensContextMenuIcon() {
-   );
+@@ -531,6 +531,18 @@ ReadingListModel* GetLoadedReadingListModelForUrl(
+   return model;
  }
  
 +RenderViewContextMenu::MenuCreatedCallback* GetMenuCreatedCallback() {
@@ -21,7 +21,7 @@ index e4600f100fd3db36d5c0cb3646de1ace0e36c792..4b3faedaffe3a95c1b52b9da7a982512
  enum class UmaEnumIdLookupType {
    GeneralEnumId,
    ContextSpecificEnumId,
-@@ -799,6 +811,10 @@ int FindUMAEnumValueForCommand(int id, UmaEnumIdLookupType type) {
+@@ -829,6 +841,10 @@ int FindUMAEnumValueForCommand(int id, UmaEnumIdLookupType type) {
      return 1;
    }
  
@@ -32,7 +32,7 @@ index e4600f100fd3db36d5c0cb3646de1ace0e36c792..4b3faedaffe3a95c1b52b9da7a982512
    id = CollapseCommandsForUMA(id);
    return UmaEnumForCommand(id, type);
  }
-@@ -1157,6 +1173,14 @@ RenderViewContextMenu::RenderViewContextMenu(
+@@ -1194,6 +1210,14 @@ RenderViewContextMenu::RenderViewContextMenu(
    system_app_ = app_controller ? app_controller->system_app() : nullptr;
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
@@ -47,7 +47,7 @@ index e4600f100fd3db36d5c0cb3646de1ace0e36c792..4b3faedaffe3a95c1b52b9da7a982512
    observers_.AddObserver(&autofill_context_menu_manager_);
  }
  
-@@ -1633,6 +1657,12 @@ void RenderViewContextMenu::InitMenu() {
+@@ -1669,6 +1693,12 @@ void RenderViewContextMenu::InitMenu() {
        AppendReadAnythingItem();
      }
    }
@@ -60,7 +60,7 @@ index e4600f100fd3db36d5c0cb3646de1ace0e36c792..4b3faedaffe3a95c1b52b9da7a982512
  }
  
  Profile* RenderViewContextMenu::GetProfile() const {
-@@ -4528,6 +4558,26 @@ void RenderViewContextMenu::RemoveObserverForTesting(
+@@ -4626,6 +4656,26 @@ void RenderViewContextMenu::RemoveObserverForTesting(
    observers_.RemoveObserver(observer);
  }
  
@@ -88,7 +88,7 @@ index e4600f100fd3db36d5c0cb3646de1ace0e36c792..4b3faedaffe3a95c1b52b9da7a982512
  RenderViewContextMenu::GetHandlersForLinkUrl() {
    custom_handlers::ProtocolHandlerRegistry::ProtocolHandlerList handlers =
 diff --git chrome/browser/renderer_context_menu/render_view_context_menu.h chrome/browser/renderer_context_menu/render_view_context_menu.h
-index dd4c095249334dcaef9328eedb2c30e1ea4b4968..95a01257a959d429e4d00781bd3cc3e43b4ad4f4 100644
+index 0eb0f5d64c8ef0efd32c34361addc212fcd2bd0c..be7aa3c88ef02cdb1a63c9747f161745ca4493c1 100644
 --- chrome/browser/renderer_context_menu/render_view_context_menu.h
 +++ chrome/browser/renderer_context_menu/render_view_context_menu.h
 @@ -183,7 +183,21 @@ class RenderViewContextMenu
@@ -113,7 +113,7 @@ index dd4c095249334dcaef9328eedb2c30e1ea4b4968..95a01257a959d429e4d00781bd3cc3e4
    Profile* GetProfile() const;
  
    // This may return nullptr (e.g. for WebUI dialogs). Virtual to allow tests to
-@@ -585,6 +599,9 @@ class RenderViewContextMenu
+@@ -599,6 +613,9 @@ class RenderViewContextMenu
    // Video frame sub-menu handling.
    ui::SimpleMenuModel video_frame_submenu_model_;
  
@@ -139,7 +139,7 @@ diff --git chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_men
 index 10829d1e5930ce9f1b9deb4027b9ba7361ecb358..e6462ceca3ab21bb4f83f94ccbdf205d29df9c13 100644
 --- chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_menu_mac_cocoa.mm
 +++ chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_menu_mac_cocoa.mm
-@@ -75,6 +75,10 @@ RenderViewContextMenuMacCocoa::~RenderViewContextMenuMacCocoa() {
+@@ -75,6 +75,10 @@
  }
  
  void RenderViewContextMenuMacCocoa::Show() {
@@ -150,7 +150,7 @@ index 10829d1e5930ce9f1b9deb4027b9ba7361ecb358..e6462ceca3ab21bb4f83f94ccbdf205d
    views::Widget* widget = views::Widget::GetTopLevelWidgetForNativeView(
        source_web_contents_->GetNativeView());
  
-@@ -100,6 +104,10 @@ void RenderViewContextMenuMacCocoa::Show() {
+@@ -100,6 +104,10 @@
                        views::ElementTrackerViews::GetContextForWidget(widget));
  }
  
@@ -177,7 +177,7 @@ diff --git chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_men
 index ec7a5fdef0fdf08dedb1c3932c78d485730a7a1a..ba772758fe13ebcff3935bfb53a9e97a88909225 100644
 --- chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_menu_mac_remote_cocoa.mm
 +++ chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_menu_mac_remote_cocoa.mm
-@@ -48,6 +48,10 @@ void RenderViewContextMenuMacRemoteCocoa::Show() {
+@@ -48,6 +48,10 @@
        target_view_id_);
  }
  
@@ -238,10 +238,10 @@ index 8a9a76560aa243e253b4412153789465f41419c4..09779da2ada9b5f2afa0dacf29293a5d
   protected:
    RenderViewContextMenuViews(content::RenderFrameHost& render_frame_host,
 diff --git chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
-index c0d7ec5a86cce054079d9701fe53b0801a5d202d..34e49bb7627895621ac350f60ef9d2017d3705c2 100644
+index 90ef97b1a494882fcfbbb8f3b7784e92077840b5..f7ea225fa739a0231e04aecbad8a7fb417f0c281 100644
 --- chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
 +++ chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
-@@ -101,6 +101,10 @@ void ChromeWebContentsViewDelegateViews::ShowMenu(
+@@ -104,6 +104,10 @@ void ChromeWebContentsViewDelegateViews::ShowMenu(
    context_menu_->Show();
  }
  
@@ -253,10 +253,10 @@ index c0d7ec5a86cce054079d9701fe53b0801a5d202d..34e49bb7627895621ac350f60ef9d201
      content::RenderFrameHost& render_frame_host,
      const content::ContextMenuParams& params) {
 diff --git chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.h chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.h
-index 11b494e1859b091e49901a5d8ec07804ce8231e7..091e23b39b9884fe1e6c64677c178fc279332fd5 100644
+index a167450a204f79a71cdf46237b29f41891e89d05..b34bd36e306cbc247078d27c80d3482c29345615 100644
 --- chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.h
 +++ chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.h
-@@ -70,6 +70,7 @@ class ChromeWebContentsViewDelegateViews
+@@ -72,6 +72,7 @@ class ChromeWebContentsViewDelegateViews
        base::OnceCallback<void(std::unique_ptr<RenderViewContextMenuBase>)>
            callback) override;
    void ShowMenu(std::unique_ptr<RenderViewContextMenuBase> menu) override;
@@ -265,10 +265,10 @@ index 11b494e1859b091e49901a5d8ec07804ce8231e7..091e23b39b9884fe1e6c64677c178fc2
   private:
    void OnReadAvailableTypes(
 diff --git chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.h chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.h
-index e5c0a40841d38d0b7b163808090da145fbce7aa5..5367e9cebadb66bda847687ebdccc05c32d88065 100644
+index 7e9fb0168fb36d07b1084c7dac8356f85d38807e..3a62da15f47fdac2959be13f9853ac1ab346c895 100644
 --- chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.h
 +++ chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.h
-@@ -69,6 +69,7 @@ class ChromeWebContentsViewDelegateViewsMac
+@@ -71,6 +71,7 @@ class ChromeWebContentsViewDelegateViewsMac
        base::OnceCallback<void(std::unique_ptr<RenderViewContextMenuBase>)>
            callback) override;
    void ShowMenu(std::unique_ptr<RenderViewContextMenuBase> menu) override;
@@ -277,10 +277,10 @@ index e5c0a40841d38d0b7b163808090da145fbce7aa5..5367e9cebadb66bda847687ebdccc05c
   private:
    void OnReadAvailableTypes(
 diff --git chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.mm chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.mm
-index c9e17346582f265dbb91bad3da2601c76ae21ea8..d56e9ff466ef573d5ad7b9e243eaf287d1439d59 100644
+index afd469eb01d47559167774b4bae4b650347736b0..dd925f779e07f6b984d75205005ec6f31726eb74 100644
 --- chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.mm
 +++ chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.mm
-@@ -213,6 +213,10 @@ void ChromeWebContentsViewDelegateViewsMac::ShowMenu(
+@@ -235,6 +235,10 @@
    context_menu_->Show();
  }
  
@@ -305,10 +305,10 @@ index 993cac555dd9ef936771a6e01f42666b734af13e..3d2847bb60fad63dece4a68b2ed1667d
    raw_ptr<content::WebContents> web_contents_ = nullptr;
  };
 diff --git components/renderer_context_menu/render_view_context_menu_base.cc components/renderer_context_menu/render_view_context_menu_base.cc
-index fee1e7ef9fe06eb394296e88c28f58e01196589f..3fc0f524996b6920e611c41d490b7b714ce817af 100644
+index 301077b413b3957716a35eef809b735e8278d1e1..9f1fe71b1bd8081a3067a4cfad1c87deb360199a 100644
 --- components/renderer_context_menu/render_view_context_menu_base.cc
 +++ components/renderer_context_menu/render_view_context_menu_base.cc
-@@ -416,6 +416,17 @@ bool RenderViewContextMenuBase::IsCommandIdChecked(int id) const {
+@@ -418,6 +418,17 @@ bool RenderViewContextMenuBase::IsCommandIdChecked(int id) const {
    return false;
  }
  
@@ -327,7 +327,7 @@ index fee1e7ef9fe06eb394296e88c28f58e01196589f..3fc0f524996b6920e611c41d490b7b71
    command_executed_ = true;
    RecordUsedItem(id);
 diff --git components/renderer_context_menu/render_view_context_menu_base.h components/renderer_context_menu/render_view_context_menu_base.h
-index 39771cae5bbdfe6d28cffa0623353ecc0d0ae864..43a698cbf01daae5335bf9c8321796c3606da86c 100644
+index 9bb548b2e1b586a43cb30322f77f876778e66182..08cc5b85dbf8b84e157c8b0b45947fd004ad2589 100644
 --- components/renderer_context_menu/render_view_context_menu_base.h
 +++ components/renderer_context_menu/render_view_context_menu_base.h
 @@ -86,8 +86,13 @@ class RenderViewContextMenuBase : public ui::SimpleMenuModel::Delegate,

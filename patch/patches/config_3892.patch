@@ -1,5 +1,5 @@
 diff --git components/prefs/pref_service.h components/prefs/pref_service.h
-index 7ac0cd7952128af52f896ac9013e2030b2b7bfd9..903749dac5fa1b5331226be9a6ca99cb947713d2 100644
+index 81ee7c9b4e8fe3543d686024cdd8c27e1d3f7fc5..0e2064c4069bfdc1b6f401a8f45d83be7c415485 100644
 --- components/prefs/pref_service.h
 +++ components/prefs/pref_service.h
 @@ -55,6 +55,10 @@ namespace base::i18n {
@@ -13,7 +13,7 @@ index 7ac0cd7952128af52f896ac9013e2030b2b7bfd9..903749dac5fa1b5331226be9a6ca99cb
  namespace prefs {
  class ScopedDictionaryPrefUpdate;
  }
-@@ -442,6 +446,8 @@ class COMPONENTS_PREFS_EXPORT PrefService {
+@@ -445,6 +449,8 @@ class COMPONENTS_PREFS_EXPORT PrefService {
    // declared as a friend, too.
    friend class PrefChangeRegistrar;
    friend class subtle::PrefMemberBase;
@@ -23,10 +23,10 @@ index 7ac0cd7952128af52f896ac9013e2030b2b7bfd9..903749dac5fa1b5331226be9a6ca99cb
    // These are protected so they can only be accessed by the friend
    // classes listed above.
 diff --git components/variations/BUILD.gn components/variations/BUILD.gn
-index a7acb2b272a3352e3a30471bf10b7e91a6ef61f9..79e3f7aa95da69826af9786997e31561a8535b83 100644
+index 716a1e62ec21bb9d1d4ee2b514c6552a07318d78..5e23bee6b27200d7857b4cc0d39bc84752aa4d6b 100644
 --- components/variations/BUILD.gn
 +++ components/variations/BUILD.gn
-@@ -136,6 +136,7 @@ component("variations") {
+@@ -138,6 +138,7 @@ component("variations") {
      ":buildflags",
      ":variations_mojom",
      "proto",

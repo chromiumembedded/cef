@@ -1,5 +1,5 @@
 diff --git ui/color/color_provider_manager.cc ui/color/color_provider_manager.cc
-index 78cdb9346664d4c8f5a24d639925c65540d80fdf..f5b735552cbdb23197f39b487bd48e7fee06fed9 100644
+index 6ce4c74f7d47c8c4e67c5cb89ae5e60c34b92a9c..1e8192711f964b2daf50999bb5e8ae45816dd527 100644
 --- ui/color/color_provider_manager.cc
 +++ ui/color/color_provider_manager.cc
 @@ -45,6 +45,15 @@ std::optional<GlobalManager>& GetGlobalManager() {
@@ -36,7 +36,7 @@ index 78cdb9346664d4c8f5a24d639925c65540d80fdf..f5b735552cbdb23197f39b487bd48e7f
  }
  
 diff --git ui/color/color_provider_manager.h ui/color/color_provider_manager.h
-index 300c89806d400dfb91834c19d9867dac93ec593a..6dd6c1dbc865b744937dfe79305bd8ca9a2b1956 100644
+index 347a9633224e645c293917795d1af06a57993ce5..820a80a0e951767090741d04cb5693d7f653cfe7 100644
 --- ui/color/color_provider_manager.h
 +++ ui/color/color_provider_manager.h
 @@ -13,12 +13,26 @@

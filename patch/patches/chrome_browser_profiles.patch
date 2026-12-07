@@ -1,8 +1,8 @@
 diff --git chrome/browser/profiles/off_the_record_profile_impl.cc chrome/browser/profiles/off_the_record_profile_impl.cc
-index d25e5302024e83ce26a38d76e9141ec1bc2323bd..3b343644de4fec54dfcb9e7bd74c265ba2534ffa 100644
+index 1d1fa82c0d5186ece992261566441f2288a9600f..96206d98c1004fcd3aeae8db043721fcd7feca82 100644
 --- chrome/browser/profiles/off_the_record_profile_impl.cc
 +++ chrome/browser/profiles/off_the_record_profile_impl.cc
-@@ -656,7 +656,9 @@ std::unique_ptr<Profile> Profile::CreateOffTheRecordProfile(
+@@ -643,7 +643,9 @@ std::unique_ptr<Profile> Profile::CreateOffTheRecordProfile(
  #endif
    if (!profile)
      profile = std::make_unique<OffTheRecordProfileImpl>(parent, otr_profile_id);
@@ -14,10 +14,10 @@ index d25e5302024e83ce26a38d76e9141ec1bc2323bd..3b343644de4fec54dfcb9e7bd74c265b
  }
  
 diff --git chrome/browser/profiles/profile.cc chrome/browser/profiles/profile.cc
-index 82b9a6f4010bcffe31e2c30c680761dee80c88e9..8baa0d46414ee410eb057aeb0d05c9a7a6d6469f 100644
+index fdef6f0faa0048951da19f833d493ef7bb10c5a8..2e5be0f16f6a8111e5a71751db89f3b939699e92 100644
 --- chrome/browser/profiles/profile.cc
 +++ chrome/browser/profiles/profile.cc
-@@ -105,6 +105,7 @@ constexpr char kPrimaryOTRProfileID[] = "profile::primary_otr";
+@@ -107,6 +107,7 @@ constexpr char kPrimaryOTRProfileID[] = "profile::primary_otr";
  // differentiated by such prefixes. Consult with the profile owners before
  // proceeding if you believe a new prefix is strictly necessary.
  // See `chrome/browser/PRESUBMIT.py` which enforces this via a warning.
@@ -25,7 +25,7 @@ index 82b9a6f4010bcffe31e2c30c680761dee80c88e9..8baa0d46414ee410eb057aeb0d05c9a7
  constexpr char kDevToolsOTRProfileIDPrefix[] = "Devtools::BrowserContext";
  constexpr char kMediaRouterOTRProfileIDPrefix[] = "MediaRouter::Presentation";
  constexpr char kTestOTRProfileIDPrefix[] = "Test::OTR";
-@@ -125,6 +126,8 @@ bool Profile::OTRProfileID::AllowsBrowserWindows() const {
+@@ -134,6 +135,8 @@ bool Profile::OTRProfileID::AllowsBrowserWindows() const {
    // DevTools::BrowserContext, MediaRouter::Presentation, and
    // CaptivePortal::Signin are exceptions to this ban.
    if (*this == PrimaryID() || IsDevTools() ||
@@ -34,7 +34,7 @@ index 82b9a6f4010bcffe31e2c30c680761dee80c88e9..8baa0d46414ee410eb057aeb0d05c9a7
        base::StartsWith(profile_id_, kMediaRouterOTRProfileIDPrefix,
                         base::CompareCase::SENSITIVE)) {
      return true;
-@@ -165,6 +168,16 @@ Profile::OTRProfileID Profile::OTRProfileID::CreateUnique(
+@@ -174,6 +177,16 @@ Profile::OTRProfileID Profile::OTRProfileID::CreateUnique(
        base::Uuid::GenerateRandomV4().AsLowercaseString().c_str()));
  }
  
@@ -52,7 +52,7 @@ index 82b9a6f4010bcffe31e2c30c680761dee80c88e9..8baa0d46414ee410eb057aeb0d05c9a7
  Profile::OTRProfileID Profile::OTRProfileID::CreateUniqueForDevTools() {
    return CreateUnique(kDevToolsOTRProfileIDPrefix);
 diff --git chrome/browser/profiles/profile.h chrome/browser/profiles/profile.h
-index d0ee93519900d7d020cf690dcfcdeeeee880087a..73b5413456feb218a8548eae57e1fcc077ff7a5c 100644
+index 220bd65a59e6c6cdbd551bb260bfa188ed668c71..8748b870320148db7073559608292821d7a9c407 100644
 --- chrome/browser/profiles/profile.h
 +++ chrome/browser/profiles/profile.h
 @@ -94,6 +94,10 @@ class Profile : public content::BrowserContext {
@@ -66,7 +66,7 @@ index d0ee93519900d7d020cf690dcfcdeeeee880087a..73b5413456feb218a8548eae57e1fcc0
      // Creates a unique OTR profile id to be used for DevTools browser contexts.
      static OTRProfileID CreateUniqueForDevTools();
  
-@@ -520,6 +524,8 @@ class Profile : public content::BrowserContext {
+@@ -534,6 +538,8 @@ class Profile : public content::BrowserContext {
    virtual void AckCrashForTracking() = 0;
  #endif
  
@@ -75,16 +75,16 @@ index d0ee93519900d7d020cf690dcfcdeeeee880087a..73b5413456feb218a8548eae57e1fcc0
    LifecycleState lifecycle_state() const { return lifecycle_state_; }
    void set_lifecycle_state(LifecycleState lifecycle_state) {
      lifecycle_state_ = lifecycle_state;
-@@ -537,7 +543,6 @@ class Profile : public content::BrowserContext {
+@@ -551,7 +557,6 @@ class Profile : public content::BrowserContext {
        Profile*,
        bool incognito_pref_store);
  
 -  void NotifyOffTheRecordProfileCreated(Profile* off_the_record);
    void NotifyProfileInitializationComplete();
  
-   // Returns whether the user has signed in this profile to an account.
+   // Posts a `BEST_EFFORT` task via `AfterStartupTaskUtils` to create the
 diff --git chrome/browser/profiles/profile_impl.cc chrome/browser/profiles/profile_impl.cc
-index cfe5a46eb1ec83977fe48c58e6edb1e4fa050c4a..b7ed09ef8e8612ea0dae19376116c1cd24d8da1f 100644
+index cb7acf49f1845db75648d5c395a5b3eed7b8ae5c..b4eea8749a4d41332002e29050058ae79c8de082 100644
 --- chrome/browser/profiles/profile_impl.cc
 +++ chrome/browser/profiles/profile_impl.cc
 @@ -40,6 +40,7 @@
@@ -92,10 +92,10 @@ index cfe5a46eb1ec83977fe48c58e6edb1e4fa050c4a..b7ed09ef8e8612ea0dae19376116c1cd
  #include "build/build_config.h"
  #include "build/chromeos_buildflags.h"
 +#include "cef/libcef/features/features.h"
- #include "chrome/browser/after_startup_task_utils.h"
- #include "chrome/browser/autocomplete/autocomplete_scoring_model_service_factory.h"
- #include "chrome/browser/autocomplete/on_device_tail_model_service_factory.h"
-@@ -249,6 +250,10 @@
+ #include "chrome/browser/background/background_contents_service_factory.h"
+ #include "chrome/browser/background_fetch/background_fetch_delegate_factory.h"
+ #include "chrome/browser/background_fetch/background_fetch_delegate_impl.h"
+@@ -236,6 +237,10 @@
  #include "chrome/browser/background/extensions/background_mode_manager.h"  // nogncheck crbug.com/40147906
  #endif
  
@@ -106,7 +106,7 @@ index cfe5a46eb1ec83977fe48c58e6edb1e4fa050c4a..b7ed09ef8e8612ea0dae19376116c1cd
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
  #include "chrome/browser/extensions/chrome_content_browser_client_extensions_part.h"  // nogncheck crbug.com/40147906
  #include "chrome/browser/extensions/extension_special_storage_policy.h"  // nogncheck crbug.com/40147906
-@@ -301,6 +306,12 @@ class ScopedAllowBlockingForProfile : public base::ScopedAllowBlocking {};
+@@ -288,6 +293,12 @@ class ScopedAllowBlockingForProfile : public base::ScopedAllowBlocking {};
  
  namespace {
  
@@ -119,7 +119,7 @@ index cfe5a46eb1ec83977fe48c58e6edb1e4fa050c4a..b7ed09ef8e8612ea0dae19376116c1cd
  #if BUILDFLAG(ENABLE_SESSION_SERVICE)
  // Delay before we explicitly create the SessionService.
  static constexpr base::TimeDelta kCreateSessionServiceDelay =
-@@ -1155,7 +1166,10 @@ Profile* ProfileImpl::GetOffTheRecordProfile(const OTRProfileID& otr_profile_id,
+@@ -1101,7 +1112,10 @@ Profile* ProfileImpl::GetOffTheRecordProfile(const OTRProfileID& otr_profile_id,
  
    otr_profiles_[otr_profile_id] = std::move(otr_profile);
  
@@ -131,7 +131,7 @@ index cfe5a46eb1ec83977fe48c58e6edb1e4fa050c4a..b7ed09ef8e8612ea0dae19376116c1cd
  
    return raw_otr_profile;
  }
-@@ -1502,6 +1516,12 @@ ProfileImpl::GetStorageNotificationService() {
+@@ -1448,6 +1462,12 @@ ProfileImpl::GetStorageNotificationService() {
  #if BUILDFLAG(IS_ANDROID)
    return nullptr;
  #else

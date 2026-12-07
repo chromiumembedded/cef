@@ -1,8 +1,8 @@
 diff --git components/gcm_driver/gcm_client_impl.cc components/gcm_driver/gcm_client_impl.cc
-index 6a8cf6f91b9dba7c664fc036dc2653c9497843db..47f2ae7ca268d89eb39f272b95ab2891b090fb10 100644
+index 9c51caf620090406f60a1f8f1b61b7ea92a8fbca..1cd6f2ad78fd9c8436064c7fc7a07dc0efa0b7ef 100644
 --- components/gcm_driver/gcm_client_impl.cc
 +++ components/gcm_driver/gcm_client_impl.cc
-@@ -206,6 +206,9 @@ void GCMClientImpl::Initialize(
+@@ -146,6 +146,9 @@ void GCMClientImpl::RemoveObserver(Observer* observer) {
  }
  
  void GCMClientImpl::Start(StartMode start_mode) {
@@ -12,14 +12,14 @@ index 6a8cf6f91b9dba7c664fc036dc2653c9497843db..47f2ae7ca268d89eb39f272b95ab2891
    DCHECK_NE(UNINITIALIZED, state_);
    DCHECK(io_task_runner_->RunsTasksInCurrentSequence());
  
-@@ -663,6 +666,10 @@ void GCMClientImpl::ResetCache() {
+@@ -569,6 +572,10 @@ void GCMClientImpl::ResetCache() {
  
  void GCMClientImpl::Register(
-     scoped_refptr<RegistrationInfo> registration_info) {
+     scoped_refptr<GCMRegistrationInfo> gcm_registration_info) {
 +  // Disable GCM to avoid DEPRECATED_ENDPOINT errors.
-+  delegate_->OnRegisterFinished(registration_info, std::string(), GCM_DISABLED);
++  OnRegisterFinished(gcm_registration_info, std::string(), GCM_DISABLED);
 +  return;
 +
    DCHECK_EQ(state_, READY);
    DCHECK(io_task_runner_->RunsTasksInCurrentSequence());
- 
+   CHECK(gcm_registration_info);

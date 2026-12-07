@@ -1,16 +1,16 @@
 diff --git base/message_loop/message_pump_win.cc base/message_loop/message_pump_win.cc
-index c8ceea36f8f954907d660587a443ccc69fd1cb13..c43fa5f2d2479f11960f71629329e31269835445 100644
+index 1c47392a6784292fea1db6ada47deff18dafd04a..25bdf717812953b588bffc0b8a8fff4115ffd361 100644
 --- base/message_loop/message_pump_win.cc
 +++ base/message_loop/message_pump_win.cc
-@@ -25,6 +25,7 @@
- #include "base/message_loop/message_pump_wakeup_counter.h"
+@@ -28,6 +28,7 @@
+ #include "base/notreached.h"
  #include "base/numerics/safe_conversions.h"
  #include "base/strings/string_number_conversions.h"
 +#include "base/task/current_thread.h"
  #include "base/task/task_features.h"
  #include "base/trace_event/interned_args_helper.h"
  #include "base/trace_event/typed_macros.h"
-@@ -603,7 +604,19 @@ bool MessagePumpForUI::ProcessNextWindowsMessage() {
+@@ -609,7 +610,19 @@ bool MessagePumpForUI::ProcessNextWindowsMessage() {
        if (native_event_observer_) {
          native_event_observer_->WillRunNativeEvent(next_peek_message_event_id_);
        }
@@ -32,7 +32,7 @@ index c8ceea36f8f954907d660587a443ccc69fd1cb13..c43fa5f2d2479f11960f71629329e312
          native_event_observer_->DidRunNativeEvent(
              next_peek_message_event_id_++);
 diff --git base/task/current_thread.cc base/task/current_thread.cc
-index dd959f737c8c66d6370d45a392a90e9abbbe5f0f..d257d16cb1ba1787662c119270715d6f7da7dc38 100644
+index 5646099e327232f7ab28d1ef84635fda20886247..a149264a4c308e1f7f612a54e6bc208271358f38 100644
 --- base/task/current_thread.cc
 +++ base/task/current_thread.cc
 @@ -51,6 +51,8 @@ void CurrentThread::AddDestructionObserver(
@@ -45,10 +45,10 @@ index dd959f737c8c66d6370d45a392a90e9abbbe5f0f..d257d16cb1ba1787662c119270715d6f
    current_->RemoveDestructionObserver(destruction_observer);
  }
 diff --git base/task/current_thread.h base/task/current_thread.h
-index 2bf2f919fe5cba57049cb7e80a92603c8d4980b8..72bde82f6b62e3981029d7c9ca876c853b563298 100644
+index e4acae945fe85d13aee82a269f9554dc403b3f8b..b5ffe0d669dd3cd68885f086d995fe580284cae6 100644
 --- base/task/current_thread.h
 +++ base/task/current_thread.h
-@@ -160,6 +160,12 @@ class BASE_EXPORT CurrentThread {
+@@ -165,6 +165,12 @@ class BASE_EXPORT CurrentThread {
        RegisterOnNextIdleCallbackPasskey,
        OnceClosure on_next_idle_callback);
  
@@ -61,7 +61,7 @@ index 2bf2f919fe5cba57049cb7e80a92603c8d4980b8..72bde82f6b62e3981029d7c9ca876c85
    // Enables nested task processing in scope of an upcoming native message loop.
    // Some unwanted message loops may occur when using common controls or printer
    // functions. Hence, nested task processing is disabled by default to avoid
-@@ -233,6 +239,13 @@ class BASE_EXPORT CurrentThread {
+@@ -238,6 +244,13 @@ class BASE_EXPORT CurrentThread {
    friend class web::WebTaskEnvironment;
  
    raw_ptr<sequence_manager::internal::SequenceManagerImpl> current_;

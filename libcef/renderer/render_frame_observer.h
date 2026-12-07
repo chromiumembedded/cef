@@ -6,10 +6,12 @@
 #define LIBCEF_RENDERER_RENDER_FRAME_OBSERVER_H_
 
 #include "content/public/renderer/render_frame_observer.h"
+#include "third_party/blink/public/web/web_local_frame_observer.h"
 
 class CefFrameImpl;
 
-class CefRenderFrameObserver : public content::RenderFrameObserver {
+class CefRenderFrameObserver : public content::RenderFrameObserver,
+                               public blink::WebLocalFrameObserver {
  public:
   explicit CefRenderFrameObserver(content::RenderFrame* render_frame);
 
@@ -18,10 +20,14 @@ class CefRenderFrameObserver : public content::RenderFrameObserver {
 
   ~CefRenderFrameObserver() override;
 
-  // RenderFrameObserver methods:
+  // WebLocalFrameObserver methods:
+  // RenderFrameObserver::OnDestruct owns deletion of this observer.
+  void OnFrameDetached() override {}
   void WasShown() override;
   void DidSetPageLifecycleState(
       blink::BFCacheStateChange bfcache_change) override;
+
+  // RenderFrameObserver methods:
   void DidCommitProvisionalLoad(ui::PageTransition transition) override;
   void DidFailProvisionalLoad() override;
   void DidFinishLoad() override;

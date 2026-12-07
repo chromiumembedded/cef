@@ -1,8 +1,8 @@
 diff --git components/embedder_support/user_agent_utils.cc components/embedder_support/user_agent_utils.cc
-index 833293873f5e82151264c849bae2230c0b94904c..a4448e2b8c6880e2926a23bbe54cde280192516a 100644
+index afd1e4c4d2a8818be87dabce8b38ac1eac865da5..1331af16fc1bd6b4b2522ac0fe5dfd53a27c0188 100644
 --- components/embedder_support/user_agent_utils.cc
 +++ components/embedder_support/user_agent_utils.cc
-@@ -25,6 +25,7 @@
+@@ -24,6 +24,7 @@
  #include "base/system/sys_info.h"
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
@@ -10,8 +10,8 @@ index 833293873f5e82151264c849bae2230c0b94904c..a4448e2b8c6880e2926a23bbe54cde28
  #include "components/embedder_support/switches.h"
  #include "components/version_info/version_info.h"
  #include "net/http/http_util.h"
-@@ -50,6 +51,10 @@
- #include <sys/utsname.h>
+@@ -53,6 +54,10 @@
+ #include "base/android/device_info.h"
  #endif
  
 +#if BUILDFLAG(ENABLE_CEF)
@@ -21,7 +21,7 @@ index 833293873f5e82151264c849bae2230c0b94904c..a4448e2b8c6880e2926a23bbe54cde28
  namespace embedder_support {
  
  namespace {
-@@ -464,6 +469,13 @@ std::string GetUserAgentInternal() {
+@@ -467,6 +472,13 @@ std::string GetUserAgentInternal() {
  }  // namespace
  
  std::string GetProductAndVersion() {

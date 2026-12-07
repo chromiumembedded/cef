@@ -31,7 +31,8 @@
 
 CefRenderFrameObserver::CefRenderFrameObserver(
     content::RenderFrame* render_frame)
-    : content::RenderFrameObserver(render_frame) {}
+    : content::RenderFrameObserver(render_frame),
+      blink::WebLocalFrameObserver(render_frame->GetWebFrame()) {}
 
 CefRenderFrameObserver::~CefRenderFrameObserver() = default;
 

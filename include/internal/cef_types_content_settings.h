@@ -63,7 +63,11 @@ typedef enum {
   CEF_CONTENT_SETTING_TYPE_MEDIASTREAM_MIC,
   CEF_CONTENT_SETTING_TYPE_MEDIASTREAM_CAMERA,
   CEF_CONTENT_SETTING_TYPE_PROTOCOL_HANDLERS,
+#if CEF_API_ADDED(CEF_NEXT)
+  CEF_CONTENT_SETTING_TYPE_DEPRECATED_PPAPI_BROKER_DEPRECATED,
+#else
   CEF_CONTENT_SETTING_TYPE_DEPRECATED_PPAPI_BROKER,
+#endif
   CEF_CONTENT_SETTING_TYPE_AUTOMATIC_DOWNLOADS,
 
   /// Advanced device-specific functions on MIDI devices. MIDI-SysEx
@@ -122,12 +126,16 @@ typedef enum {
   /// single ContentSettingsType.
   CEF_CONTENT_SETTING_TYPE_SENSORS,
 
+#if CEF_API_ADDED(CEF_NEXT)
+  CEF_CONTENT_SETTING_TYPE_DEPRECATED_ACCESSIBILITY_EVENTS_DEPRECATED,
+#else
   /// Content setting which stores whether or not the user has granted the site
   /// permission to respond to accessibility events, which can be used to
   /// provide a custom accessibility experience. Requires explicit user consent
   /// because some users may not want sites to know they're using assistive
   /// technology. Deprecated in M131.
   CEF_CONTENT_SETTING_TYPE_DEPRECATED_ACCESSIBILITY_EVENTS,
+#endif
 
   /// Used to store whether to allow a website to install a payment handler.
   CEF_CONTENT_SETTING_TYPE_PAYMENT_HANDLER,
@@ -294,6 +302,9 @@ typedef enum {
   /// autofilled on a specific website.
   CEF_CONTENT_SETTING_TYPE_FORMFILL_METADATA,
 
+#if CEF_API_ADDED(CEF_NEXT)
+  CEF_CONTENT_SETTING_TYPE_DEPRECATED_FEDERATED_IDENTITY_ACTIVE_SESSION_DEPRECATED,
+#else
   /// Setting to indicate that there is an active federated sign-in session
   /// between a specified relying party and a specified identity provider for
   /// a specified account. When this is present it allows access to session
@@ -301,6 +312,7 @@ typedef enum {
   /// with the relying party's origin.
   // Obsolete on Nov 2023.
   CEF_CONTENT_SETTING_TYPE_DEPRECATED_FEDERATED_IDENTITY_ACTIVE_SESSION,
+#endif
 
   /// Setting to indicate whether Chrome should automatically apply darkening to
   /// web content.
@@ -320,9 +332,13 @@ typedef enum {
   /// midnight in local time.
   CEF_CONTENT_SETTING_TYPE_NOTIFICATION_INTERACTIONS,
 
+#if CEF_API_ADDED(CEF_NEXT)
+  CEF_CONTENT_SETTING_TYPE_REDUCED_ACCEPT_LANGUAGE_DEPRECATED,
+#else
   /// Website setting which stores the last reduced accept language negotiated
   /// for a given origin, to be used on future visits to the origin.
   CEF_CONTENT_SETTING_TYPE_REDUCED_ACCEPT_LANGUAGE,
+#endif
 
   /// Website setting which is used for NotificationPermissionReviewService to
   /// store origin blocklist from review notification permissions feature.
@@ -348,9 +364,13 @@ typedef enum {
   /// feature.
   CEF_CONTENT_SETTING_TYPE_REVOKED_UNUSED_SITE_PERMISSIONS,
 
+#if CEF_API_ADDED(CEF_NEXT)
+  CEF_CONTENT_SETTING_TYPE_TOP_LEVEL_STORAGE_ACCESS_DEPRECATED,
+#else
   /// Similar to STORAGE_ACCESS, but applicable at the page-level rather than
   /// being specific to a frame.
   CEF_CONTENT_SETTING_TYPE_TOP_LEVEL_STORAGE_ACCESS,
+#endif
 
   /// Setting to indicate whether user has opted in to allowing auto re-authn
   /// via the FedCM API.
@@ -630,6 +650,18 @@ typedef enum {
 #if CEF_API_ADDED(15200)
   /// Stores allowlist decisions for Suspicious Site Warnings.
   CEF_CONTENT_SETTING_TYPE_SUSPICIOUS_SITE_WARNING_DATA,
+#endif
+
+#if CEF_API_ADDED(CEF_NEXT)
+  /// Website setting which stores per-site dismissal metadata for the WebAuthn
+  /// ambient sign-in prompt.
+  CEF_CONTENT_SETTING_TYPE_WEBAUTHN_AMBIENT_SIGNIN_DATA,
+
+  /// Setting for the WebAuthn remoteClientDataJSON extension. Permission status
+  /// is derived from per-origin enterprise policy, without a user-facing
+  /// setting
+  /// or prompt.
+  CEF_CONTENT_SETTING_TYPE_PUBLIC_KEY_CREDENTIALS_REMOTE_CLIENT_DATA_JSON,
 #endif
 
   CEF_CONTENT_SETTING_TYPE_NUM_VALUES,

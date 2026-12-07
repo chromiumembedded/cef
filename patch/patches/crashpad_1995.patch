@@ -1,5 +1,5 @@
 diff --git chrome/chrome_elf/BUILD.gn chrome/chrome_elf/BUILD.gn
-index 709533bf70333eee07ca9d268b94197a8f64d956..4e80b0657a986e73f824675d94c33c83d2447bc8 100644
+index 7ae2b9e18595d5e9b5b275d2e2956d98fa3d0ab9..3aa4c41ef03be13b77a6354648c2a9d8aa512eea 100644
 --- chrome/chrome_elf/BUILD.gn
 +++ chrome/chrome_elf/BUILD.gn
 @@ -7,6 +7,7 @@
@@ -10,7 +10,7 @@ index 709533bf70333eee07ca9d268b94197a8f64d956..4e80b0657a986e73f824675d94c33c83
  import("//chrome/process_version_rc_template.gni")
  import("//testing/test.gni")
  
-@@ -96,14 +97,13 @@ source_set("constants") {
+@@ -96,8 +97,6 @@ source_set("constants") {
  
  static_library("crash") {
    sources = [
@@ -19,6 +19,7 @@ index 709533bf70333eee07ca9d268b94197a8f64d956..4e80b0657a986e73f824675d94c33c83
      "crash/crash_helper.cc",
      "crash/crash_helper.h",
    ]
+@@ -108,6 +107,7 @@ static_library("crash") {
    deps = [
      ":constants",
      "//base",  # This needs to go.  DEP of app, crash_keys, client.
@@ -26,7 +27,7 @@ index 709533bf70333eee07ca9d268b94197a8f64d956..4e80b0657a986e73f824675d94c33c83
      "//chrome/install_static:install_static_util",
      "//components/crash/core/app",
      "//components/crash/core/common",  # crash_keys
-@@ -112,6 +112,17 @@ static_library("crash") {
+@@ -115,6 +115,17 @@ static_library("crash") {
      "//sandbox/policy:win_hook_util",
      "//third_party/crashpad/crashpad/client",  # DumpWithoutCrash
    ]
@@ -79,7 +80,7 @@ index 975ad7d990fe9f0c5e1b6d636898b91b9416a5d5..1d75a1250afb70a81d1ca15a85dbbcf7
    g_crash_helper_enabled = true;
    return true;
 diff --git chrome/common/crash_keys.cc chrome/common/crash_keys.cc
-index 523879a76b60930953de2c1594af84e3ebda5b65..ba514934713f06d1f59e932fd74e21d273b92da4 100644
+index 89519aa9a0d2791d73139eab16cc7243d2188174..b1d7b5c02f7541fdaf977e80322ec44767e66323 100644
 --- chrome/common/crash_keys.cc
 +++ chrome/common/crash_keys.cc
 @@ -6,6 +6,7 @@
@@ -87,31 +88,31 @@ index 523879a76b60930953de2c1594af84e3ebda5b65..ba514934713f06d1f59e932fd74e21d2
  #include <array>
  #include <deque>
 +#include <iterator>
+ #include <string>
  #include <string_view>
  
- #include "base/base_switches.h"
-@@ -36,8 +37,10 @@ namespace {
+@@ -62,7 +63,8 @@ void SetStringAnnotations(const base::CommandLine& command_line) {
  
- constexpr std::string_view kStringAnnotationsSwitch = "string-annotations";
+ }  // namespace
  
-+}  // namespace
-+
- // Return true if we DON'T want to upload this flag to the crash server.
 -bool IsBoringSwitch(const std::string& flag) {
++// Return true if we DON'T want to upload this flag to the crash server.
 +bool IsBoringChromeSwitch(const std::string& flag) {
    if (crash_keys::IsDefaultBoringSwitch(flag)) {
      return true;
    }
-@@ -96,6 +99,8 @@ bool IsBoringSwitch(const std::string& flag) {
+@@ -121,6 +123,10 @@ bool IsBoringSwitch(const std::string& flag) {
    return false;
  }
  
-+namespace {
++bool IsBoringSwitch(const std::string& flag) {
++  return IsBoringChromeSwitch(flag);
++}
 +
- std::deque<CrashKeyWithName>& GetCommandLineStringAnnotations() {
-   static base::NoDestructor<std::deque<CrashKeyWithName>>
-       command_line_string_annotations;
-@@ -144,7 +149,7 @@ void AppendStringAnnotationsCommandLineSwitch(base::CommandLine* command_line) {
+ void AllocateCrashKeyInBrowserAndChildren(std::string_view key,
+                                           std::string_view value) {
+   GetCommandLineStringAnnotations().emplace_back(std::string(key)).Set(value);
+@@ -144,7 +150,7 @@ void AppendStringAnnotationsCommandLineSwitch(base::CommandLine* command_line) {
  void SetCrashKeysFromCommandLine(const base::CommandLine& command_line) {
    SetStringAnnotations(command_line);
    SetFeaturesFromCommandLine(command_line);
@@ -121,18 +122,10 @@ index 523879a76b60930953de2c1594af84e3ebda5b65..ba514934713f06d1f59e932fd74e21d2
  #if BUILDFLAG(IS_WIN)
    auto process_token = base::win::AccessToken::FromCurrentProcess();
 diff --git chrome/common/crash_keys.h chrome/common/crash_keys.h
-index a274b3e364084c90d2f4783bab576ac85af285ea..3d995cf6433991f6f8abe7cd2d4eac17dcba55dd 100644
+index 32808e11df8b1974811c797a31605d8491f13918..0697ce2574ff0a894a92ffad3f825539c4d351d6 100644
 --- chrome/common/crash_keys.h
 +++ chrome/common/crash_keys.h
-@@ -5,6 +5,7 @@
- #ifndef CHROME_COMMON_CRASH_KEYS_H_
- #define CHROME_COMMON_CRASH_KEYS_H_
- 
-+#include <string>
- #include <string_view>
- 
- namespace base {
-@@ -24,6 +25,10 @@ void AllocateCrashKeyInBrowserAndChildren(std::string_view key,
+@@ -28,6 +28,10 @@ void AllocateCrashKeyInBrowserAndChildren(std::string_view key,
  // SetCrashKeysFromCommandLine().
  void AppendStringAnnotationsCommandLineSwitch(base::CommandLine* command_line);
  
@@ -144,10 +137,10 @@ index a274b3e364084c90d2f4783bab576ac85af285ea..3d995cf6433991f6f8abe7cd2d4eac17
  // on the given `command_line`. For non-browser processes, allocates crash keys
  // from the switch value set by AppendStringAnnotationsCommandLineSwitch().
 diff --git components/crash/core/app/crash_reporter_client.cc components/crash/core/app/crash_reporter_client.cc
-index 0941e78cef59417f8ded359c02d8e97477908ea9..5353b701011c526d7ad9b1b5aeb6c9ea3192ded2 100644
+index 7e278baebb95d7b39a9d8dca50be815f4f528d12..3303183e14fa5c261061fbae5b3efee375941287 100644
 --- components/crash/core/app/crash_reporter_client.cc
 +++ components/crash/core/app/crash_reporter_client.cc
-@@ -114,6 +114,23 @@ bool CrashReporterClient::ReportingIsEnforcedByPolicy(bool* breakpad_enabled) {
+@@ -116,6 +116,23 @@ bool CrashReporterClient::ReportingIsEnforcedByPolicy(bool* breakpad_enabled) {
    return false;
  }
  
@@ -172,10 +165,10 @@ index 0941e78cef59417f8ded359c02d8e97477908ea9..5353b701011c526d7ad9b1b5aeb6c9ea
  unsigned int CrashReporterClient::GetCrashDumpPercentage() {
    return 100;
 diff --git components/crash/core/app/crash_reporter_client.h components/crash/core/app/crash_reporter_client.h
-index be5f79de63e2eaaf9e70f6cf7558ef681f6968ba..2dfa9236680a8ea2031dabf571073c72fdecc81c 100644
+index 1db8ae5c90a6cc3e7679903382c7574351a36e66..6099b374644cbf0cbf2de24a2e515a3ccd154add 100644
 --- components/crash/core/app/crash_reporter_client.h
 +++ components/crash/core/app/crash_reporter_client.h
-@@ -230,6 +230,20 @@ class CrashReporterClient {
+@@ -231,6 +231,20 @@ class CrashReporterClient {
    // CastOS).
    virtual bool EnableBreakpadForProcess(const std::string& process_type);
  
@@ -197,10 +190,10 @@ index be5f79de63e2eaaf9e70f6cf7558ef681f6968ba..2dfa9236680a8ea2031dabf571073c72
    // These streams are extracted upon crash and attached to the minidump.
    //
 diff --git components/crash/core/app/crashpad.cc components/crash/core/app/crashpad.cc
-index db68eaa22030aca74f31a9d8612b4952a3b25642..e02625e502b73f10569ab54714ad4826ccff87b0 100644
+index 900b474c08649b09f492a0c22a27e7046cdcf6ee..4b2b67a9d11d57d00663b6784286320173c73066 100644
 --- components/crash/core/app/crashpad.cc
 +++ components/crash/core/app/crashpad.cc
-@@ -128,7 +128,8 @@ bool InitializeCrashpadImpl(bool initial_client,
+@@ -130,7 +130,8 @@ bool InitializeCrashpadImpl(bool initial_client,
    // fallback. Forwarding is turned off for debug-mode builds even for the
    // browser process, because the system's crash reporter can take a very long
    // time to chew on symbols.
@@ -302,7 +295,7 @@ index 011458218a5b3b6036690c77b3741643c5bc69db..341ad96404b2e969f2d53334efb89b4d
  #include "third_party/crashpad/crashpad/client/crash_report_database.h"
  #include "third_party/crashpad/crashpad/client/crashpad_client.h"
  #include "third_party/crashpad/crashpad/client/crashpad_info.h"
-@@ -43,15 +46,22 @@ std::map<std::string, std::string> GetProcessSimpleAnnotations() {
+@@ -43,15 +46,22 @@
      std::map<std::string, std::string> process_annotations;
      @autoreleasepool {
        NSBundle* outer_bundle = base::apple::OuterBundle();
@@ -331,7 +324,7 @@ index 011458218a5b3b6036690c77b3741643c5bc69db..341ad96404b2e969f2d53334efb89b4d
  
  #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
        // Empty means stable.
-@@ -82,12 +92,20 @@ std::map<std::string, std::string> GetProcessSimpleAnnotations() {
+@@ -82,12 +92,20 @@
          }
        }
  

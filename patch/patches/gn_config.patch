@@ -1,8 +1,8 @@
 diff --git .gn .gn
-index 3f592ba2d538eecf63afff59f6cea44c6f84ca8c..3e60274b5002db787609a6f75fd2b59c048bec81 100644
+index 434b4adbfd6dfc4b71d2fa105e50a75bd497943c..2a6d2c99d3c39a0db4210b873d336fabf285d014 100644
 --- .gn
 +++ .gn
-@@ -446,6 +446,8 @@ exec_script_allowlist =
+@@ -170,6 +170,8 @@ exec_script_allowlist =
        # in the Chromium repo outside of //build.
        "//build_overrides/build.gni",
  
@@ -12,7 +12,7 @@ index 3f592ba2d538eecf63afff59f6cea44c6f84ca8c..3e60274b5002db787609a6f75fd2b59c
  
        "//google_apis/BUILD.gn",
 diff --git BUILD.gn BUILD.gn
-index 48a1485e5ab6b59ad5fc5722187809ce0b0faaa9..0946635b15cbd898e85280b665bc177982832a7a 100644
+index 0e7883ef956b118958844aa06d2e8f02f4fa580e..5758f394e0da1ab77db6c9156895373315fcfec0 100644
 --- BUILD.gn
 +++ BUILD.gn
 @@ -22,6 +22,7 @@ import("//build/config/ui.gni")
@@ -23,7 +23,7 @@ index 48a1485e5ab6b59ad5fc5722187809ce0b0faaa9..0946635b15cbd898e85280b665bc1779
  import("//chrome/browser/buildflags.gni")
  import("//chrome/enterprise_companion/config.gni")
  import("//components/enterprise/buildflags/buildflags.gni")
-@@ -288,6 +289,10 @@ group("gn_all") {
+@@ -291,6 +292,10 @@ group("gn_all") {
  
      deps += root_extra_deps
  
@@ -78,7 +78,7 @@ index bd411669389525e8f03eb329a4cf700ad89b62f3..fba7843d79796b903b592b69e2e1f2c7
  
  visual_studio_version_logs = [ "windows_sdk_version=${windows_sdk_version}" ]
 diff --git chrome/chrome_paks.gni chrome/chrome_paks.gni
-index 918f760012ed46b140791175b52cd30dde5c002b..88b13b2350376b956a9bad061fe33d4cc7f0a424 100644
+index d3e76c19e5ab08552f1ce216ca24b59bf43c230b..dfdf2722a986274091347cac6ae9f42505777772 100644
 --- chrome/chrome_paks.gni
 +++ chrome/chrome_paks.gni
 @@ -5,6 +5,7 @@
@@ -89,7 +89,7 @@ index 918f760012ed46b140791175b52cd30dde5c002b..88b13b2350376b956a9bad061fe33d4c
  import("//chrome/browser/buildflags.gni")
  import("//chrome/common/features.gni")
  import("//components/compose/features.gni")
-@@ -540,6 +541,11 @@ template("chrome_extra_paks") {
+@@ -545,6 +546,11 @@ template("chrome_extra_paks") {
        deps += [ "//chrome/browser/resources/skills:resources" ]
      }
  
@@ -102,7 +102,7 @@ index 918f760012ed46b140791175b52cd30dde5c002b..88b13b2350376b956a9bad061fe33d4c
        sources += [
          "$root_gen_dir/chrome/aim_eligibility_extension_resources.pak",
 diff --git chrome/chrome_repack_locales.gni chrome/chrome_repack_locales.gni
-index 226c91dd847f533d800407fb95cf2d7b56917e6e..ad2d86dfd8a04e4a67eee7533a7289d5210c45eb 100644
+index 4bb9f6ae12c5491671808b589fc314a40fa5569a..d8786d447dc0682d9ed629da5167751f00459347 100644
 --- chrome/chrome_repack_locales.gni
 +++ chrome/chrome_repack_locales.gni
 @@ -4,6 +4,7 @@
@@ -113,7 +113,7 @@ index 226c91dd847f533d800407fb95cf2d7b56917e6e..ad2d86dfd8a04e4a67eee7533a7289d5
  import("//extensions/buildflags/buildflags.gni")
  import("//tools/grit/repack.gni")
  
-@@ -112,6 +113,10 @@ template("chrome_repack_locales") {
+@@ -114,6 +115,10 @@ template("chrome_repack_locales") {
          "//third_party/search_engines_data:search_engine_descriptions_strings",
        ]
      }

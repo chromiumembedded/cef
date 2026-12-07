@@ -31,6 +31,8 @@ void ChromeContentRendererClientCef::RenderThreadStarted() {
   ChromeContentRendererClient::RenderThreadStarted();
 
   render_task_runner_ = base::SingleThreadTaskRunner::GetCurrentDefault();
+
+  render_manager_->RenderThreadStarted();
 }
 
 void ChromeContentRendererClientCef::RenderThreadConnected() {

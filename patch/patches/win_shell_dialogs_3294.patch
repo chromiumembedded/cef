@@ -1,8 +1,8 @@
 diff --git ui/shell_dialogs/base_shell_dialog_win.cc ui/shell_dialogs/base_shell_dialog_win.cc
-index 138167d4c01058f32447258476cbf0a129fe27c4..81562ffdd2162437d4fc6b9479f085827ff7007c 100644
+index 644de9a39067b87cd8409562249e2eda6905c13b..5ec7032e6ebf1111ec9371f19037467b88b4284a 100644
 --- ui/shell_dialogs/base_shell_dialog_win.cc
 +++ ui/shell_dialogs/base_shell_dialog_win.cc
-@@ -59,11 +59,15 @@ BaseShellDialogImpl::Owners& BaseShellDialogImpl::GetOwners() {
+@@ -62,11 +62,15 @@ BaseShellDialogImpl::Owners& BaseShellDialogImpl::GetOwners() {
  
  // static
  void BaseShellDialogImpl::DisableOwner(HWND owner) {
@@ -16,9 +16,9 @@ index 138167d4c01058f32447258476cbf0a129fe27c4..81562ffdd2162437d4fc6b9479f08582
 +  if (owner)
 +    owner = GetAncestor(owner, GA_ROOT);
    // Cannot run a modal shell dialog if one is already running for this owner.
-   DCHECK(!IsRunningDialogForOwner(owner));
-   // The owner must be a top level window, otherwise we could end up with two
-@@ -89,6 +93,8 @@ void BaseShellDialogImpl::EndRun(std::unique_ptr<RunState> run_state) {
+   // TODO(crbug.com/580068883): CHECK-exclusion: Convert to a CHECK once we are
+   // confident it won't be triggered.
+@@ -99,6 +103,8 @@ void BaseShellDialogImpl::EndRun(std::unique_ptr<RunState> run_state) {
  }
  
  bool BaseShellDialogImpl::IsRunningDialogForOwner(HWND owner) const {

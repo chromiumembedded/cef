@@ -1,5 +1,5 @@
 diff --git chrome/browser/ui/views/frame/browser_window_property_manager_win.cc chrome/browser/ui/views/frame/browser_window_property_manager_win.cc
-index f81af1cfc88ba6187ca85a2eac28802c2ccbd949..ae88b9db9bd3a491fac2edce800cf217177afe3e 100644
+index f30fa63a0cfcb15c279f3dee67a2244fed4e2439..11af310ed80ebce326f379119c2ef783cf92f48f 100644
 --- chrome/browser/ui/views/frame/browser_window_property_manager_win.cc
 +++ chrome/browser/ui/views/frame/browser_window_property_manager_win.cc
 @@ -8,6 +8,7 @@
@@ -9,8 +9,8 @@ index f81af1cfc88ba6187ca85a2eac28802c2ccbd949..ae88b9db9bd3a491fac2edce800cf217
 +#include "cef/libcef/features/features.h"
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/profiles/profile.h"
- #include "chrome/browser/profiles/profile_manager.h"
-@@ -15,6 +16,7 @@
+ #include "chrome/browser/profiles/profile_attributes_storage.h"
+@@ -16,6 +17,7 @@
  #include "chrome/browser/shell_integration_win.h"
  #include "chrome/browser/ui/browser_init_state.h"
  #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -18,7 +18,7 @@ index f81af1cfc88ba6187ca85a2eac28802c2ccbd949..ae88b9db9bd3a491fac2edce800cf217
  #include "chrome/browser/ui/views/frame/browser_view.h"
  #include "chrome/browser/web_applications/extensions/web_app_extension_shortcut.h"
  #include "chrome/browser/web_applications/web_app_helpers.h"
-@@ -52,6 +54,16 @@ void BrowserWindowPropertyManager::UpdateWindowProperties() {
+@@ -53,6 +55,16 @@ void BrowserWindowPropertyManager::UpdateWindowProperties() {
    const BrowserWindowInterface* browser = view_->browser();
    Profile* profile = const_cast<Profile*>(browser->GetProfile());
  

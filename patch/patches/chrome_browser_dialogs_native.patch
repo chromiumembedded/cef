@@ -1,8 +1,8 @@
 diff --git chrome/browser/file_select_helper.cc chrome/browser/file_select_helper.cc
-index 5f846527747c3cfd5540dfd1d4b06482b0be8e63..0b9a7fa1cbd94d8c72a63962363701adec251daa 100644
+index 64b6ee15772e13db046688ba26d12a2012a57d4d..302810011bd622f078e76150d41150e356aa429c 100644
 --- chrome/browser/file_select_helper.cc
 +++ chrome/browser/file_select_helper.cc
-@@ -337,6 +337,12 @@ void FileSelectHelper::OnListDone(int error) {
+@@ -338,6 +338,12 @@ void FileSelectHelper::OnListDone(int error) {
    }
  
    if (dialog_type_ == ui::SelectFileDialog::SELECT_UPLOAD_FOLDER) {
@@ -15,7 +15,7 @@ index 5f846527747c3cfd5540dfd1d4b06482b0be8e63..0b9a7fa1cbd94d8c72a63962363701ad
      auto model = CreateConfirmationDialog(
          entry->display_name_, std::move(chooser_files),
          base::BindOnce(&FileSelectHelper::PerformContentAnalysisIfNeeded,
-@@ -598,31 +604,51 @@ FileSelectHelper::GetFileTypesFromAcceptType(
+@@ -599,31 +605,51 @@ FileSelectHelper::GetFileTypesFromAcceptType(
    std::vector<base::FilePath::StringType>* extensions =
        &file_type->extensions.back();
  
@@ -71,7 +71,7 @@ index 5f846527747c3cfd5540dfd1d4b06482b0be8e63..0b9a7fa1cbd94d8c72a63962363701ad
      if (extensions->size() > old_extension_size)
        valid_type_count++;
    }
-@@ -638,13 +664,29 @@ FileSelectHelper::GetFileTypesFromAcceptType(
+@@ -639,13 +665,29 @@ FileSelectHelper::GetFileTypesFromAcceptType(
    //    "ehtml,shtml,htm,html" for "text/html". On Windows, the select file
    //    dialog uses the first extension in the list to form the description,
    //    like "EHTML Files". This is not what we want.
@@ -106,17 +106,17 @@ index 5f846527747c3cfd5540dfd1d4b06482b0be8e63..0b9a7fa1cbd94d8c72a63962363701ad
    }
  
    return file_type;
-@@ -654,7 +696,8 @@ FileSelectHelper::GetFileTypesFromAcceptType(
+@@ -655,7 +697,8 @@ FileSelectHelper::GetFileTypesFromAcceptType(
  void FileSelectHelper::RunFileChooser(
      content::RenderFrameHost* render_frame_host,
      scoped_refptr<content::FileSelectListener> listener,
 -    const FileChooserParams& params) {
 +    const FileChooserParams& params,
 +    bool run_from_cef) {
-   Profile* profile = Profile::FromBrowserContext(
-       render_frame_host->GetProcess()->GetBrowserContext());
- 
-@@ -662,6 +705,7 @@ void FileSelectHelper::RunFileChooser(
+   // An actor task acting on this tab may have staged files for upload, in
+   // which case the request is answered with those files and no file picker is
+   // shown.
+@@ -673,6 +716,7 @@ void FileSelectHelper::RunFileChooser(
    // message.
    scoped_refptr<FileSelectHelper> file_select_helper(
        new FileSelectHelper(profile));
@@ -124,7 +124,7 @@ index 5f846527747c3cfd5540dfd1d4b06482b0be8e63..0b9a7fa1cbd94d8c72a63962363701ad
    file_select_helper->RunFileChooser(render_frame_host, std::move(listener),
                                       params.Clone());
  }
-@@ -818,8 +862,11 @@ void FileSelectHelper::RunFileChooserOnUIThread(
+@@ -830,8 +874,11 @@ void FileSelectHelper::RunFileChooserOnUIThread(
        NOTREACHED();
    }
  
@@ -138,7 +138,7 @@ index 5f846527747c3cfd5540dfd1d4b06482b0be8e63..0b9a7fa1cbd94d8c72a63962363701ad
  #if BUILDFLAG(IS_ANDROID)
    select_file_dialog_->SetAcceptTypes(params->accept_types);
 diff --git chrome/browser/file_select_helper.h chrome/browser/file_select_helper.h
-index 4da35a9d0d5d49fd3d45f3446df514bee50f77e7..abbb76948240c8529e82395aff9e2d7578e26132 100644
+index 58ddd74846749b8429d098953ec9e0c1ec9eb394..32a28ccdc85c601ccb0d30b26d64c99310106124 100644
 --- chrome/browser/file_select_helper.h
 +++ chrome/browser/file_select_helper.h
 @@ -71,7 +71,8 @@ class FileSelectHelper : public base::RefCountedThreadSafe<
@@ -151,7 +151,7 @@ index 4da35a9d0d5d49fd3d45f3446df514bee50f77e7..abbb76948240c8529e82395aff9e2d75
  
    // Enumerates all the files in directory.
    static void EnumerateDirectory(
-@@ -363,6 +364,9 @@ class FileSelectHelper : public base::RefCountedThreadSafe<
+@@ -364,6 +365,9 @@ class FileSelectHelper : public base::RefCountedThreadSafe<
    std::unique_ptr<ScopedTuckPictureInPicture> scoped_tuck_picture_in_picture_;
  #endif  // !BUILDFLAG(IS_ANDROID)
  
@@ -175,7 +175,7 @@ index 993b89dca34875d458370dc0730a98fb36bf7bff..d82beccf7014fe79c84b82d549d4015e
    raw_ptr<content::WebContents, AcrossTasksDanglingUntriaged> source_contents_;
  };
 diff --git ui/shell_dialogs/execute_select_file_win.cc ui/shell_dialogs/execute_select_file_win.cc
-index 4785be9d5609b9379bac8604ed25bc60770af164..44e961854a72a3eaf775aa7ce0a4d65682862ade 100644
+index 35e98dfbe78612bbe7470df95142a151b41e703a..8fad3ff6639249576e95753977b4b480384d6ea2 100644
 --- ui/shell_dialogs/execute_select_file_win.cc
 +++ ui/shell_dialogs/execute_select_file_win.cc
 @@ -33,7 +33,7 @@ namespace ui {
@@ -188,10 +188,10 @@ index 4785be9d5609b9379bac8604ed25bc60770af164..44e961854a72a3eaf775aa7ce0a4d656
  // Stop switch for the `SafeAcceptFileDialogEventHandler`.
  BASE_FEATURE(kSafeAcceptFileDialogs, base::FEATURE_ENABLED_BY_DEFAULT);
 diff --git ui/shell_dialogs/select_file_dialog.cc ui/shell_dialogs/select_file_dialog.cc
-index aaddddf76cdf9d8685f66cead91e3822801e9498..bca5b3ab3f3432cde49f3fe251019af5d2b6ee07 100644
+index 54250360d32c1e4339dc3963fd4b450f403e874b..d0a31a775e9e7436bf67d05d462d4b7d35388e2f 100644
 --- ui/shell_dialogs/select_file_dialog.cc
 +++ ui/shell_dialogs/select_file_dialog.cc
-@@ -101,8 +101,10 @@ ScopedSetSelectFileDialogFactory::~ScopedSetSelectFileDialogFactory() {
+@@ -96,8 +96,10 @@ ScopedSetSelectFileDialogFactory::~ScopedSetSelectFileDialogFactory() {
  // static
  scoped_refptr<SelectFileDialog> SelectFileDialog::Create(
      Listener* listener,
@@ -205,10 +205,10 @@ index aaddddf76cdf9d8685f66cead91e3822801e9498..bca5b3ab3f3432cde49f3fe251019af5
    return CreateSelectFileDialog(listener, std::move(policy));
  }
 diff --git ui/shell_dialogs/select_file_dialog.h ui/shell_dialogs/select_file_dialog.h
-index 12a514b89c20b5ab5a20a17aa557da187c243a8a..ff7320f6189286cf0d9c9fefff8c0d141a4b0633 100644
+index 20968e38845712590a59ecbd57cd50be67e199bb..bd2735172846ce9ae7c37d11a4b77f23b988c38d 100644
 --- ui/shell_dialogs/select_file_dialog.h
 +++ ui/shell_dialogs/select_file_dialog.h
-@@ -96,7 +96,8 @@ class SHELL_DIALOGS_EXPORT SelectFileDialog
+@@ -73,7 +73,8 @@ class SHELL_DIALOGS_EXPORT SelectFileDialog
    // listener when there are no calls to SelectFile() outstanding.
    static scoped_refptr<SelectFileDialog> Create(
        Listener* listener,
@@ -218,7 +218,7 @@ index 12a514b89c20b5ab5a20a17aa557da187c243a8a..ff7320f6189286cf0d9c9fefff8c0d14
  
    SelectFileDialog(const SelectFileDialog&) = delete;
    SelectFileDialog& operator=(const SelectFileDialog&) = delete;
-@@ -130,6 +131,10 @@ class SHELL_DIALOGS_EXPORT SelectFileDialog
+@@ -107,6 +108,10 @@ class SHELL_DIALOGS_EXPORT SelectFileDialog
      // FileTypeExtensions instead of this and the above vector?
      std::vector<std::u16string> extension_description_overrides;
  
@@ -229,7 +229,7 @@ index 12a514b89c20b5ab5a20a17aa557da187c243a8a..ff7320f6189286cf0d9c9fefff8c0d14
      // Specifies whether there will be a filter added for all files (i.e. *.*).
      bool include_all_files = false;
  
-@@ -224,6 +229,19 @@ class SHELL_DIALOGS_EXPORT SelectFileDialog
+@@ -201,6 +206,19 @@ class SHELL_DIALOGS_EXPORT SelectFileDialog
                    const GURL* caller = nullptr);
    bool HasMultipleFileTypeChoices();
  
@@ -249,7 +249,7 @@ index 12a514b89c20b5ab5a20a17aa557da187c243a8a..ff7320f6189286cf0d9c9fefff8c0d14
   protected:
    friend class base::RefCountedThreadSafe<SelectFileDialog>;
  
-@@ -250,6 +268,11 @@ class SHELL_DIALOGS_EXPORT SelectFileDialog
+@@ -227,6 +245,11 @@ class SHELL_DIALOGS_EXPORT SelectFileDialog
  
    SelectFilePolicy* select_file_policy() { return select_file_policy_.get(); }
  
@@ -261,7 +261,7 @@ index 12a514b89c20b5ab5a20a17aa557da187c243a8a..ff7320f6189286cf0d9c9fefff8c0d14
   private:
    // Tests if the file selection dialog can be displayed by
    // testing if the AllowFileSelectionDialogs-Policy is
-@@ -262,8 +285,6 @@ class SHELL_DIALOGS_EXPORT SelectFileDialog
+@@ -239,8 +262,6 @@ class SHELL_DIALOGS_EXPORT SelectFileDialog
  
    // Returns true if the dialog has multiple file type choices.
    virtual bool HasMultipleFileTypeChoicesImpl() = 0;
@@ -284,10 +284,10 @@ index c7acd9b05fbb8c94c37a03c9b7e170548cb3dfbb..3e95e4125fa245e9671437e847058a86
  
  }  // namespace ui
 diff --git ui/shell_dialogs/select_file_dialog_mac.mm ui/shell_dialogs/select_file_dialog_mac.mm
-index 5da67cfb7362d01fac8d0be4565d319087ec3cf9..6e618083bc851ba2d9a11adebfeb8ac1afffa89c 100644
+index a4e3ab4b83f19605495f2e7906ee5e877da0a352..d28e3eacf3f4b098a3e70984f1be947910bb23e5 100644
 --- ui/shell_dialogs/select_file_dialog_mac.mm
 +++ ui/shell_dialogs/select_file_dialog_mac.mm
-@@ -105,6 +105,10 @@ void SelectFileDialogImpl::SelectFileImpl(
+@@ -106,6 +106,10 @@
      mojo_window->CreateSelectFileDialog(std::move(receiver));
    } else {
      NSWindow* ns_window = gfx_window.GetNativeNSWindow();
@@ -299,7 +299,7 @@ index 5da67cfb7362d01fac8d0be4565d319087ec3cf9..6e618083bc851ba2d9a11adebfeb8ac1
          std::make_unique<remote_cocoa::SelectFileDialogBridge>(ns_window),
          std::move(receiver));
 diff --git ui/shell_dialogs/select_file_dialog_win.cc ui/shell_dialogs/select_file_dialog_win.cc
-index e3edd353d533ad35749cca0e0a248e47d371f821..863f04f0a5d29f2ec6dc1d7cd31b41badcee7488 100644
+index 24638e51ef5ecff1124c6a0e1eef804709e52767..e6d1e55824f71c40b916259ff1e1c646cc05724e 100644
 --- ui/shell_dialogs/select_file_dialog_win.cc
 +++ ui/shell_dialogs/select_file_dialog_win.cc
 @@ -250,6 +250,8 @@ void SelectFileDialogImpl::SelectFileImpl(

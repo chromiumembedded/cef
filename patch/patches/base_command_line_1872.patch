@@ -1,8 +1,8 @@
 diff --git base/command_line.cc base/command_line.cc
-index 246f632d998119db69511f031e712d0c2981916f..73aa62531033c007104d8e25600c1b9a2c9e123f 100644
+index d43d81248562a1778fc34bcf8d5773fd77f9b821..a7df7a0b8ca16a22e00063788ddbbe7591ec4031 100644
 --- base/command_line.cc
 +++ base/command_line.cc
-@@ -439,11 +439,10 @@ void CommandLine::AppendSwitchNative(std::string_view switch_string,
+@@ -442,11 +442,10 @@ void CommandLine::AppendSwitchNative(std::string_view switch_string,
  #if BUILDFLAG(ENABLE_COMMANDLINE_SEQUENCE_CHECKS)
    sequence_checker_.Check();
  #endif

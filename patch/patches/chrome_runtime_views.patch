@@ -1,10 +1,10 @@
 diff --git chrome/browser/ui/browser_command_controller.cc chrome/browser/ui/browser_command_controller.cc
-index afc3f64a97c6a8676a656fca1a3ede18eb23b1fb..ac4fd7c7c83e4c504265654df04f996345820e19 100644
+index d9c2776a57968cffbb0c73a3412f603fe8dab504..a01ec52f7f91621b55f2885236f29250e91a2aef 100644
 --- chrome/browser/ui/browser_command_controller.cc
 +++ chrome/browser/ui/browser_command_controller.cc
-@@ -206,6 +206,10 @@
- #include "chrome/browser/ui/signin/signin_view_controller.h"
- #endif  // BUILDFLAG(ENABLE_DICE_SUPPORT)
+@@ -109,6 +109,10 @@
+ #include "chrome/browser/ui/shortcuts/desktop_shortcuts_utils.h"
+ #endif  // BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_WIN)
  
 +#if BUILDFLAG(ENABLE_CEF)
 +#include "cef/libcef/browser/chrome/browser_util.h"
@@ -13,7 +13,7 @@ index afc3f64a97c6a8676a656fca1a3ede18eb23b1fb..ac4fd7c7c83e4c504265654df04f9963
  static_assert(BUILDFLAG(ENABLE_EXTENSIONS));
  
  using Extension = extensions::Extension;
-@@ -573,6 +577,12 @@ void BrowserCommandController::ContentRestrictionsChanged() {
+@@ -445,6 +449,12 @@ void BrowserCommandController::ContentRestrictionsChanged() {
  
  void BrowserCommandController::FullscreenStateChanged() {
    UpdateCommandsForFullscreenMode();
@@ -26,7 +26,7 @@ index afc3f64a97c6a8676a656fca1a3ede18eb23b1fb..ac4fd7c7c83e4c504265654df04f9963
  }
  
  #if BUILDFLAG(IS_CHROMEOS)
-@@ -660,6 +670,7 @@ bool BrowserCommandController::ExecuteCommandWithDispositionAndContext(
+@@ -532,6 +542,7 @@ bool BrowserCommandController::ExecuteCommandWithDispositionAndContext(
      std::optional<actions::ActionInvocationContext> context,
      base::TimeTicks time_stamp) {
    if (!SupportsCommand(id) || !IsCommandEnabled(id)) {
@@ -34,21 +34,21 @@ index afc3f64a97c6a8676a656fca1a3ede18eb23b1fb..ac4fd7c7c83e4c504265654df04f9963
      return false;
    }
  
-@@ -686,6 +697,13 @@ void BrowserCommandController::HandleCommandWithDisposition(
-     base::TimeTicks time_stamp) {
+@@ -548,6 +559,13 @@ bool BrowserCommandController::ExecuteCommandWithDispositionAndContext(
+ 
    DCHECK(IsCommandEnabled(id)) << "Invalid/disabled command " << id;
  
 +#if BUILDFLAG(ENABLE_CEF)
 +  if (browser_->cef_delegate() &&
 +      browser_->cef_delegate()->HandleCommand(id, disposition)) {
-+    return;
++    return true;
 +  }
 +#endif
 +
-   // LINT.IfChange
-   // ===========================================================================
-   // When adding a new command below, you MUST also create a corresponding
-@@ -1792,12 +1810,14 @@ void BrowserCommandController::OnProfileAiSubscriptionTierUpdated(
+   return command_updater_->ExecuteCommandWithDisposition(
+       id, disposition, std::move(context), time_stamp);
+ }
+@@ -666,12 +684,14 @@ void BrowserCommandController::OnProfileAiSubscriptionTierUpdated(
  
  bool BrowserCommandController::IsShowingMainUI() {
    return WindowFeatureController::From(browser_)->SupportsWindowFeature(
@@ -66,10 +66,10 @@ index afc3f64a97c6a8676a656fca1a3ede18eb23b1fb..ac4fd7c7c83e4c504265654df04f9963
  
  void BrowserCommandController::InitCommandState() {
 diff --git chrome/browser/ui/toolbar/app_menu_model.cc chrome/browser/ui/toolbar/app_menu_model.cc
-index 49ef721d9e96f3ccf699e64bce19a8263ec6bd06..0bb86ab77b2f8fef13473c7a00f8eb884d710f6e 100644
+index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..45cda739f93e7f114f26c2d0a2b6ee7eb13425d8 100644
 --- chrome/browser/ui/toolbar/app_menu_model.cc
 +++ chrome/browser/ui/toolbar/app_menu_model.cc
-@@ -202,6 +202,10 @@
+@@ -204,6 +204,10 @@
  #include "chrome/browser/lifetime/scheduled_restart_manager.h"
  #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
  
@@ -80,7 +80,7 @@ index 49ef721d9e96f3ccf699e64bce19a8263ec6bd06..0bb86ab77b2f8fef13473c7a00f8eb88
  using base::UserMetricsAction;
  using content::WebContents;
  
-@@ -795,18 +799,20 @@ FindAndEditSubMenuModel::FindAndEditSubMenuModel(
+@@ -824,18 +828,20 @@ FindAndEditSubMenuModel::FindAndEditSubMenuModel(
    AddItemWithStringIdAndVectorIcon(
        this, IDC_FIND, IDS_FIND,
        features::IsRoundedIconsEnabled() ? kFindInPageIcon : kSearchMenuOldIcon);
@@ -113,7 +113,7 @@ index 49ef721d9e96f3ccf699e64bce19a8263ec6bd06..0bb86ab77b2f8fef13473c7a00f8eb88
  }
  
  class SaveAndShareSubMenuModel : public ui::SimpleMenuModel {
-@@ -917,6 +923,57 @@ bool ArePromotionsEnabled() {
+@@ -946,6 +952,57 @@ bool ArePromotionsEnabled() {
    return local_state && local_state->GetBoolean(prefs::kPromotionsEnabled);
  }
  
@@ -171,7 +171,7 @@ index 49ef721d9e96f3ccf699e64bce19a8263ec6bd06..0bb86ab77b2f8fef13473c7a00f8eb88
  }  // namespace
  
  ////////////////////////////////////////////////////////////////////////////////
-@@ -2052,7 +2109,7 @@ bool AppMenuModel::IsCommandIdChecked(int command_id) const {
+@@ -2092,7 +2149,7 @@ bool AppMenuModel::IsCommandIdChecked(int command_id) const {
    return false;
  }
  
@@ -180,7 +180,7 @@ index 49ef721d9e96f3ccf699e64bce19a8263ec6bd06..0bb86ab77b2f8fef13473c7a00f8eb88
    GlobalError* error =
        GlobalErrorServiceFactory::GetForProfile(browser_->GetProfile())
            ->GetGlobalErrorByMenuItemCommandID(command_id);
-@@ -2072,6 +2129,30 @@ bool AppMenuModel::IsCommandIdEnabled(int command_id) const {
+@@ -2115,6 +2172,30 @@ bool AppMenuModel::IsCommandIdEnabled(int command_id) const {
    }
  }
  
@@ -211,7 +211,7 @@ index 49ef721d9e96f3ccf699e64bce19a8263ec6bd06..0bb86ab77b2f8fef13473c7a00f8eb88
  bool AppMenuModel::IsCommandIdAlerted(int command_id) const {
    if (command_id == IDC_VIEW_PASSWORDS ||
        command_id == IDC_SHOW_PASSWORD_MANAGER) {
-@@ -2332,8 +2413,10 @@ void AppMenuModel::Build() {
+@@ -2380,8 +2461,10 @@ void AppMenuModel::Build() {
    SetElementIdentifierAt(GetIndexOfCommandId(IDC_CLEAR_BROWSING_DATA).value(),
                           kClearBrowsingDataMenuItem);
  
@@ -224,7 +224,7 @@ index 49ef721d9e96f3ccf699e64bce19a8263ec6bd06..0bb86ab77b2f8fef13473c7a00f8eb88
    AddSeparator(ui::NORMAL_SEPARATOR);
  
    AddItemWithStringIdAndVectorIcon(
-@@ -2526,6 +2609,11 @@ void AppMenuModel::Build() {
+@@ -2573,6 +2656,11 @@ void AppMenuModel::Build() {
    }
  #endif  // !BUILDFLAG(IS_CHROMEOS)
  
@@ -237,10 +237,10 @@ index 49ef721d9e96f3ccf699e64bce19a8263ec6bd06..0bb86ab77b2f8fef13473c7a00f8eb88
  }
  
 diff --git chrome/browser/ui/toolbar/app_menu_model.h chrome/browser/ui/toolbar/app_menu_model.h
-index 0278148c51bb21cc7a4fe032344a92d039cfc318..601a216caaff6d1dd092cf734440243b8da9dbf7 100644
+index 99e353b08b2b38e78dcdafb29a64c5d62aca1638..6659aea555ad30f4403e8abe0faf94b30812ccfa 100644
 --- chrome/browser/ui/toolbar/app_menu_model.h
 +++ chrome/browser/ui/toolbar/app_menu_model.h
-@@ -342,6 +342,7 @@ class AppMenuModel : public ui::SimpleMenuModel,
+@@ -348,6 +348,7 @@ class AppMenuModel : public ui::SimpleMenuModel,
    void ExecuteCommand(int command_id, int event_flags) override;
    bool IsCommandIdChecked(int command_id) const override;
    bool IsCommandIdEnabled(int command_id) const override;
@@ -248,7 +248,7 @@ index 0278148c51bb21cc7a4fe032344a92d039cfc318..601a216caaff6d1dd092cf734440243b
    bool IsCommandIdAlerted(int command_id) const override;
    bool GetAcceleratorForCommandId(int command_id,
                                    ui::Accelerator* accelerator) const override;
-@@ -381,6 +382,8 @@ class AppMenuModel : public ui::SimpleMenuModel,
+@@ -387,6 +388,8 @@ class AppMenuModel : public ui::SimpleMenuModel,
    void LogSafetyHubInteractionMetrics(safety_hub::SafetyHubModuleType sh_module,
                                        int event_flags);
  
@@ -258,7 +258,7 @@ index 0278148c51bb21cc7a4fe032344a92d039cfc318..601a216caaff6d1dd092cf734440243b
    // Adds the "Relaunch later..." menu item if a pending update is eligible for
    // scheduled restart. Returns whether the menu item was added.
 diff --git chrome/browser/ui/views/frame/browser_desktop_window_tree_host_linux.cc chrome/browser/ui/views/frame/browser_desktop_window_tree_host_linux.cc
-index 7e36ae8a0b46f3699425eec26051963641ef817c..b5634ca2adc887a4e0f0a0498ddf253c565e2587 100644
+index 90152b0c797bb6d10283c954bc1ca4c130896821..7969e2c48d43862dad76bde9c6eed8179a33cc98 100644
 --- chrome/browser/ui/views/frame/browser_desktop_window_tree_host_linux.cc
 +++ chrome/browser/ui/views/frame/browser_desktop_window_tree_host_linux.cc
 @@ -9,6 +9,7 @@
@@ -266,10 +266,10 @@ index 7e36ae8a0b46f3699425eec26051963641ef817c..b5634ca2adc887a4e0f0a0498ddf253c
  #include "base/no_destructor.h"
  #include "build/build_config.h"
 +#include "chrome/browser/picture_in_picture/picture_in_picture_window_manager.h"
+ #include "chrome/browser/themes/theme_service_aura_linux.h"
  #include "chrome/browser/ui/browser_init_state.h"
  #include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
- #include "chrome/browser/ui/exclusive_access/fullscreen_controller.h"
-@@ -183,7 +184,10 @@ void BrowserDesktopWindowTreeHostLinux::UpdateFrameHints() {
+@@ -211,7 +212,10 @@ void BrowserDesktopWindowTreeHostLinux::UpdateFrameHints() {
    if (ui::OzonePlatform::GetInstance()->IsWindowCompositingSupported()) {
      // Set the opaque region.
      std::vector<gfx::Rect> opaque_region;
@@ -305,18 +305,18 @@ index 234e7a390abf8ea6129503181a9f682767e87c6e..8998b8de6dc86a727b487085cf654089
  }
  
 diff --git chrome/browser/ui/views/frame/browser_view.cc chrome/browser/ui/views/frame/browser_view.cc
-index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2f94a7633 100644
+index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..f32e6f93a254493fdd34b2b6f575c603c5272b7f 100644
 --- chrome/browser/ui/views/frame/browser_view.cc
 +++ chrome/browser/ui/views/frame/browser_view.cc
-@@ -55,6 +55,7 @@
- #include "chrome/browser/feature_engagement/tracker_factory.h"
+@@ -54,6 +54,7 @@
  #include "chrome/browser/glic/public/features.h"
  #include "chrome/browser/headless/headless_mode_util.h"
+ #include "chrome/browser/history/history_service_factory.h"
 +#include "chrome/browser/picture_in_picture/picture_in_picture_window_manager.h"
- #include "chrome/browser/platform_util.h"
+ #include "chrome/browser/picture_in_picture/picture_in_picture_window_manager_uma_helper.h"
  #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/profiles/profile_attributes_entry.h"
-@@ -422,6 +423,10 @@
+@@ -417,6 +418,10 @@
  #undef LoadAccelerators
  #endif
  
@@ -327,18 +327,15 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
  using base::UserMetricsAction;
  using content::WebContents;
  using input::NativeWebKeyboardEvent;
-@@ -896,11 +901,21 @@ class BrowserView::PipExclusionObserverImpl
+@@ -669,8 +674,19 @@ class BrowserView::PipExclusionObserverImpl
  ///////////////////////////////////////////////////////////////////////////////
  // BrowserView, public:
  
 +BrowserView::BrowserView() : BrowserView(nullptr) {}
 +
  BrowserView::BrowserView(BrowserWindowInterface* browser)
-     : views::ClientView(nullptr, nullptr),
-       exclusive_access_context_(
--          std::make_unique<ExclusiveAccessContextImpl>(*this)),
--      browser_(browser) {
-+          std::make_unique<ExclusiveAccessContextImpl>(*this)) {
+-    : views::ClientView(nullptr, nullptr), browser_(browser) {
++    : views::ClientView(nullptr, nullptr) {
 +  if (browser) {
 +    InitBrowser(browser);
 +  }
@@ -351,7 +348,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
    if (auto* manager = InitialWebUIWindowMetricsManager::From(browser_.get())) {
      manager->OnBrowserWindowCreated();
    }
-@@ -928,7 +943,8 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
+@@ -701,7 +717,8 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
      SetCanMinimize(false);
      SetCanMaximize(false);
      SetCanFullscreen(false);
@@ -361,7 +358,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
    } else {
      SetCanResize(
          BrowserInitState::From(&*browser_)->create_params().can_resize);
-@@ -952,8 +968,16 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
+@@ -725,8 +742,16 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
    top_container_ = AddChildView(std::make_unique<TopContainerView>(this));
    top_container_insertion_index_ = GetIndexOf(top_container_.get());
  
@@ -380,7 +377,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
  
    top_container_separator_ = top_container_->AddChildView(
        ContentsSeparator::CreateContentsSeparator());
-@@ -1120,6 +1144,10 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
+@@ -892,6 +917,10 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
  }
  
  BrowserView::~BrowserView() {
@@ -391,7 +388,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
    // Remove the layout manager to avoid dangling. This needs to be earlier than
    // other cleanups that destroy views referenced in the layout manager.
    SetLayoutManager(nullptr);
-@@ -1134,7 +1162,10 @@ BrowserView::~BrowserView() {
+@@ -906,7 +935,10 @@ BrowserView::~BrowserView() {
  
    // All the tabs should have been destroyed already. If we were closed by the
    // OS with some tabs than the BrowserNativeWidget should have destroyed them.
@@ -403,7 +400,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
  
    // Stop the animation timer explicitly here to avoid running it in a nested
    // message loop, which may run by Browser destructor.
-@@ -1233,7 +1264,7 @@ void BrowserView::SetDisableRevealerDelayForTesting(bool disable) {
+@@ -1005,7 +1037,7 @@ void BrowserView::SetDisableRevealerDelayForTesting(bool disable) {
    g_disable_revealer_delay_for_testing = disable;
  }
  
@@ -412,7 +409,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
    gfx::Rect contents_bounds = multi_contents_view_->ConvertRectToWidget(
        multi_contents_view_->GetLocalBounds());
  
-@@ -1255,6 +1286,16 @@ gfx::Rect BrowserView::GetFindBarBoundingBox() const {
+@@ -1027,6 +1059,16 @@ gfx::Rect BrowserView::GetFindBarBoundingBox() const {
    return multi_contents_view_->GetMirroredRect(contents_bounds);
  }
  
@@ -429,7 +426,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
  ClientFrameElementInfo BrowserView::GetFrameElementInfo() const {
    // We want to return tabstrip_->height(), but we might be called in the midst
    // of layout, when that hasn't yet been updated to reflect the current state.
-@@ -1983,6 +2024,27 @@ gfx::Point BrowserView::GetThemeOffsetFromBrowserView() const {
+@@ -1795,6 +1837,27 @@ gfx::Point BrowserView::GetThemeOffsetFromBrowserView() const {
        ThemeProperties::kFrameHeightAboveTabs - browser_view_origin.y());
  }
  
@@ -457,7 +454,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
  bool BrowserView::IsLoadingAnimationRunning() const {
    return !loading_animation_start_.is_null();
  }
-@@ -3188,6 +3250,9 @@ ShowTranslateBubbleResult BrowserView::ShowTranslateBubble(
+@@ -3048,6 +3111,9 @@ ShowTranslateBubbleResult BrowserView::ShowTranslateBubble(
  
  DownloadBubbleUIController* BrowserView::GetDownloadBubbleUIController() {
  #if !BUILDFLAG(IS_CHROMEOS)
@@ -467,7 +464,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
    if (auto* download_controller =
            DownloadToolbarUIController::From(browser_.get())) {
      return download_controller->bubble_controller();
-@@ -4112,7 +4177,10 @@ bool BrowserView::GetSavedWindowPlacement(
+@@ -3999,7 +4065,10 @@ bool BrowserView::GetSavedWindowPlacement(
  }
  
  views::View* BrowserView::GetContentsView() {
@@ -479,7 +476,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
  }
  
  views::ClientView* BrowserView::CreateClientView(views::Widget* widget) {
-@@ -4290,9 +4358,22 @@ void BrowserView::DeleteBrowserWindow() {
+@@ -4177,9 +4246,22 @@ void BrowserView::DeleteBrowserWindow() {
    // before the frame is destroyed to mitigate UAF risk.
    browser_widget_->SaveWindowPlacementIfNeeded();
  
@@ -505,7 +502,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
  }
  
  void BrowserView::SetForceShowBookmarkBarFlag(
-@@ -4535,12 +4616,39 @@ void BrowserView::GetAccessiblePanes(std::vector<views::View*>* panes) {
+@@ -4421,12 +4503,39 @@ void BrowserView::GetAccessiblePanes(std::vector<views::View*>* panes) {
  bool BrowserView::ShouldDescendIntoChildForEventHandling(
      gfx::NativeView child,
      const gfx::Point& location) {
@@ -547,7 +544,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
      gfx::Point point_in_browser_view_coords(location);
      views::View::ConvertPointToTarget(GetWidget()->GetRootView(), this,
                                        &point_in_browser_view_coords);
-@@ -4553,9 +4661,8 @@ bool BrowserView::ShouldDescendIntoChildForEventHandling(
+@@ -4439,9 +4548,8 @@ bool BrowserView::ShouldDescendIntoChildForEventHandling(
  
      // Draggable regions should be ignored for clicks into any browser view's
      // owned widgets, for example alerts, permission prompts or find bar.
@@ -559,7 +556,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
             WidgetOwnedByAnchorContainsPoint(point_in_browser_view_coords);
    }
  
-@@ -4910,7 +5017,9 @@ void BrowserView::Layout(PassKey) {
+@@ -4801,7 +4909,9 @@ void BrowserView::Layout(PassKey) {
    LayoutSuperclass<views::View>(this);
  
    // TODO(jamescook): Why was this in the middle of layout code?
@@ -569,8 +566,8 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
 +      cef::BrowserForBWI(browser_.get())->toolbar_overridden());
    GetFrameView()->UpdateMinimumSize();
  
-   if (omnibox::IsWebUIOmniboxInBrowserViewEnabled()) {
-@@ -5196,6 +5305,16 @@ void BrowserView::AddedToWidget() {
+   // Some of the situations when the BrowserView is laid out are:
+@@ -5072,6 +5182,16 @@ void BrowserView::AddedToWidget() {
    fallback_popup_anchor_ = std::make_unique<views::ViewSubregionAnchor>(
        kFallbackPopupAnchorElementId, *this);
  
@@ -585,9 +582,9 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
 +  }
 +
    initialized_ = true;
- }
- 
-@@ -6110,6 +6229,13 @@ void BrowserView::FrameColorsChanged() {
+   // `View::AddChildViewAtImpl()` runs `PropagateThemeChanged()` before
+   // `AddedToWidget()`, so the initial `OnThemeChanged()` returned early before
+@@ -6102,6 +6222,13 @@ void BrowserView::FrameColorsChanged() {
      web_app_window_title_->SetBackgroundColor(frame_color);
      web_app_window_title_->SetEnabledColor(caption_color);
    }
@@ -602,7 +599,7 @@ index 7b568f6de760af21d6e9d2aa44415a7cef617c51..3b916a9cb704e9acf6a4629c4f1e2ba2
  }
  
 diff --git chrome/browser/ui/views/frame/browser_view.h chrome/browser/ui/views/frame/browser_view.h
-index 750e46c97b64dccccf4268e912df5dbdb6516b3c..d27b9d33881506908124b86d2c3cb783b93ccb36 100644
+index 4145694c0e7cdc29ec6ba70b9241b039a967f62b..2c225d8e3b43ea72e9869abd6e6fddcbdd57710a 100644
 --- chrome/browser/ui/views/frame/browser_view.h
 +++ chrome/browser/ui/views/frame/browser_view.h
 @@ -151,7 +151,9 @@ class BrowserView : public BrowserWindow,
@@ -615,7 +612,7 @@ index 750e46c97b64dccccf4268e912df5dbdb6516b3c..d27b9d33881506908124b86d2c3cb783
    BrowserView(const BrowserView&) = delete;
    BrowserView& operator=(const BrowserView&) = delete;
    ~BrowserView() override;
-@@ -829,10 +831,16 @@ class BrowserView : public BrowserWindow,
+@@ -833,10 +835,16 @@ class BrowserView : public BrowserWindow,
    bool IsLockedFullscreen() const;
  #endif
  
@@ -631,11 +628,11 @@ index 750e46c97b64dccccf4268e912df5dbdb6516b3c..d27b9d33881506908124b86d2c3cb783
 +  virtual ToolbarView* OverrideCreateToolbar() { return nullptr; }
 +
   private:
-   // Do not friend BrowserViewLayout. Use the BrowserViewLayoutDelegate
-   // interface to keep these two classes decoupled and testable.
-@@ -1091,11 +1099,13 @@ class BrowserView : public BrowserWindow,
-   class ExclusiveAccessContextImpl;
-   std::unique_ptr<ExclusiveAccessContextImpl> exclusive_access_context_;
+   friend class BrowserViewExclusiveAccessContext;
+ 
+@@ -1094,11 +1102,13 @@ class BrowserView : public BrowserWindow,
+   // `frame_timing_details` contains the paint timing information of the frame.
+   void OnFirstPresentation(const viz::FrameTimingDetails& frame_timing_details);
  
 +  gfx::Rect GetFindBarBoundingBoxImpl() const;
 +
@@ -649,10 +646,10 @@ index 750e46c97b64dccccf4268e912df5dbdb6516b3c..d27b9d33881506908124b86d2c3cb783
    base::CallbackListSubscription chip_visibility_subscription_;
  
 diff --git chrome/browser/ui/views/frame/browser_widget.cc chrome/browser/ui/views/frame/browser_widget.cc
-index df70a8b38c53cbd6ecc03f54f264dd54b268ae92..756dad6e5e6650c87b4855d17a9e6b7e82d5dbd2 100644
+index 9cf7eea938627887a2c8ee5c0fa064421aad062d..e4d27f8a87359825ee7ddfa6475874827eb04ffd 100644
 --- chrome/browser/ui/views/frame/browser_widget.cc
 +++ chrome/browser/ui/views/frame/browser_widget.cc
-@@ -12,6 +12,7 @@
+@@ -13,6 +13,7 @@
  #include "base/metrics/user_metrics.h"
  #include "build/build_config.h"
  #include "chrome/browser/app_mode/app_mode_utils.h"
@@ -660,7 +657,7 @@ index df70a8b38c53cbd6ecc03f54f264dd54b268ae92..756dad6e5e6650c87b4855d17a9e6b7e
  #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/themes/custom_theme_supplier.h"
  #include "chrome/browser/themes/theme_service.h"
-@@ -100,16 +101,29 @@ bool IsUsingLinuxSystemTheme(Profile* profile) {
+@@ -102,16 +103,29 @@ bool IsUsingLinuxSystemTheme(Profile* profile) {
  ////////////////////////////////////////////////////////////////////////////////
  // BrowserWidget, public:
  
@@ -691,7 +688,7 @@ index df70a8b38c53cbd6ecc03f54f264dd54b268ae92..756dad6e5e6650c87b4855d17a9e6b7e
  BrowserWidget::~BrowserWidget() {
    set_widget_closed();
  
-@@ -128,7 +142,11 @@ BrowserWidget::~BrowserWidget() {
+@@ -130,7 +144,11 @@ BrowserWidget::~BrowserWidget() {
    // Do this here and not in ~BrowserView() as BrowserWindowFeatures may attempt
    // to read state on the BrowserWidget as they undergo destruction, and
    // BrowserWidget state is destroyed at the end of this scope.
@@ -704,9 +701,9 @@ index df70a8b38c53cbd6ecc03f54f264dd54b268ae92..756dad6e5e6650c87b4855d17a9e6b7e
  }
  
  void BrowserWidget::InitBrowserWidget() {
-@@ -216,6 +234,20 @@ void BrowserWidget::InitBrowserWidget() {
-     }
+@@ -232,6 +250,20 @@ void BrowserWidget::InitBrowserWidget() {
    }
+ #endif
  
 +#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
 +  // Local CEF experiment: preserve per-pixel alpha without recreating PiP.
@@ -724,8 +721,8 @@ index df70a8b38c53cbd6ecc03f54f264dd54b268ae92..756dad6e5e6650c87b4855d17a9e6b7e
 +
    Init(std::move(params));
  
- #if BUILDFLAG(IS_LINUX)
-@@ -244,6 +276,8 @@ void BrowserWidget::GetWindowPlacement(
+   // A window that is shown maximized is mapped with the bounds passed to
+@@ -278,6 +310,8 @@ void BrowserWidget::GetWindowPlacement(
      ui::mojom::WindowShowState* show_state) const {
    if (browser_native_widget_) {
      browser_native_widget_->GetWindowPlacement(bounds, show_state);
@@ -734,7 +731,7 @@ index df70a8b38c53cbd6ecc03f54f264dd54b268ae92..756dad6e5e6650c87b4855d17a9e6b7e
    }
  }
  
-@@ -376,6 +410,9 @@ ui::ColorProviderKey::ThemeInitializerSupplier* BrowserWidget::GetCustomTheme()
+@@ -417,6 +451,9 @@ ui::ColorProviderKey::ThemeInitializerSupplier* BrowserWidget::GetCustomTheme()
  }
  
  void BrowserWidget::OnNativeWidgetWorkspaceChanged() {
@@ -744,7 +741,7 @@ index df70a8b38c53cbd6ecc03f54f264dd54b268ae92..756dad6e5e6650c87b4855d17a9e6b7e
    chrome::SaveWindowWorkspace(browser_view_->browser(), GetWorkspace());
    chrome::SaveWindowVisibleOnAllWorkspaces(browser_view_->browser(),
                                             IsVisibleOnAllWorkspaces());
-@@ -537,6 +574,13 @@ void BrowserWidget::SelectNativeTheme() {
+@@ -596,6 +633,13 @@ void BrowserWidget::SelectNativeTheme() {
      return;
    }
  
@@ -758,7 +755,7 @@ index df70a8b38c53cbd6ecc03f54f264dd54b268ae92..756dad6e5e6650c87b4855d17a9e6b7e
    // Ignore the system theme for web apps with window-controls-overlay as the
    // display_override so the web contents can blend with the overlay by using
    // the developer-provided theme color for a better experience. Context:
-@@ -551,17 +595,23 @@ void BrowserWidget::SelectNativeTheme() {
+@@ -610,17 +654,23 @@ void BrowserWidget::SelectNativeTheme() {
  }
  
  void BrowserWidget::OnTouchUiChanged() {
@@ -793,7 +790,7 @@ index df70a8b38c53cbd6ecc03f54f264dd54b268ae92..756dad6e5e6650c87b4855d17a9e6b7e
    }
    GetRootView()->InvalidateLayout();
  }
-@@ -594,6 +644,9 @@ bool BrowserWidget::RegenerateFrameOnThemeChange(
+@@ -653,6 +703,9 @@ bool BrowserWidget::RegenerateFrameOnThemeChange(
  }
  
  bool BrowserWidget::IsIncognitoBrowser() const {
@@ -804,7 +801,7 @@ index df70a8b38c53cbd6ecc03f54f264dd54b268ae92..756dad6e5e6650c87b4855d17a9e6b7e
  }
  
 diff --git chrome/browser/ui/views/frame/browser_widget.h chrome/browser/ui/views/frame/browser_widget.h
-index 9305b87522ecbd56b675aa3b92746c96ba3f2725..f4dd246a42828ec4b178fbe0f74c509cbc4fd8a9 100644
+index e983c603c272159bb55e2314cb225e62ffa861bb..3adbd087bf42b4567d9628a31b7cb64ffb93956c 100644
 --- chrome/browser/ui/views/frame/browser_widget.h
 +++ chrome/browser/ui/views/frame/browser_widget.h
 @@ -58,6 +58,7 @@ enum class TabDragKind {
@@ -824,9 +821,9 @@ index 9305b87522ecbd56b675aa3b92746c96ba3f2725..f4dd246a42828ec4b178fbe0f74c509c
  
    // views::Widget:
    views::internal::RootView* CreateRootView() override;
-@@ -132,11 +133,21 @@ class BrowserWidget : public views::Widget,
-   void SetTabDragKind(TabDragKind tab_drag_kind);
-   TabDragKind tab_drag_kind() const { return tab_drag_kind_; }
+@@ -154,11 +155,21 @@ class BrowserWidget : public views::Widget,
+   base::CallbackListSubscription RegisterTabDraggingStatusChanged(
+       TabDraggingStatusChangedCallback callback);
  
 +  BrowserView* browser_view() const { return browser_view_.get(); }
 +
@@ -846,7 +843,7 @@ index 9305b87522ecbd56b675aa3b92746c96ba3f2725..f4dd246a42828ec4b178fbe0f74c509c
   private:
    const ui::ThemeProvider* GetBaseThemeProvider() const;
  
-@@ -145,11 +156,6 @@ class BrowserWidget : public views::Widget,
+@@ -167,11 +178,6 @@ class BrowserWidget : public views::Widget,
    // Callback for MenuRunner.
    void OnMenuClosed();
  
@@ -859,7 +856,7 @@ index 9305b87522ecbd56b675aa3b92746c96ba3f2725..f4dd246a42828ec4b178fbe0f74c509c
    // regenerated.
    bool RegenerateFrameOnThemeChange(BrowserThemeChangeType theme_change_type);
 diff --git chrome/browser/ui/views/frame/contents_web_view.cc chrome/browser/ui/views/frame/contents_web_view.cc
-index 184614e93db97174631601f8b34dd1f9ecec550b..4dd7db0e682037e6133de9ce39c101655a539d8c 100644
+index 184614e93db97174631601f8b34dd1f9ecec550b..e4d0804b900d2f846da7510b7ea0c78a6a198ce8 100644
 --- chrome/browser/ui/views/frame/contents_web_view.cc
 +++ chrome/browser/ui/views/frame/contents_web_view.cc
 @@ -6,8 +6,10 @@
@@ -877,7 +874,7 @@ index 184614e93db97174631601f8b34dd1f9ecec550b..4dd7db0e682037e6133de9ce39c10165
  
    UpdateIsBlockedByModal();
  
-+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
++#if !BUILDFLAG(IS_CHROMEOS)
 +  if (GetWidget() &&
 +      PictureInPictureWindowManager::IsTransparentDocumentPictureInPicture(
 +          web_contents->GetPictureInPictureOptions())) {
@@ -992,10 +989,10 @@ index 2d92bee805b7e8fca4d72b4ce594f2c7db0b166a..d6a13fec42171178bf63b82eb8f489f4
    virtual bool IsBookmarkBarVisible() const = 0;
    virtual bool IsInfobarVisible() const = 0;
 diff --git chrome/browser/ui/views/frame/layout/browser_view_layout_delegate_impl.cc chrome/browser/ui/views/frame/layout/browser_view_layout_delegate_impl.cc
-index 301e617b1026cc44a46ec76e820c635db39bdf91..3710780c5e27bfc4b3ad7af0ca89d0d240c2615a 100644
+index 6c5e35a1dba888dfdf99ecbfdf9e16d215c278c1..23a86c1d52a0dc25117b75abbb0d3a7a96ad865c 100644
 --- chrome/browser/ui/views/frame/layout/browser_view_layout_delegate_impl.cc
 +++ chrome/browser/ui/views/frame/layout/browser_view_layout_delegate_impl.cc
-@@ -35,19 +35,23 @@
+@@ -36,19 +36,23 @@
  #include "chrome/browser/ui/window_feature_controller/window_feature_controller.h"
  #endif
  
@@ -1029,7 +1026,7 @@ index 301e617b1026cc44a46ec76e820c635db39bdf91..3710780c5e27bfc4b3ad7af0ca89d0d2
  }
  BrowserViewLayoutDelegateImpl::~BrowserViewLayoutDelegateImpl() = default;
  
-@@ -144,6 +148,15 @@ views::LayoutAlignment BrowserViewLayoutDelegateImpl::GetWindowTitleAlignment()
+@@ -145,6 +149,15 @@ views::LayoutAlignment BrowserViewLayoutDelegateImpl::GetWindowTitleAlignment()
    return GetFrameView()->GetWindowTitleAlignment();
  }
  
@@ -1096,7 +1093,7 @@ index 144e42bf90284b1f5d2997a611d1997c779bff7a..86e791b6c054bff04c88a9204368f6ea
  
  int BrowserViewLayoutImpl::GetDialogBottom(const ProposedLayout& layout) const {
 diff --git chrome/browser/ui/views/frame/picture_in_picture_browser_frame_view.cc chrome/browser/ui/views/frame/picture_in_picture_browser_frame_view.cc
-index 454bc05a5dc135d4863fce4a0b92a5660175563d..a66a123c090394774ada366fdbe1b7a99b3d9b57 100644
+index aae263c3703beaf1f394b2edfa0224760a9528c9..75936a2af97567d38e1dc3bf0b2af845a034844c 100644
 --- chrome/browser/ui/views/frame/picture_in_picture_browser_frame_view.cc
 +++ chrome/browser/ui/views/frame/picture_in_picture_browser_frame_view.cc
 @@ -28,6 +28,7 @@
@@ -1107,11 +1104,10 @@ index 454bc05a5dc135d4863fce4a0b92a5660175563d..a66a123c090394774ada366fdbe1b7a9
  #include "chrome/grit/generated_resources.h"
  #include "components/omnibox/browser/location_bar_model_impl.h"
  #include "components/vector_icons/vector_icons.h"
-@@ -74,6 +75,11 @@
- #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
- #include "extensions/common/constants.h"
- #endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
-+
+@@ -74,6 +75,10 @@
+ #include "ui/aura/window.h"
+ #endif
+ 
 +#if BUILDFLAG(ENABLE_CEF)
 +#include "ui/views/controls/webview/webview.h"
 +#endif
@@ -1119,7 +1115,7 @@ index 454bc05a5dc135d4863fce4a0b92a5660175563d..a66a123c090394774ada366fdbe1b7a9
  namespace {
  
  constexpr int kWindowIconImageSize = 16;
-@@ -354,6 +360,12 @@ PictureInPictureBrowserFrameView::PictureInPictureBrowserFrameView(
+@@ -349,6 +354,12 @@ PictureInPictureBrowserFrameView::PictureInPictureBrowserFrameView(
        PictureInPictureWindowManager::GetInstance()->ClearCachedBounds();
      }
    }
@@ -1132,7 +1128,7 @@ index 454bc05a5dc135d4863fce4a0b92a5660175563d..a66a123c090394774ada366fdbe1b7a9
  }
  
  PictureInPictureBrowserFrameView::~PictureInPictureBrowserFrameView() {
-@@ -462,18 +474,42 @@ gfx::Rect PictureInPictureBrowserFrameView::GetWindowBoundsForClientBounds(
+@@ -457,18 +468,42 @@ gfx::Rect PictureInPictureBrowserFrameView::GetWindowBoundsForClientBounds(
  
  int PictureInPictureBrowserFrameView::NonClientHitTest(
      const gfx::Point& point) {
@@ -1183,7 +1179,7 @@ index 454bc05a5dc135d4863fce4a0b92a5660175563d..a66a123c090394774ada366fdbe1b7a9
  
    // Allow dragging and resizing the window.
    int window_component = GetHTComponentForFrame(
-@@ -538,7 +574,8 @@ void PictureInPictureBrowserFrameView::Layout(PassKey) {
+@@ -535,7 +570,8 @@ void PictureInPictureBrowserFrameView::Layout(PassKey) {
    gfx::Rect content_area = GetLocalBounds();
    content_area.Inset(FrameBorderInsets());
    gfx::Rect top_bar = content_area;
@@ -1193,7 +1189,7 @@ index 454bc05a5dc135d4863fce4a0b92a5660175563d..a66a123c090394774ada366fdbe1b7a9
    top_bar_container_view_->SetBoundsRect(top_bar);
  #if !BUILDFLAG(IS_ANDROID)
    if (auto_pip_setting_overlay_) {
-@@ -1030,7 +1067,8 @@ gfx::Insets PictureInPictureBrowserFrameView::FrameBorderInsets() const {
+@@ -1062,7 +1098,8 @@ gfx::Insets PictureInPictureBrowserFrameView::FrameBorderInsets() const {
  }
  
  int PictureInPictureBrowserFrameView::GetTopAreaHeight() const {
@@ -1204,7 +1200,7 @@ index 454bc05a5dc135d4863fce4a0b92a5660175563d..a66a123c090394774ada366fdbe1b7a9
  
  gfx::Size PictureInPictureBrowserFrameView::GetNonClientViewAreaSize() const {
 diff --git chrome/browser/ui/views/frame/picture_in_picture_browser_frame_view_linux.cc chrome/browser/ui/views/frame/picture_in_picture_browser_frame_view_linux.cc
-index af6377db88d9b915b74c6ad9c8562d0a42a5af96..34951f618df1bf0e2392d068a9ab82f02ea78575 100644
+index 3d19de14bcdeb8e4f5c293f6318be86383f5f01a..5e63f6bdfe88402e02ba02eca61bc8f4e429d5ee 100644
 --- chrome/browser/ui/views/frame/picture_in_picture_browser_frame_view_linux.cc
 +++ chrome/browser/ui/views/frame/picture_in_picture_browser_frame_view_linux.cc
 @@ -4,6 +4,7 @@
@@ -1213,9 +1209,9 @@ index af6377db88d9b915b74c6ad9c8562d0a42a5af96..34951f618df1bf0e2392d068a9ab82f0
  
 +#include "chrome/browser/picture_in_picture/picture_in_picture_window_manager.h"
  #include "chrome/browser/themes/theme_service.h"
+ #include "chrome/browser/themes/theme_service_aura_linux.h"
  #include "chrome/browser/themes/theme_service_factory.h"
- #include "chrome/browser/ui/color/chrome_color_id.h"
-@@ -130,6 +131,17 @@ gfx::Rect PictureInPictureBrowserFrameViewLinux::GetHitRegion() const {
+@@ -136,6 +137,17 @@ gfx::Rect PictureInPictureBrowserFrameViewLinux::GetHitRegion() const {
  // views::View implementations:
  
  void PictureInPictureBrowserFrameViewLinux::OnPaint(gfx::Canvas* canvas) {
@@ -1231,9 +1227,9 @@ index af6377db88d9b915b74c6ad9c8562d0a42a5af96..34951f618df1bf0e2392d068a9ab82f0
 +  }
 +
    // Draw the PiP window frame borders and shadows, including the top bar
-   // background.
-   if (window_frame_provider_) {
-@@ -160,6 +172,9 @@ void PictureInPictureBrowserFrameViewLinux::OnPaint(gfx::Canvas* canvas) {
+   // background. Maximized and fullscreen windows have no frame border or
+   // shadow; only the top bar background is drawn.
+@@ -183,6 +195,9 @@ void PictureInPictureBrowserFrameViewLinux::OnWidgetShowStateChanged(
  }
  
  bool PictureInPictureBrowserFrameViewLinux::ShouldDrawFrameShadow() const {
@@ -1243,7 +1239,7 @@ index af6377db88d9b915b74c6ad9c8562d0a42a5af96..34951f618df1bf0e2392d068a9ab82f0
    return static_cast<BrowserNativeWidgetAuraLinux*>(
               browser_widget()->browser_native_widget())
        ->ShouldDrawRestoredFrameShadow();
-@@ -168,11 +183,23 @@ bool PictureInPictureBrowserFrameViewLinux::ShouldDrawFrameShadow() const {
+@@ -191,11 +206,23 @@ bool PictureInPictureBrowserFrameViewLinux::ShouldDrawFrameShadow() const {
  ///////////////////////////////////////////////////////////////////////////////
  // PictureInPictureBrowserFrameView: implementations:
  
@@ -1264,14 +1260,14 @@ index af6377db88d9b915b74c6ad9c8562d0a42a5af96..34951f618df1bf0e2392d068a9ab82f0
 +  if (IsTransparent()) {
 +    return gfx::Insets();
 +  }
-   if (window_frame_provider_) {
-     const auto insets = window_frame_provider_->GetFrameThicknessDip();
-     const bool tiled = browser_widget()->tiled();
+   // Like the regular browser frame, maximized and fullscreen windows have no
+   // frame border. BrowserDesktopWindowTreeHostLinux::CalculateInsetsInDIP()
+   // also drops the insets from the window geometry in these states.
 diff --git chrome/browser/ui/views/frame/picture_in_picture_browser_frame_view_linux.h chrome/browser/ui/views/frame/picture_in_picture_browser_frame_view_linux.h
-index b694cb70ba68adc15d37c4e6cd0bb7e048a0846d..edc3c8c06d79e6daccac0bbe4d158943751f27f6 100644
+index 7c299934990d3eeb4d7ae0157b6287efb587d4e7..bb6e9a44c68262b47c954caf12659ecd12ad3dbb 100644
 --- chrome/browser/ui/views/frame/picture_in_picture_browser_frame_view_linux.h
 +++ chrome/browser/ui/views/frame/picture_in_picture_browser_frame_view_linux.h
-@@ -49,6 +49,9 @@ class PictureInPictureBrowserFrameViewLinux
+@@ -52,6 +52,9 @@ class PictureInPictureBrowserFrameViewLinux
    // Returns whether a client-side shadow should be drawn for the window.
    bool ShouldDrawFrameShadow() const;
  
@@ -1282,10 +1278,10 @@ index b694cb70ba68adc15d37c4e6cd0bb7e048a0846d..edc3c8c06d79e6daccac0bbe4d158943
    // PictureInPictureBrowserFrameView:
    gfx::Insets ResizeBorderInsets() const override;
 diff --git chrome/browser/ui/views/location_bar/location_bar_view.cc chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 972bd7bc04d240f23d4c527bdb6faa81272421e5..2c1813a0047a9de130486fc36a4784f918ae15ae 100644
+index 85b2574da85c8c6af2916f427d8e8b93bd1eac21..2e8ee965a9a0d76f30be2e52202c89422fda4924 100644
 --- chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -170,6 +170,10 @@
+@@ -174,6 +174,10 @@
  #include "chrome/browser/web_applications/web_app_tab_helper.h"
  #endif
  
@@ -1296,7 +1292,7 @@ index 972bd7bc04d240f23d4c527bdb6faa81272421e5..2c1813a0047a9de130486fc36a4784f9
  namespace {
  
  int IncrementalMinimumWidth(const views::View* view) {
-@@ -196,6 +200,14 @@ bool CanHostWebUIOmnibox(BrowserWindowInterface* browser, bool is_popup_mode) {
+@@ -200,6 +204,14 @@ bool CanHostWebUIOmnibox(BrowserWindowInterface* browser, bool is_popup_mode) {
    if (!browser) {
      return true;
    }
@@ -1311,7 +1307,7 @@ index 972bd7bc04d240f23d4c527bdb6faa81272421e5..2c1813a0047a9de130486fc36a4784f9
    return !web_app::AppBrowserController::IsWebApp(browser) &&
           browser->GetType() != BrowserWindowInterface::Type::TYPE_DEVTOOLS;
  }
-@@ -393,7 +405,7 @@ void LocationBarView::Init() {
+@@ -434,7 +446,7 @@ void LocationBarView::Init() {
      }
    }
  
@@ -1320,7 +1316,7 @@ index 972bd7bc04d240f23d4c527bdb6faa81272421e5..2c1813a0047a9de130486fc36a4784f9
    // When the legacy `OmniboxPopupViewViews` is deprecated we will need to
    // ensure that a null `omnibox_popup_view_` doesn't cause any issues (or aim
    // for a cleaner solution).
-@@ -476,6 +488,18 @@ void LocationBarView::Init() {
+@@ -515,6 +527,18 @@ void LocationBarView::Init() {
      page_action_items = page_actions::GetActivePageActionItems(*browser_);
    }
  
@@ -1340,7 +1336,7 @@ index 972bd7bc04d240f23d4c527bdb6faa81272421e5..2c1813a0047a9de130486fc36a4784f9
    const page_actions::PageActionViewParams page_action_params{
        .icon_size =
 diff --git chrome/browser/ui/views/omnibox/omnibox_popup_closer.cc chrome/browser/ui/views/omnibox/omnibox_popup_closer.cc
-index f3468b8df860303d49052587004ca1e0f501d4fd..44c59704cad310c5f577470eb3b0e2c431cb9a6c 100644
+index 284b58f083c010c0bd0f8286f0c908e2e9605d67..d2512ea521984beb33452dcab1be4eabbebb5891 100644
 --- chrome/browser/ui/views/omnibox/omnibox_popup_closer.cc
 +++ chrome/browser/ui/views/omnibox/omnibox_popup_closer.cc
 @@ -59,7 +59,8 @@ OmniboxPopupCloser::~OmniboxPopupCloser() = default;
@@ -1354,7 +1350,7 @@ index f3468b8df860303d49052587004ca1e0f501d4fd..44c59704cad310c5f577470eb3b0e2c4
      CHECK(location_bar);
      if (location_bar->ShouldCloseOmniboxPopup(event)) {
 diff --git chrome/browser/ui/views/toolbar/toolbar_view.cc chrome/browser/ui/views/toolbar/toolbar_view.cc
-index 80b0e24263170de768a6684c8aabf106018710e7..e1445ae6d89abb641f0cb6ce76d032d9d7abe160 100644
+index 6c8c3d3fb1d2fe0a93961042fe65b1f1e6a941ec..b21e30e43093f804fcaa9f831d109fd3dbf053eb 100644
 --- chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ chrome/browser/ui/views/toolbar/toolbar_view.cc
 @@ -43,6 +43,7 @@
@@ -1365,7 +1361,7 @@ index 80b0e24263170de768a6684c8aabf106018710e7..e1445ae6d89abb641f0cb6ce76d032d9
  #include "chrome/browser/ui/browser_actions.h"
  #include "chrome/browser/ui/browser_command_controller.h"
  #include "chrome/browser/ui/browser_commands.h"
-@@ -183,6 +184,10 @@
+@@ -177,6 +178,10 @@
  #include "ui/aura/window_occlusion_tracker.h"
  #endif
  
@@ -1376,7 +1372,7 @@ index 80b0e24263170de768a6684c8aabf106018710e7..e1445ae6d89abb641f0cb6ce76d032d9
  using base::UserMetricsAction;
  using content::WebContents;
  
-@@ -270,12 +275,13 @@ void SetRefreshMargins(views::View* button, bool expanded) {
+@@ -274,12 +279,13 @@ void SetRefreshMargins(views::View* button, bool expanded) {
  DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(ToolbarView, kToolbarElementId);
  
  ToolbarView::ToolbarView(BrowserWindowInterface* browser,
@@ -1392,7 +1388,7 @@ index 80b0e24263170de768a6684c8aabf106018710e7..e1445ae6d89abb641f0cb6ce76d032d9
    // WebApp type-browsers set their own ToolbarButtonProvider.
    if (!web_app::AppBrowserController::IsWebApp(browser)) {
      scoped_unowned_user_data_.emplace(browser_->GetUnownedUserDataHost(),
-@@ -315,6 +321,8 @@ ToolbarView::~ToolbarView() {
+@@ -319,6 +325,8 @@ ToolbarView::~ToolbarView() {
    for (const auto& view_and_command : GetViewCommandMap()) {
      chrome::RemoveCommandObserver(browser_, view_and_command.second, this);
    }
@@ -1401,7 +1397,7 @@ index 80b0e24263170de768a6684c8aabf106018710e7..e1445ae6d89abb641f0cb6ce76d032d9
  }
  
  // Forwards the early teardown request to the WebUI toolbar web view to stop
-@@ -326,6 +334,19 @@ void ToolbarView::DestroyWebUIToolbarWebContents() {
+@@ -330,6 +338,19 @@ void ToolbarView::DestroyWebUIToolbarWebContents() {
  }
  
  void ToolbarView::Init() {
@@ -1421,7 +1417,7 @@ index 80b0e24263170de768a6684c8aabf106018710e7..e1445ae6d89abb641f0cb6ce76d032d9
  #if defined(USE_AURA)
    // Avoid generating too many occlusion tracking calculation events before this
    // function returns. The occlusion status will be computed only once once this
-@@ -346,7 +367,8 @@ void ToolbarView::Init() {
+@@ -350,7 +371,8 @@ void ToolbarView::Init() {
      location_bar_view = std::make_unique<LocationBarView>(
          browser_, browser_->GetProfile(),
          chrome::BrowserCommandController::From(browser_), this,
@@ -1431,7 +1427,7 @@ index 80b0e24263170de768a6684c8aabf106018710e7..e1445ae6d89abb641f0cb6ce76d032d9
    }
  
    // Make sure the toolbar shows by default.
-@@ -419,7 +441,7 @@ void ToolbarView::Init() {
+@@ -423,7 +445,7 @@ void ToolbarView::Init() {
  
    std::unique_ptr<MediaToolbarButtonView> media_button;
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
@@ -1440,7 +1436,7 @@ index 80b0e24263170de768a6684c8aabf106018710e7..e1445ae6d89abb641f0cb6ce76d032d9
      media_button = std::make_unique<MediaToolbarButtonView>(
          browser_view_, std::make_unique<MediaToolbarButtonContextualMenu>(
                             browser_->GetProfile()));
-@@ -545,7 +567,8 @@ void ToolbarView::Init() {
+@@ -548,7 +570,8 @@ void ToolbarView::Init() {
    // Only show the Battery Saver button when it is not controlled by the OS. On
    // ChromeOS the battery icon in the shelf shows the same information.
    if (!performance_manager::user_tuning::IsBatterySaverModeManagedByOS() &&
@@ -1450,7 +1446,7 @@ index 80b0e24263170de768a6684c8aabf106018710e7..e1445ae6d89abb641f0cb6ce76d032d9
      battery_saver_button_ =
          AddChildView(std::make_unique<BatterySaverButton>(browser_));
    }
-@@ -603,7 +626,7 @@ void ToolbarView::Init() {
+@@ -606,7 +629,7 @@ void ToolbarView::Init() {
      avatar_ = AddChildView(std::make_unique<AvatarToolbarButton>(browser_));
      bool show_avatar_toolbar_button =
          AvatarToolbarButtonInterface::CanShowForProfile(browser_->GetProfile());
@@ -1460,10 +1456,10 @@ index 80b0e24263170de768a6684c8aabf106018710e7..e1445ae6d89abb641f0cb6ce76d032d9
  
    // Only manage the overflow button when there are at least some views
 diff --git chrome/browser/ui/views/toolbar/toolbar_view.h chrome/browser/ui/views/toolbar/toolbar_view.h
-index 7f1f5b7df703579934d7503ab4b9816de37d649f..1154b0848d1c58420ab5f79a16714f86327c7f20 100644
+index 53351cbd5da88f7d188564bb9f929c36744c7658..4675a57be053d29d138122d08b0d1667f9fb4f9c 100644
 --- chrome/browser/ui/views/toolbar/toolbar_view.h
 +++ chrome/browser/ui/views/toolbar/toolbar_view.h
-@@ -113,7 +113,9 @@ class ToolbarView : public views::AccessiblePaneView,
+@@ -122,7 +122,9 @@ class ToolbarView : public views::AccessiblePaneView,
  
    DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kToolbarElementId);
  

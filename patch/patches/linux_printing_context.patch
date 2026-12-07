@@ -14,18 +14,18 @@ index 5c555d8768e2a1d9e6ac86fc9392420a42f5193d..9d343a47c7896569b3ba4de67fbed50e
  
    return gfx::Size();
 diff --git ui/linux/BUILD.gn ui/linux/BUILD.gn
-index d189afddfd789f8f49af8aad704aea60ae6f81b0..dd9d8ab0f87329eb59a18c2d7c22ce7989c072c0 100644
+index 0860b167ee2b1b7e4840365327ddac5c8f153bac..74525dcebac2d28a5fa855571c4a9432ba1bfdae 100644
 --- ui/linux/BUILD.gn
 +++ ui/linux/BUILD.gn
-@@ -4,6 +4,7 @@
- 
+@@ -5,6 +5,7 @@
  import("//build/config/features.gni")
  import("//build/config/linux/gtk/gtk.gni")
+ import("//build/config/ui.gni")
 +import("//printing/buildflags/buildflags.gni")
  import("//ui/qt/qt.gni")
  
  assert(is_linux)
-@@ -36,6 +37,11 @@ component("linux_ui") {
+@@ -72,6 +73,11 @@ component("linux_ui") {
      "//ui/display/types",
      "//ui/gfx/geometry",
    ]
@@ -38,7 +38,7 @@ index d189afddfd789f8f49af8aad704aea60ae6f81b0..dd9d8ab0f87329eb59a18c2d7c22ce79
  }
  
 diff --git ui/linux/linux_ui.cc ui/linux/linux_ui.cc
-index 010672d309694991f50e208a4e965f9b1ce84801..6f8764480a6e069f4d82cc31d81193102dec975d 100644
+index 10a1b00e9176b8ae62163ce9d9f67c75a2a85973..326fc6112be36ebd28fe4a69ff20405d97b22216 100644
 --- ui/linux/linux_ui.cc
 +++ ui/linux/linux_ui.cc
 @@ -20,6 +20,7 @@ namespace ui {
@@ -76,7 +76,7 @@ index 010672d309694991f50e208a4e965f9b1ce84801..6f8764480a6e069f4d82cc31d8119310
    if (old_instance != instance) {
      GetAnimationsEnabledCallbackList().Notify();
 diff --git ui/linux/linux_ui.h ui/linux/linux_ui.h
-index 84c76516ba2758ab4e7ffad71a9622560edde448..91bcf4e7973d39c575110064cb460fbb313310d0 100644
+index 3580f3d2510c164680da6f44fa06495b7d04014d..735644c5eb2300e1a2b820a5ce682b398603b782 100644
 --- ui/linux/linux_ui.h
 +++ ui/linux/linux_ui.h
 @@ -23,6 +23,10 @@
@@ -90,7 +90,7 @@ index 84c76516ba2758ab4e7ffad71a9622560edde448..91bcf4e7973d39c575110064cb460fbb
  // The main entrypoint into Linux toolkit specific code. GTK/QT code should only
  // be executed behind this interface.
  
-@@ -63,9 +67,27 @@ class WindowFrameProvider;
+@@ -62,9 +66,28 @@ class WindowFrameProvider;
  enum class FrameType;
  enum class TextEditCommand;
  
@@ -98,10 +98,11 @@ index 84c76516ba2758ab4e7ffad71a9622560edde448..91bcf4e7973d39c575110064cb460fbb
 + public:
 +  virtual ~PrintingContextLinuxDelegate() = default;
 +
-+  virtual std::unique_ptr<printing::PrintDialogLinuxInterface> CreatePrintDialog(
-+      printing::PrintingContextLinux* context) = 0;
++  virtual std::unique_ptr<printing::PrintDialogLinuxInterface>
++  CreatePrintDialog(printing::PrintingContextLinux* context) = 0;
 +
-+  virtual gfx::Size GetPdfPaperSize(printing::PrintingContextLinux* context) = 0;
++  virtual gfx::Size GetPdfPaperSize(
++      printing::PrintingContextLinux* context) = 0;
 +
 +  static PrintingContextLinuxDelegate* SetInstance(
 +      PrintingContextLinuxDelegate* delegate);
@@ -115,13 +116,13 @@ index 84c76516ba2758ab4e7ffad71a9622560edde448..91bcf4e7973d39c575110064cb460fbb
 +#if BUILDFLAG(ENABLE_PRINTING)
 +    : public PrintingContextLinuxDelegate
 +#endif
-+ {
++{
   public:
    // 8px is the default value in GTK for how far the mouse needs to move before
    // a drag begins.
-@@ -166,14 +188,6 @@ class COMPONENT_EXPORT(LINUX_UI) LinuxUi {
-   // Returns a map of KeyboardEvent code to KeyboardEvent key values.
-   virtual base::flat_map<std::string, std::string> GetKeyboardLayoutMap() = 0;
+@@ -169,14 +192,6 @@ class COMPONENT_EXPORT(LINUX_UI) LinuxUi {
+                                            int size,
+                                            float scale) const = 0;
  
 -#if BUILDFLAG(ENABLE_PRINTING)
 -  virtual std::unique_ptr<printing::PrintDialogLinuxInterface>
@@ -131,6 +132,6 @@ index 84c76516ba2758ab4e7ffad71a9622560edde448..91bcf4e7973d39c575110064cb460fbb
 -      printing::PrintingContextLinux* context) = 0;
 -#endif
 -
-   // Returns a native file selection dialog.  `listener` is of type
-   // SelectFileDialog::Listener.  TODO(thomasanderson): Move
-   // SelectFileDialog::Listener to SelectFileDialogListener so that it can be
+   // Returns a native file selection dialog.
+   virtual SelectFileDialog* CreateSelectFileDialog(
+       SelectFileDialogListener* listener,

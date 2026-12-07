@@ -561,13 +561,7 @@ class ClientSchemeHandler : public CefResourceHandler {
       // CEF_SETTINGS_ACCEPT_LANGUAGE value from
       // CefSettings.accept_language_list set in CefTestSuite::GetSettings()
       // and expanded internally by ComputeAcceptLanguageFromPref.
-      if (CefIsFeatureEnabledForTests("ReduceAcceptLanguage")) {
-        EXPECT_TRUE(accept_language == "en-GB" ||
-                    accept_language == "en-GB,en;q=0.9")
-            << accept_language;
-      } else {
-        EXPECT_STREQ("en-GB,en;q=0.9", accept_language.data());
-      }
+      EXPECT_STREQ("en-GB,en;q=0.9", accept_language.data());
     }
 
     // Continue or cancel the request immediately based on the return value.

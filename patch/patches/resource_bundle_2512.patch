@@ -1,8 +1,8 @@
 diff --git ui/base/resource/resource_bundle.cc ui/base/resource/resource_bundle.cc
-index 1c25647fde07a252e41512f5f51e7040772f4c7c..a7db596df1a0af5d45d20eb3b2ece351440e2fbc 100644
+index 292fe5da6554381b8910132708e909f88d6082af..0dc10218ccf1562b4e5405a30ff8b780eadaeb54 100644
 --- ui/base/resource/resource_bundle.cc
 +++ ui/base/resource/resource_bundle.cc
-@@ -1023,6 +1023,12 @@ ResourceBundle::ResourceBundle(Delegate* delegate)
+@@ -1087,6 +1087,12 @@ ResourceBundle::ResourceBundle(Delegate* delegate)
        locale_resources_data_lock_(std::make_unique<base::Lock>()),
        resource_handles_lock_(std::make_unique<base::Lock>()),
        max_scale_factor_(k100Percent) {
@@ -15,7 +15,7 @@ index 1c25647fde07a252e41512f5f51e7040772f4c7c..a7db596df1a0af5d45d20eb3b2ece351
    mangle_localized_strings_ = base::CommandLine::ForCurrentProcess()->HasSwitch(
        switches::kMangleLocalizedStrings);
  }
-@@ -1032,6 +1038,11 @@ ResourceBundle::~ResourceBundle() {
+@@ -1096,6 +1102,11 @@ ResourceBundle::~ResourceBundle() {
    UnloadLocaleResources();
  }
  
@@ -28,10 +28,10 @@ index 1c25647fde07a252e41512f5f51e7040772f4c7c..a7db596df1a0af5d45d20eb3b2ece351
  void ResourceBundle::InitSharedInstance(Delegate* delegate) {
    DCHECK(g_shared_instance_ == nullptr) << "ResourceBundle initialized twice";
 diff --git ui/base/resource/resource_bundle.h ui/base/resource/resource_bundle.h
-index 5b0e6cea9c6206526c11af155a26c8c2477690c4..63da981b5350d6b36afd84cd4c85e1cb6eb7efd3 100644
+index 570d1db2414e22e771c7264314818e9aedd3be43..5626397b9384c367143e0fe67ce1592f13cddaa9 100644
 --- ui/base/resource/resource_bundle.h
 +++ ui/base/resource/resource_bundle.h
-@@ -266,6 +266,11 @@ class COMPONENT_EXPORT(UI_BASE) ResourceBundle {
+@@ -258,6 +258,11 @@ class COMPONENT_EXPORT(UI_BASE) ResourceBundle {
    ResourceBundle(const ResourceBundle&) = delete;
    ResourceBundle& operator=(const ResourceBundle&) = delete;
  

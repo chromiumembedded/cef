@@ -1,5 +1,5 @@
 diff --git chrome/browser/safe_browsing/BUILD.gn chrome/browser/safe_browsing/BUILD.gn
-index faf6472f6067fe57835107408d12c5a9929cadba..f22187c842ce618f7d3d2ebbbb5bc9faaac447fb 100644
+index 7941ed6b612c7bd38e6866c5928f4bd9a72b9a35..467957dd823eed4e13bae2715b5c3fdd99c15574 100644
 --- chrome/browser/safe_browsing/BUILD.gn
 +++ chrome/browser/safe_browsing/BUILD.gn
 @@ -45,6 +45,7 @@ static_library("safe_browsing") {
@@ -10,9 +10,9 @@ index faf6472f6067fe57835107408d12c5a9929cadba..f22187c842ce618f7d3d2ebbbb5bc9fa
      "//chrome/browser/preloading/prefetch/no_state_prefetch",
      "//chrome/browser/profiles",
      "//chrome/browser/profiles:profile",
-@@ -64,6 +65,7 @@ static_library("safe_browsing") {
-     "//components/enterprise/buildflags",
+@@ -65,6 +66,7 @@ static_library("safe_browsing") {
      "//components/enterprise/common:strings",
+     "//components/enterprise/common/proto:browser_events_proto",
      "//components/enterprise/obfuscation/core:enterprise_obfuscation",
 +    "//components/gcm_driver:gcm_buildflags",
      "//components/keyed_service/content",

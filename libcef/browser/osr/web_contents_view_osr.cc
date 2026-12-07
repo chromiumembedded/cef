@@ -141,6 +141,15 @@ void CefWebContentsViewOSR::ShowContextMenu(
   }
 }
 
+void CefWebContentsViewOSR::CancelDrag() {
+  // Chromium calls this method to cancel an ongoing drag on navigation,
+  // renderer termination, or WebContents destruction. For OSR, the client owns
+  // the native drag session and CefRenderHandler has no callback to request
+  // cancellation, so there is nothing CEF can do here. The client reports actual
+  // completion via CefBrowserHost::DragSourceSystemDragEnded(); calling it here
+  // would not cancel the native drag session.
+}
+
 void CefWebContentsViewOSR::StartDragging(
     content::RenderFrameHost& source_rfh,
     const content::DropData& drop_data,

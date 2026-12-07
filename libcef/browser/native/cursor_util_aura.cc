@@ -66,7 +66,7 @@ display::Display GetDisplay(CefRefPtr<CefBrowser> browser) {
       }
 
       // Make a minimal-effort fake Display object to satisfy the actual usage
-      // by CursorLoader::SetDisplay.
+      // by CursorLoader::UpdateRotationAndScale.
       display::Display fake_display;
       auto screen_info = view->GetScreenInfo();
       fake_display.set_device_scale_factor(screen_info.device_scale_factor);
@@ -92,7 +92,9 @@ scoped_refptr<ui::PlatformCursor> ToPlatformCursor(
         ui::mojom::CursorType::kCustom, ui_cursor.custom_bitmap(),
         ui_cursor.custom_hotspot(), ui_cursor.image_scale_factor());
   } else {
-    cursor_loader.SetDisplay(GetDisplay(browser));
+    const auto display = GetDisplay(browser);
+    cursor_loader.UpdateRotationAndScale(display.panel_rotation(),
+                                         display.device_scale_factor());
 
     // Attempts to load the cursor via the platform or from pak resources.
     cursor_loader.SetPlatformCursor(&loaded_cursor);

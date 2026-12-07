@@ -92,7 +92,7 @@ bool CefMotionEventOSR::OnTouch(const CefTouchEvent& touch) {
   }
 
   UpdateCachedAction(touch, id);
-  set_unique_event_id(ui::GetNextTouchEventId());
+  set_unique_event_id(ui::GetNextEventId());
   set_flags(touch.modifiers);
   set_event_time(base::TimeTicks::Now());
   return true;

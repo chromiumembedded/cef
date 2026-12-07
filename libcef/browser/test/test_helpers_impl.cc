@@ -304,7 +304,6 @@ bool CefIsFeatureEnabledForTests(const CefString& feature_name) {
   // Only includes values that are queried by unit tests.
   const base::Feature* features[] = {
       &net::features::kIgnoreHSTSForLocalhost,
-      &network::features::kReduceAcceptLanguage,
       &blink::features::kCompositionForegroundMarkers,
   };
 

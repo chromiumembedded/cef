@@ -17,7 +17,7 @@ index 6e9bba3c993b0c3c3ce71851b45e4316c5673d77..26f4c4771f9b7817fdd92e42b410c7ab
  std::unique_ptr<permissions::PermissionPrompt> CreatePermissionPrompt(
      content::WebContents* web_contents,
 diff --git chrome/browser/ui/views/permissions/permission_prompt_factory.cc chrome/browser/ui/views/permissions/permission_prompt_factory.cc
-index 5f858c7bc0dac63be8ff0a4c7028b630a4c804fc..8d5464e1e0de20c1619cedd127492a8de97f6eb8 100644
+index 45a6f3cc769b2bf79584a140d3486a4fb7268a24..43e910184a5d1c6f4fbb17de3f2461562bc3292e 100644
 --- chrome/browser/ui/views/permissions/permission_prompt_factory.cc
 +++ chrome/browser/ui/views/permissions/permission_prompt_factory.cc
 @@ -280,6 +280,8 @@ std::unique_ptr<permissions::PermissionPrompt> CreateQuietPrompt(
@@ -29,7 +29,7 @@ index 5f858c7bc0dac63be8ff0a4c7028b630a4c804fc..8d5464e1e0de20c1619cedd127492a8d
  }  // namespace
  
  bool ShouldShowPermissionPromptEvenIfOmniboxEditedOrEmpty(
-@@ -311,9 +313,25 @@ bool ShouldShowPermissionPromptEvenIfOmniboxEditedOrEmpty(
+@@ -310,9 +312,25 @@ bool ShouldShowPermissionPromptEvenIfOmniboxEditedOrEmpty(
    return false;
  }
  

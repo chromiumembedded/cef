@@ -1,5 +1,5 @@
 diff --git ui/gtk/gtk_ui.cc ui/gtk/gtk_ui.cc
-index f72a7adb396a2ed26bef50a9ae043f9cd47152c6..ed821e85fdd840635dcf4c4fc764a9f106751645 100644
+index ec7f38b4d8e291653a35a7bc8134c06850e98369..4a913fce178e79d153cec4a2f69d90a75f20d912 100644
 --- ui/gtk/gtk_ui.cc
 +++ ui/gtk/gtk_ui.cc
 @@ -31,6 +31,7 @@
@@ -10,7 +10,7 @@ index f72a7adb396a2ed26bef50a9ae043f9cd47152c6..ed821e85fdd840635dcf4c4fc764a9f1
  #include "chrome/browser/themes/theme_properties.h"  // nogncheck
  #include "third_party/skia/include/core/SkBitmap.h"
  #include "third_party/skia/include/core/SkColor.h"
-@@ -272,10 +273,15 @@ bool GtkUi::Initialize() {
+@@ -281,10 +282,15 @@ bool GtkUi::Initialize() {
    };
  
    GtkSettings* settings = gtk_settings_get_default();
@@ -27,10 +27,10 @@ index f72a7adb396a2ed26bef50a9ae043f9cd47152c6..ed821e85fdd840635dcf4c4fc764a9f1
            &GtkUi::OnCursorThemeNameChanged);
    connect(settings, "notify::gtk-cursor-theme-size",
 diff --git ui/ozone/platform/wayland/ozone_platform_wayland.cc ui/ozone/platform/wayland/ozone_platform_wayland.cc
-index 39b1aa814c252a103f775898151feedffade5c3d..d0ccc89658b820b6ea6bf659e006fb7c0275bd70 100644
+index 9c2b5703c6c66c130f917b3fda09c6edb0f68657..ce3fe0af84d298ff5a479a05d215d23ca6326fa8 100644
 --- ui/ozone/platform/wayland/ozone_platform_wayland.cc
 +++ ui/ozone/platform/wayland/ozone_platform_wayland.cc
-@@ -82,6 +82,8 @@ namespace ui {
+@@ -84,6 +84,8 @@ namespace ui {
  
  namespace {
  
@@ -39,7 +39,7 @@ index 39b1aa814c252a103f775898151feedffade5c3d..d0ccc89658b820b6ea6bf659e006fb7c
  constexpr char kDisableAcceleratedSubwindowsForTesting[] =
      "disable-accelerated-subwindows-for-testing";
  
-@@ -303,8 +305,16 @@ class OzonePlatformWayland : public OzonePlatform,
+@@ -308,8 +310,16 @@ class OzonePlatformWayland : public OzonePlatform,
  
      supported_formats_ =
          connection_->buffer_manager_host()->GetSupportedSharedImageFormats();
@@ -58,7 +58,7 @@ index 39b1aa814c252a103f775898151feedffade5c3d..d0ccc89658b820b6ea6bf659e006fb7c
  
      menu_utils_ = std::make_unique<WaylandMenuUtils>(connection_.get());
      wayland_utils_ = std::make_unique<WaylandUtils>(connection_.get());
-@@ -571,4 +581,8 @@ OzonePlatform* CreateOzonePlatformWayland() {
+@@ -606,4 +616,8 @@ OzonePlatform* CreateOzonePlatformWayland() {
    return new OzonePlatformWayland;
  }
  
@@ -91,19 +91,19 @@ index 4302d96a03e6f98dafe8544ada91e1462957ec2d..d0cb3254a7716b8fba06b72829013e01
  
  #endif  // UI_OZONE_PLATFORM_WAYLAND_OZONE_PLATFORM_WAYLAND_H_
 diff --git ui/ozone/platform/x11/ozone_platform_x11.cc ui/ozone/platform/x11/ozone_platform_x11.cc
-index bdcecbcfa5209182cf8108fe353f74bbb1bde14c..dbe7263b69fec14d919c7906c8d20789abac3c5f 100644
+index be0d580420597edc8aed7cdf63d1886259e5a5f4..5d8be57dada6ca1c2baba89aefef2ab48a5057e0 100644
 --- ui/ozone/platform/x11/ozone_platform_x11.cc
 +++ ui/ozone/platform/x11/ozone_platform_x11.cc
-@@ -65,6 +65,8 @@ namespace ui {
- 
- namespace {
+@@ -89,6 +89,8 @@ OzonePlatform::PlatformProperties& GetMutablePlatformProperties() {
+   return *properties;
+ }
  
 +bool g_multi_threaded_message_loop = false;
 +
  // Singleton OzonePlatform implementation for X11 platform.
  class OzonePlatformX11 : public OzonePlatform,
                           public OSExchangeDataProviderFactoryOzone {
-@@ -276,7 +278,15 @@ class OzonePlatformX11 : public OzonePlatform,
+@@ -275,7 +277,15 @@ class OzonePlatformX11 : public OzonePlatform,
      TouchFactory::SetTouchDeviceListFromCommandLine();
  
  #if BUILDFLAG(USE_GTK)
@@ -120,7 +120,7 @@ index bdcecbcfa5209182cf8108fe353f74bbb1bde14c..dbe7263b69fec14d919c7906c8d20789
  #endif
  
      menu_utils_ = std::make_unique<X11MenuUtils>();
-@@ -377,4 +387,8 @@ OzonePlatform* CreateOzonePlatformX11() {
+@@ -383,4 +393,8 @@ OzonePlatform* CreateOzonePlatformX11() {
    return new OzonePlatformX11;
  }
  

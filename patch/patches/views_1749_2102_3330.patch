@@ -1,8 +1,8 @@
 diff --git chrome/browser/ui/views/app_menu/action_app_menu.cc chrome/browser/ui/views/app_menu/action_app_menu.cc
-index 892187a19bad16ef57bfc10bebf7023e2896dc69..d7551bce39316243275cc60546e952344384a911 100644
+index fb30505f4cf2106ca3c77bf254b10b3365f339e9..7578fd5e06b20775a13f91a46ad19e58c4392049 100644
 --- chrome/browser/ui/views/app_menu/action_app_menu.cc
 +++ chrome/browser/ui/views/app_menu/action_app_menu.cc
-@@ -267,6 +267,7 @@ void ActionAppMenu::RunMenu(views::Widget* parent,
+@@ -296,6 +296,7 @@ void ActionAppMenu::RunMenu(views::Widget* parent,
    menu_runner_->RunMenuAt(parent, host, anchor_screen_bounds,
                            views::MenuAnchorPosition::kTopRight, source_type,
                            /*native_view_for_gestures=*/gfx::NativeView(),
@@ -11,10 +11,10 @@ index 892187a19bad16ef57bfc10bebf7023e2896dc69..d7551bce39316243275cc60546e95234
                            "Chrome.AppMenu.MenuHostInitToNextFramePresented");
  
 diff --git chrome/browser/ui/views/toolbar/app_menu.cc chrome/browser/ui/views/toolbar/app_menu.cc
-index 335290dc2dff5cd319ab43bcc54753244f2f5260..e7b60efd579dc1dd1ee36f3ca7cbc0cb8e28389d 100644
+index e75c7b9eae6f258128a079931ca0629acf25b56e..18ca9e04b81c68e03635243bdbabc215c9fae184 100644
 --- chrome/browser/ui/views/toolbar/app_menu.cc
 +++ chrome/browser/ui/views/toolbar/app_menu.cc
-@@ -1114,6 +1114,7 @@ void AppMenu::RunMenu(views::MenuButtonController* host,
+@@ -1140,6 +1140,7 @@ void AppMenu::RunMenu(views::MenuButtonController* host,
                            host->button()->GetAnchorBoundsInScreen(),
                            views::MenuAnchorPosition::kTopRight, source_type,
                            /*native_view_for_gestures=*/gfx::NativeView(),
@@ -22,7 +22,7 @@ index 335290dc2dff5cd319ab43bcc54753244f2f5260..e7b60efd579dc1dd1ee36f3ca7cbc0cb
                            /*corners=*/std::nullopt,
                            "Chrome.AppMenu.MenuHostInitToNextFramePresented");
  }
-@@ -1128,6 +1129,7 @@ void AppMenu::RunMenu(views::Widget* parent,
+@@ -1154,6 +1155,7 @@ void AppMenu::RunMenu(views::Widget* parent,
    menu_runner_->RunMenuAt(parent, nullptr, anchor_screen_bounds,
                            views::MenuAnchorPosition::kTopRight, source_type,
                            /*native_view_for_gestures=*/gfx::NativeView(),
@@ -75,10 +75,10 @@ index e54d2ac3d95d932ab6ee3473e5a06d80fb5f14fb..631a7bec940fab3b8d4c9f322bbbf468
    virtual void MenuWillShow() {}
  
 diff --git ui/gfx/render_text.cc ui/gfx/render_text.cc
-index fcbc710b74f280a00baf02769c54d20fdfe81b21..ca33390add89e9c6f2a666de94043ff2c846831d 100644
+index efe3a2179c89c1fb7c9842218f81d3f2b9c921d9..3b4e69bd6946499c6795670e3a7040f3a519919c 100644
 --- ui/gfx/render_text.cc
 +++ ui/gfx/render_text.cc
-@@ -689,6 +689,14 @@ void RenderText::SetWhitespaceElision(std::optional<bool> whitespace_elision) {
+@@ -709,6 +709,14 @@ void RenderText::SetWhitespaceElision(std::optional<bool> whitespace_elision) {
    }
  }
  
@@ -93,7 +93,7 @@ index fcbc710b74f280a00baf02769c54d20fdfe81b21..ca33390add89e9c6f2a666de94043ff2
  void RenderText::SetDisplayRect(const Rect& r) {
    if (r != display_rect_) {
      display_rect_ = r;
-@@ -2172,6 +2180,18 @@ void RenderText::OnTextAttributeChanged() {
+@@ -2208,6 +2216,18 @@ void RenderText::OnTextAttributeChanged() {
    text_elided_ = false;
  
    layout_text_up_to_date_ = false;
@@ -113,10 +113,10 @@ index fcbc710b74f280a00baf02769c54d20fdfe81b21..ca33390add89e9c6f2a666de94043ff2
  }
  
 diff --git ui/gfx/render_text.h ui/gfx/render_text.h
-index 0a92a68b672a8b982bf51a9151bb4a8c362180f4..dc6ee6bc90cdcd01c658ec250409623c85e171e7 100644
+index 64755c5fe4c7af372037a6aa1c109b2ec681e0de..3d3fc817b4dcdd70a08841a1a5e400c50f15e568 100644
 --- ui/gfx/render_text.h
 +++ ui/gfx/render_text.h
-@@ -378,6 +378,10 @@ class COMPONENT_EXPORT(GFX) RenderText {
+@@ -384,6 +384,10 @@ class COMPONENT_EXPORT(GFX) RenderText {
    void SetWhitespaceElision(std::optional<bool> elide_whitespace);
    std::optional<bool> whitespace_elision() const { return whitespace_elision_; }
  
@@ -127,7 +127,7 @@ index 0a92a68b672a8b982bf51a9151bb4a8c362180f4..dc6ee6bc90cdcd01c658ec250409623c
    const Rect& display_rect() const { return display_rect_; }
    void SetDisplayRect(const Rect& r);
  
-@@ -1131,6 +1135,8 @@ class COMPONENT_EXPORT(GFX) RenderText {
+@@ -1162,6 +1166,8 @@ class COMPONENT_EXPORT(GFX) RenderText {
  
    // Tell whether or not the |layout_text_| needs an update or is up to date.
    mutable bool layout_text_up_to_date_ = false;
@@ -150,10 +150,10 @@ index 145b9475d5df93153bdf0c03f9d438faba8acac5..b212852c248b76b29e54a2f9104efc1d
    friend class test::InkDropHostTestApi;
  
 diff --git ui/views/controls/button/label_button.cc ui/views/controls/button/label_button.cc
-index 62e69d6a8cc32a0614fc78921ae405c01b215406..d156e20180ebff199384f5f33495e7c76cf0651b 100644
+index 1c77664e696027f9f607893ad524702c922a1c57..30af822c765b72104f3860e83898fd907fadcb75 100644
 --- ui/views/controls/button/label_button.cc
 +++ ui/views/controls/button/label_button.cc
-@@ -676,6 +676,12 @@ void LabelButton::OnThemeChanged() {
+@@ -677,6 +677,12 @@ void LabelButton::OnThemeChanged() {
    }
  }
  
@@ -181,7 +181,7 @@ index 9423cffe6af6b262428585d326c60246c8ede5fc..00f24fa4f740e8bcff43e0047c927df8
    LabelButtonImageContainer* image_container() {
      return image_container_.get();
 diff --git ui/views/controls/label.cc ui/views/controls/label.cc
-index 5c044c673ccd219ffa84672fcbfaab1c28df8b0b..79c27fbc0237a118e4690b5dda39493afbb146bf 100644
+index 934291b524ac29dccf90b17c743885b16f2986f5..1d517e1b79a425feda3803d46e28aef469efec42 100644
 --- ui/views/controls/label.cc
 +++ ui/views/controls/label.cc
 @@ -59,12 +59,29 @@ enum LabelPropertyKey {
@@ -214,7 +214,7 @@ index 5c044c673ccd219ffa84672fcbfaab1c28df8b0b..79c27fbc0237a118e4690b5dda39493a
  }  // namespace
  
  namespace views {
-@@ -589,6 +606,15 @@ gfx::DirectionalityMode Label::GetDirectionalityMode() const {
+@@ -593,6 +610,15 @@ gfx::DirectionalityMode Label::GetDirectionalityMode() const {
    return full_text_->directionality_mode();
  }
  
@@ -230,7 +230,7 @@ index 5c044c673ccd219ffa84672fcbfaab1c28df8b0b..79c27fbc0237a118e4690b5dda39493a
  void Label::SetCustomTooltipText(std::u16string_view tooltip_text) {
    custom_tooltip_text_ = std::u16string(tooltip_text);
  
-@@ -938,6 +964,16 @@ std::unique_ptr<gfx::RenderText> Label::CreateRenderText() const {
+@@ -942,6 +968,16 @@ std::unique_ptr<gfx::RenderText> Label::CreateRenderText() const {
      }
    }
  
@@ -271,10 +271,10 @@ index dc9c713a9bc77fec527229d46f7342b4a95f94a2..4faac58586e3fde385d188524b78167b
    std::unique_ptr<SelectionController> selection_controller_;
  
 diff --git ui/views/controls/menu/menu_controller.cc ui/views/controls/menu/menu_controller.cc
-index 9b5abde427dbbf497286ddc8f4d103999dfff132..a450118ebe81c06a7c90a2a370a770115dc5ab5c 100644
+index ee52654cb040cb992a750b3326e66c10044151c1..f32e7458cf9938e86bd6fb7e24564cf5876f760c 100644
 --- ui/views/controls/menu/menu_controller.cc
 +++ ui/views/controls/menu/menu_controller.cc
-@@ -733,7 +733,8 @@ void MenuController::Run(Widget* parent,
+@@ -877,7 +877,8 @@ void MenuController::Run(Widget* parent,
                           ui::mojom::MenuSourceType source_type,
                           MenuType menu_type,
                           bool is_nested_drag,
@@ -284,7 +284,7 @@ index 9b5abde427dbbf497286ddc8f4d103999dfff132..a450118ebe81c06a7c90a2a370a77011
    // Track stack depth to defer controller destruction during initial menu
    // display.
    ScopedDeletionGuard guard(AsWeakPtr());
-@@ -805,6 +806,7 @@ void MenuController::Run(Widget* parent,
+@@ -947,6 +948,7 @@ void MenuController::Run(Widget* parent,
      SetShowing(true);
  
      native_view_for_gestures_ = native_view_for_gestures;
@@ -292,7 +292,7 @@ index 9b5abde427dbbf497286ddc8f4d103999dfff132..a450118ebe81c06a7c90a2a370a77011
  
      // Only create a MenuPreTargetHandler for non-nested menus. Nested menus
      // will use the existing one.
-@@ -2830,6 +2832,7 @@ void MenuController::OpenMenuImpl(MenuItemView* item, bool show) {
+@@ -3239,6 +3241,7 @@ void MenuController::OpenMenuImpl(MenuItemView* item, bool show) {
      params.do_capture = do_capture;
      params.native_view_for_gestures = native_view_for_gestures_;
      params.owned_window_anchor = anchor;
@@ -300,7 +300,7 @@ index 9b5abde427dbbf497286ddc8f4d103999dfff132..a450118ebe81c06a7c90a2a370a77011
      if (item->GetParentMenuItem()) {
        params.context = item->GetWidget();
        // (crbug.com/1414232) The item to be open is a submenu. Make sure
-@@ -3593,7 +3596,12 @@ void MenuController::OpenSubmenuChangeSelectionIfCan() {
+@@ -4017,7 +4020,12 @@ void MenuController::OpenSubmenuChangeSelectionIfCan() {
        item = button_submenu;
      }
    }
@@ -314,19 +314,19 @@ index 9b5abde427dbbf497286ddc8f4d103999dfff132..a450118ebe81c06a7c90a2a370a77011
      return;
    }
  
-@@ -3625,6 +3633,7 @@ void MenuController::CloseSubmenu() {
+@@ -4049,6 +4057,7 @@ void MenuController::CloseSubmenu() {
    MenuItemView* item = state_.item;
-   DCHECK(item);
+   CHECK(item, base::NotFatalUntil::M163);
    if (!item->GetParentMenuItem()) {
 +    item->GetDelegate()->OnUnhandledCloseSubmenu(item, base::i18n::IsRTL());
      return;
    }
    MenuItemView* item_to_select = nullptr;
 diff --git ui/views/controls/menu/menu_controller.h ui/views/controls/menu/menu_controller.h
-index ccdb48fc12254e46da9b510c7c6925a68845061f..8db0aa86dcd166b08d065c47beb5d43404912c29 100644
+index 32efe4fe6be4303b5c6c25c854aa503aa603479c..76de0d7955d6fb0257c544ae69e26726bd4f151d 100644
 --- ui/views/controls/menu/menu_controller.h
 +++ ui/views/controls/menu/menu_controller.h
-@@ -163,7 +163,8 @@ class VIEWS_EXPORT MenuController final : public gfx::AnimationDelegate,
+@@ -172,7 +172,8 @@ class VIEWS_EXPORT MenuController final : public gfx::AnimationDelegate,
        ui::mojom::MenuSourceType source_type = ui::mojom::MenuSourceType::kNone,
        MenuType menu_type = MenuType::kNormal,
        bool is_nested_drag = false,
@@ -336,7 +336,7 @@ index ccdb48fc12254e46da9b510c7c6925a68845061f..8db0aa86dcd166b08d065c47beb5d434
  
    bool for_drop() const { return for_drop_; }
  
-@@ -827,6 +828,8 @@ class VIEWS_EXPORT MenuController final : public gfx::AnimationDelegate,
+@@ -904,6 +905,8 @@ class VIEWS_EXPORT MenuController final : public gfx::AnimationDelegate,
    // RunType::SEND_GESTURE_EVENTS_TO_OWNER is set.
    gfx::NativeView native_view_for_gestures_ = gfx::NativeView();
  
@@ -346,11 +346,11 @@ index ccdb48fc12254e46da9b510c7c6925a68845061f..8db0aa86dcd166b08d065c47beb5d434
    bool possible_drag_ = false;
  
 diff --git ui/views/controls/menu/menu_delegate.h ui/views/controls/menu/menu_delegate.h
-index 79feb1421a4c90f67f805537b26aff5cf7f7a7d0..7fb496f54ac4470b004294c277fb06d67cdcc3c9 100644
+index 0ba76195469d1c0ed3ca7e70b23d51ca29e694f4..646c8ad893bae94c4e11acd79c81fcd4092d4d11 100644
 --- ui/views/controls/menu/menu_delegate.h
 +++ ui/views/controls/menu/menu_delegate.h
-@@ -73,6 +73,22 @@ class VIEWS_EXPORT MenuDelegate {
-   virtual const gfx::FontList* GetLabelFontList(int id) const;
+@@ -74,6 +74,22 @@ class VIEWS_EXPORT MenuDelegate {
+   virtual const gfx::FontList* GetSecondaryLabelFontList(int id) const;
    virtual std::optional<SkColor> GetLabelColor(int id) const;
  
 +  // Override the text color of a given menu item dependent on the |command_id|
@@ -372,7 +372,7 @@ index 79feb1421a4c90f67f805537b26aff5cf7f7a7d0..7fb496f54ac4470b004294c277fb06d6
    // The tooltip shown for the menu item. This is invoked when the user
    // hovers over the item, and no tooltip text has been set for that item.
    virtual std::u16string GetTooltipText(int id,
-@@ -206,6 +222,11 @@ class VIEWS_EXPORT MenuDelegate {
+@@ -207,6 +223,11 @@ class VIEWS_EXPORT MenuDelegate {
                                         bool* has_mnemonics,
                                         MenuButton** button);
  
@@ -385,10 +385,10 @@ index 79feb1421a4c90f67f805537b26aff5cf7f7a7d0..7fb496f54ac4470b004294c277fb06d6
    virtual int GetMaxWidthForMenu(MenuItemView* menu);
  
 diff --git ui/views/controls/menu/menu_host.cc ui/views/controls/menu/menu_host.cc
-index 293bacaa709038df015469e46ef9390b83868194..6cae199059ddadc270ddd57eea806b982d734106 100644
+index 3fd9561213865bd1eb065bd8904f701a0965b507..8a0a799a7a3a976e65124dfd85cfbc1d51e32cc9 100644
 --- ui/views/controls/menu/menu_host.cc
 +++ ui/views/controls/menu/menu_host.cc
-@@ -154,6 +154,8 @@ void MenuHost::InitMenuHost(const InitParams& init_params) {
+@@ -179,6 +179,8 @@ void MenuHost::InitMenuHost(const InitParams& init_params) {
                                         : gfx::NativeWindow();
    params.bounds = init_params.bounds;
  
@@ -397,7 +397,7 @@ index 293bacaa709038df015469e46ef9390b83868194..6cae199059ddadc270ddd57eea806b98
  #if defined(USE_AURA)
    params.init_properties_container.SetProperty(aura::client::kOwnedWindowAnchor,
                                                 init_params.owned_window_anchor);
-@@ -161,7 +163,8 @@ void MenuHost::InitMenuHost(const InitParams& init_params) {
+@@ -186,7 +188,8 @@ void MenuHost::InitMenuHost(const InitParams& init_params) {
    // If MenuHost has no parent widget, it needs to be marked
    // Activatable, so that calling Show in ShowMenuHost will
    // get keyboard focus.
@@ -408,10 +408,10 @@ index 293bacaa709038df015469e46ef9390b83868194..6cae199059ddadc270ddd57eea806b98
    }
  
 diff --git ui/views/controls/menu/menu_host.h ui/views/controls/menu/menu_host.h
-index 1b0dd04e1d2693c8b35e5e57306a27b09b72daab..5e1fdfb5ea832f2d67c6a2a0168adbe5c112229b 100644
+index ac2dcdc96708cba890aaf4cc91dc7a21ddf9a32e..7a1017784e2e2fca8c8de626a3b3ecf1922ab0fd 100644
 --- ui/views/controls/menu/menu_host.h
 +++ ui/views/controls/menu/menu_host.h
-@@ -57,6 +57,8 @@ class MenuHost : public Widget, public WidgetObserver {
+@@ -65,6 +65,8 @@ class MenuHost : public Widget,
      // Additional information that helps to position anchored windows in such
      // backends as Wayland.
      ui::OwnedWindowAnchor owned_window_anchor;
@@ -421,10 +421,10 @@ index 1b0dd04e1d2693c8b35e5e57306a27b09b72daab..5e1fdfb5ea832f2d67c6a2a0168adbe5
  
    explicit MenuHost(SubmenuView* submenu);
 diff --git ui/views/controls/menu/menu_item_view.cc ui/views/controls/menu/menu_item_view.cc
-index cc1b8ba3b9ceb3399ad7d06dc36d0d4e8c0399e5..7b117a4cdbc6b075a9c9fcae883fa44d1719e8c0 100644
+index b437b04ba1caeed224ec1fda4828eb0892aa1d80..08f312c0d64152c6ad38f980d04caf51172663b1 100644
 --- ui/views/controls/menu/menu_item_view.cc
 +++ ui/views/controls/menu/menu_item_view.cc
-@@ -1480,6 +1480,14 @@ void MenuItemView::PaintBackground(gfx::Canvas* canvas,
+@@ -1553,6 +1553,14 @@ void MenuItemView::PaintBackground(gfx::Canvas* canvas,
        rounded_rect.setRectRadii(gfx::RectFToSkRect(highlight_bounds), radii);
        canvas->sk_canvas()->drawRRect(rounded_rect, flags);
      }
@@ -438,8 +438,8 @@ index cc1b8ba3b9ceb3399ad7d06dc36d0d4e8c0399e5..7b117a4cdbc6b075a9c9fcae883fa44d
 +    canvas->DrawColor(override_color);
    } else if (paint_as_selected) {
      gfx::Rect item_bounds = GetLocalBounds();
-     if (menu_item_background_.has_value()) {
-@@ -1577,6 +1585,13 @@ void MenuItemView::PaintMinorIconAndText(gfx::Canvas* canvas, SkColor color) {
+     item_bounds.Inset(GetHighlightInsets());
+@@ -1670,6 +1678,13 @@ void MenuItemView::PaintMinorIconAndText(gfx::Canvas* canvas, SkColor color) {
  }
  
  SkColor MenuItemView::GetTextColor(bool minor, bool paint_as_selected) const {
@@ -454,7 +454,7 @@ index cc1b8ba3b9ceb3399ad7d06dc36d0d4e8c0399e5..7b117a4cdbc6b075a9c9fcae883fa44d
    // use the default color.
    if (!paint_as_selected && foreground_color_id_.has_value()) {
 diff --git ui/views/controls/menu/menu_model_adapter.cc ui/views/controls/menu/menu_model_adapter.cc
-index f44b1db5d0635fd84651efc00f30e11fcac46864..bedfbc0dff977de53ec66ee74a7fd7d5ed1aeb0f 100644
+index 2b724587cdbe4ffd79b68073231390ee3c842bcc..3952ca55a58206f8f8be10c38ca19c7ef1219a7e 100644
 --- ui/views/controls/menu/menu_model_adapter.cc
 +++ ui/views/controls/menu/menu_model_adapter.cc
 @@ -4,6 +4,7 @@
@@ -464,8 +464,8 @@ index f44b1db5d0635fd84651efc00f30e11fcac46864..bedfbc0dff977de53ec66ee74a7fd7d5
 +#include <limits>
  #include <list>
  #include <memory>
- #include <utility>
-@@ -284,6 +285,71 @@ bool MenuModelAdapter::IsItemChecked(int id) const {
+ #include <optional>
+@@ -309,6 +310,71 @@ bool MenuModelAdapter::IsItemChecked(int id) const {
    return model->IsItemCheckedAt(index);
  }
  
@@ -538,10 +538,10 @@ index f44b1db5d0635fd84651efc00f30e11fcac46864..bedfbc0dff977de53ec66ee74a7fd7d5
    // Look up the menu model for this menu.
    const std::map<MenuItemView*,
 diff --git ui/views/controls/menu/menu_model_adapter.h ui/views/controls/menu/menu_model_adapter.h
-index 7f561eab31316bd36d626ab19c7b0f3a7822ffbf..96b0a16b877a2acc22ab521556c447f830faea68 100644
+index 907feb7e67922e2da4786991f280bbed5ce297a2..9ca5b1d8e142f470b8a75767c696fae3632d119a 100644
 --- ui/views/controls/menu/menu_model_adapter.h
 +++ ui/views/controls/menu/menu_model_adapter.h
-@@ -93,6 +93,20 @@ class VIEWS_EXPORT MenuModelAdapter : public MenuDelegate,
+@@ -98,6 +98,20 @@ class VIEWS_EXPORT MenuModelAdapter : public MenuDelegate,
    bool IsCommandEnabled(int id) const override;
    bool IsCommandVisible(int id) const override;
    bool IsItemChecked(int id) const override;
@@ -597,7 +597,7 @@ index e5cc2f5fcaa2012f6432b297f42280f2b157412c..2dc0b69a9869434581bd4ee7fc2b2860
                   std::optional<std::string> show_menu_host_duration_histogram =
                       std::nullopt);
 diff --git ui/views/controls/menu/menu_runner_impl.cc ui/views/controls/menu/menu_runner_impl.cc
-index 631be023e03650cdc053f051e2bb50b7c8a99ee6..0e4813e4b8d31613056adfd4ddefbd824f4496fc 100644
+index 5e63e42aba1b467995fedbcea9d27415a03c0f71..887ed0a3d26262b9622447fa25c98ece8c21fe1f 100644
 --- ui/views/controls/menu/menu_runner_impl.cc
 +++ ui/views/controls/menu/menu_runner_impl.cc
 @@ -130,6 +130,7 @@ void MenuRunnerImpl::RunMenuAt(
@@ -618,7 +618,7 @@ index 631be023e03650cdc053f051e2bb50b7c8a99ee6..0e4813e4b8d31613056adfd4ddefbd82
  
  void MenuRunnerImpl::Cancel() {
 diff --git ui/views/controls/menu/menu_runner_impl.h ui/views/controls/menu/menu_runner_impl.h
-index d6022d082640f4f605b2d54a74e5caba3829795f..06bd5d409f6aa50ff2028d6b19ef46318900d7d8 100644
+index c3880fb91bfef83d7d6962bc6f31a7a205dfc8e0..707367f869c2cf60e49c73fff685136d2441e20a 100644
 --- ui/views/controls/menu/menu_runner_impl.h
 +++ ui/views/controls/menu/menu_runner_impl.h
 @@ -57,6 +57,7 @@ class VIEWS_EXPORT MenuRunnerImpl : public MenuRunnerImplInterface,
@@ -630,10 +630,10 @@ index d6022d082640f4f605b2d54a74e5caba3829795f..06bd5d409f6aa50ff2028d6b19ef4631
        std::optional<std::string> show_menu_host_duration_histogram) override;
    void Cancel() override;
 diff --git ui/views/controls/menu/menu_runner_impl_adapter.cc ui/views/controls/menu/menu_runner_impl_adapter.cc
-index d23190775a306c3db4bed95398bc8c525e4b20e5..8a1467a1f828f5b3b27533bebed28ba96a42768d 100644
+index 7eb67cc4c6fc3df5cdaa1216fd9ffe0f9b2dad04..65efa8382d7a6ffcf0d5739ad35c8caafaf6cb26 100644
 --- ui/views/controls/menu/menu_runner_impl_adapter.cc
 +++ ui/views/controls/menu/menu_runner_impl_adapter.cc
-@@ -37,10 +37,11 @@ void MenuRunnerImplAdapter::RunMenuAt(
+@@ -46,10 +46,11 @@ void MenuRunnerImplAdapter::RunMenuAt(
      ui::mojom::MenuSourceType source_type,
      int32_t types,
      gfx::NativeView native_view_for_gestures,
@@ -671,17 +671,17 @@ index f5b0936aac647f931aad9a83fcc80812d84e98c5..20f476c9abd93e89ad1e79729371660f
        std::optional<std::string> show_menu_host_duration_histogram) override;
    void Cancel() override;
 diff --git ui/views/controls/menu/menu_runner_impl_cocoa.mm ui/views/controls/menu/menu_runner_impl_cocoa.mm
-index acc5a70d1c1f294df7f154a3cfebfc1beffc0658..3c181da5873cfff9ee268a746338fd62b7564dae 100644
+index 2af906283796370a355212511865836964ce0103..e6981cef2267711df9f015c512102f47e473e4fb 100644
 --- ui/views/controls/menu/menu_runner_impl_cocoa.mm
 +++ ui/views/controls/menu/menu_runner_impl_cocoa.mm
-@@ -72,6 +72,7 @@ void MenuRunnerImplCocoa::RunMenuAt(
+@@ -72,6 +72,7 @@
      ui::mojom::MenuSourceType source_type,
      int32_t run_types,
      gfx::NativeView native_view_for_gestures,
 +    gfx::AcceleratedWidget /*parent_widget*/,
      std::optional<gfx::RoundedCornersF> corners,
      std::optional<std::string> show_menu_host_duration_histogram) {
-   DCHECK(!IsRunning());
+   CHECK(!IsRunning(), base::NotFatalUntil::M163);
 diff --git ui/views/controls/menu/menu_runner_impl_interface.h ui/views/controls/menu/menu_runner_impl_interface.h
 index b5f61ca305038357d1761117bfee4561f340fc7f..1593640f34018d911e29adf800d0331a28dc2146 100644
 --- ui/views/controls/menu/menu_runner_impl_interface.h
@@ -723,7 +723,7 @@ diff --git ui/views/controls/menu/menu_runner_impl_mac.mm ui/views/controls/menu
 index 1b5d97c3f6b49dbd4daa6dff81e44b1e3d56e283..3da7b69d6f7d073d6a9a3812f829ee661762c7d7 100644
 --- ui/views/controls/menu/menu_runner_impl_mac.mm
 +++ ui/views/controls/menu/menu_runner_impl_mac.mm
-@@ -48,6 +48,7 @@ void MenuRunnerImplMac::RunMenuAt(
+@@ -48,6 +48,7 @@
      ui::mojom::MenuSourceType source_type,
      int32_t run_types,
      gfx::NativeView native_view_for_gestures,
@@ -731,7 +731,7 @@ index 1b5d97c3f6b49dbd4daa6dff81e44b1e3d56e283..3da7b69d6f7d073d6a9a3812f829ee66
      std::optional<gfx::RoundedCornersF> corners,
      std::optional<std::string> show_menu_host_duration_histogram) {
    if (!implementation_) {
-@@ -61,7 +62,8 @@ void MenuRunnerImplMac::RunMenuAt(
+@@ -61,7 +62,8 @@
    }
    implementation_->RunMenuAt(parent, button_controller, bounds, anchor,
                               source_type, run_types, native_view_for_gestures,
@@ -757,7 +757,7 @@ diff --git ui/views/controls/menu/menu_runner_impl_remote_cocoa.mm ui/views/cont
 index fa04c9c73bba6aa9d142856d9177ad91e3f05a05..49482a32c751e2c6ac4a28bd4b162cd27283e3f6 100644
 --- ui/views/controls/menu/menu_runner_impl_remote_cocoa.mm
 +++ ui/views/controls/menu/menu_runner_impl_remote_cocoa.mm
-@@ -75,6 +75,7 @@ void MenuRunnerImplRemoteCocoa::RunMenuAt(
+@@ -75,6 +75,7 @@
      ui::mojom::MenuSourceType source_type,
      int32_t run_types,
      gfx::NativeView native_view_for_gestures,
@@ -766,10 +766,10 @@ index fa04c9c73bba6aa9d142856d9177ad91e3f05a05..49482a32c751e2c6ac4a28bd4b162cd2
      std::optional<std::string> show_menu_host_duration_histogram) {
    RunMenu(parent, bounds.CenterPoint());
 diff --git ui/views/controls/menu/menu_scroll_view_container.cc ui/views/controls/menu/menu_scroll_view_container.cc
-index 618177724d161b17a23f91bde22b6df0a6b6eb6f..3bd5baaf11de797dd755c9f566b813840b58ab5d 100644
+index 5ba956668423f68c830046a8fff2f23dde7ccf1b..413c5fdc5bc91e54e4f8102b12ef1bd227ebc42f 100644
 --- ui/views/controls/menu/menu_scroll_view_container.cc
 +++ ui/views/controls/menu/menu_scroll_view_container.cc
-@@ -448,6 +448,11 @@ MenuScrollViewContainer::MenuScrollViewContainer(SubmenuView* content_view)
+@@ -451,6 +451,11 @@ MenuScrollViewContainer::MenuScrollViewContainer(SubmenuView* content_view)
  
    UpdatePinnedItems();
  
@@ -782,7 +782,7 @@ index 618177724d161b17a23f91bde22b6df0a6b6eb6f..3bd5baaf11de797dd755c9f566b81384
        content_view_->GetMenuItem()->GetMenuController()->GetAnchorPosition());
  
 diff --git ui/views/test/ui_controls_factory_desktop_aura_ozone.cc ui/views/test/ui_controls_factory_desktop_aura_ozone.cc
-index a19a0fa4dfd6b723d2128cb2acf3b9029de25c4a..a59a8ee1ebfc930cea1e0968e8f1d2c6a9bb7842 100644
+index 7598637837c0ac3c8e5d2af8068cb1e25d0ce8bf..5b4b3ab3fba8f9238f820f70b631abbb589f5ad0 100644
 --- ui/views/test/ui_controls_factory_desktop_aura_ozone.cc
 +++ ui/views/test/ui_controls_factory_desktop_aura_ozone.cc
 @@ -15,6 +15,7 @@
@@ -793,20 +793,20 @@ index a19a0fa4dfd6b723d2128cb2acf3b9029de25c4a..a59a8ee1ebfc930cea1e0968e8f1d2c6
  #include "ui/aura/client/screen_position_client.h"
  #include "ui/aura/env.h"
  #include "ui/aura/test/aura_test_utils.h"
-@@ -175,9 +176,11 @@ bool SendMouseMoveNotifyWhenDone(int screen_x,
+@@ -178,9 +179,11 @@ bool SendMouseMoveNotifyWhenDone(int screen_x,
        aura::test::QueryLatestMousePositionRequestInHost(host);
    host->ConvertPixelsToDIP(&root_current_location);
  
 +#if !BUILDFLAG(ENABLE_CEF)
    auto* screen = views::test::TestDesktopScreenOzone::GetInstance();
-   DCHECK_EQ(screen, display::Screen::Get());
+   CHECK_EQ(screen, display::Screen::Get(), base::NotFatalUntil::M163);
    screen->set_cursor_screen_point(gfx::Point(screen_x, screen_y));
 +#endif
  
    if (root_location != root_current_location &&
        !g_ozone_ui_controls_test_helper->MustUseUiControlsForMoveCursorTo() &&
 diff --git ui/views/view.h ui/views/view.h
-index 11cdeed5625b963108149f99c874dfaa1ed9372c..209773c4d255d6da90e971c7f15d330287856c1d 100644
+index 91e5d6df0912bb6b440ee60097b05707496da1ce..94b25bfdc799e19a36f0d4fed1337ed5b67e21a7 100644
 --- ui/views/view.h
 +++ ui/views/view.h
 @@ -27,6 +27,7 @@

@@ -648,10 +648,8 @@ void CefBrowserPlatformDelegateOsr::DragSourceEndedAt(
                                                  &transformed_screen_point);
   }
 
-  web_contents->DragSourceEndedAt(transformed_point.x(), transformed_point.y(),
-                                  transformed_screen_point.x(),
-                                  transformed_screen_point.y(), drag_op,
-                                  source_rwh);
+  web_contents->DragSourceEndedAt(transformed_point, transformed_screen_point,
+                                  drag_op, source_rwh);
 }
 
 void CefBrowserPlatformDelegateOsr::DragSourceSystemDragEnded() {

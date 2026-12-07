@@ -1,8 +1,8 @@
 diff --git gclient.py gclient.py
-index 1bd193b42c68c038d7c895e7d9981f374de54f3a..4275b6c2166a6c7c7f7dc42498ff41ac5bbefde6 100755
+index 275f1c917b2b8c3d3f956dd001c25368ec8fd1f5..f6943e31aff27a955875a4275f678b8826f8742a 100755
 --- gclient.py
 +++ gclient.py
-@@ -1147,7 +1147,8 @@ class Dependency(gclient_utils.WorkItem, DependencySettings):
+@@ -1330,7 +1330,8 @@ class Dependency(gclient_utils.WorkItem, DependencySettings):
          if self.git_dependencies_state == gclient_eval.SUBMODULES:
              deps.update(self.ParseGitSubmodules())
  
@@ -12,16 +12,16 @@ index 1bd193b42c68c038d7c895e7d9981f374de54f3a..4275b6c2166a6c7c7f7dc42498ff41ac
              # Git submodules are used - get their state.
              self._known_dependency_diff = self.CreateSCM().GetSubmoduleDiff()
              self._dependency_index_state = (
-@@ -1386,7 +1387,7 @@ class Dependency(gclient_utils.WorkItem, DependencySettings):
-         )
-         if not revision_override and not self.managed:
-             revision_override = "unmanaged"
+@@ -1573,7 +1574,7 @@ class Dependency(gclient_utils.WorkItem, DependencySettings):
+             self.CheckPathHasNoLinks()
+             if self.url and isinstance(self, GitDependency):
+                 self._CheckNoRunningDependencyInside(work_queue)
 -        if run_scm and self.url:
 +        if not self.get_vars().get('source_tarball', False) and run_scm and self.url:
              # Create a shallow copy to mutate revision.
              options = copy.copy(options)
              options.revision = revision_override
-@@ -3495,7 +3496,12 @@ class CipdDependency(Dependency):
+@@ -4276,7 +4277,12 @@ class CipdDependency(Dependency):
              fp = os.path.join(
                  parent.root.root_dir, parent.name, dep_value["version_file"]
              )

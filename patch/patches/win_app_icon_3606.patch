@@ -1,5 +1,5 @@
 diff --git chrome/browser/win/app_icon.cc chrome/browser/win/app_icon.cc
-index 103b731c6163f43b6d4fb1060f406520a09bddeb..c07e986c2b4db04d85e2aec019c42f4bdad92d64 100644
+index e4c4574ae8c93df74ac97a4b1f4331735c3406b9..8209bca930d8799860efca48036c766c8dd20fec 100644
 --- chrome/browser/win/app_icon.cc
 +++ chrome/browser/win/app_icon.cc
 @@ -18,13 +18,26 @@ int GetAppIconResourceId() {
@@ -22,7 +22,7 @@ index 103b731c6163f43b6d4fb1060f406520a09bddeb..c07e986c2b4db04d85e2aec019c42f4b
 +  if (g_exe_app_icon_resource_id > 0) {
 +    // Try to load the icon from the exe first.
 +    if (auto icon = LoadIcon(GetModuleHandle(NULL),
-+            MAKEINTRESOURCE(g_exe_app_icon_resource_id))) {
++                             MAKEINTRESOURCE(g_exe_app_icon_resource_id))) {
 +      return icon;
 +    }
 +  }
@@ -69,7 +69,7 @@ index 103b731c6163f43b6d4fb1060f406520a09bddeb..c07e986c2b4db04d85e2aec019c42f4b
 -  HMODULE module = GetModuleHandle(chrome::kBrowserResourcesDll);
 -  if (!module)
 -    module = GetModuleHandle(nullptr);
--  DCHECK(module);
+-  CHECK(module, base::NotFatalUntil::M163);
 -
 -  return IconUtil::CreateImageFamilyFromIconResource(module, icon_id);
 +  return IconUtil::CreateImageFamilyFromIconResource(
@@ -89,7 +89,7 @@ index db8209bbcc2142734d2870ac8174a9b78c60f784..b50bce7fae5b58a8e9f06d7499ec4b80
  HICON GetSmallAppIcon();
  
 diff --git chrome/common/chrome_constants.h chrome/common/chrome_constants.h
-index e7b9a848b308067a5fceb9b114a19f3827d7df55..3391e76c8cf61fe4d552d09e1e9b057ea74b5d49 100644
+index 77029cee5d90c86549a5d27c6e619ff8633d2cde..b1b278271ceb196a641ae3ff47aafcf631d95014 100644
 --- chrome/common/chrome_constants.h
 +++ chrome/common/chrome_constants.h
 @@ -9,6 +9,7 @@

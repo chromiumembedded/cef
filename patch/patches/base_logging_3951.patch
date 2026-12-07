@@ -1,5 +1,5 @@
 diff --git base/logging.cc base/logging.cc
-index 7beceac45c36053f3ca723f92fb19c4ddcfab14e..4569b6948fd8d061b8112ebf30d107ca46c336bc 100644
+index e2506e2383d5adb35f52b635fb1af9594317be6c..411c343b4f89e6d971f0005acf4b39a3041a5748 100644
 --- base/logging.cc
 +++ base/logging.cc
 @@ -428,7 +428,30 @@ void WriteToFd(int fd, const char* data, size_t length) {
@@ -46,10 +46,10 @@ index 7beceac45c36053f3ca723f92fb19c4ddcfab14e..4569b6948fd8d061b8112ebf30d107ca
  
    g_logging_destination = settings.logging_dest;
 diff --git base/logging.h base/logging.h
-index 2d72f112e9b9f4612e96d9ec26040f8230932c18..0274e4addbada7875138f5e8bbef7aa5cdba7bf6 100644
+index 26bed110a9eb6a32c76432124dd0c4c3ff4ec11b..ba1e163c9543f803eb91fb9684fce95f95be274a 100644
 --- base/logging.h
 +++ base/logging.h
-@@ -537,6 +537,7 @@ class BASE_EXPORT LogMessage {
+@@ -543,6 +543,7 @@ class BASE_EXPORT LogMessage {
    std::string str() const { return stream_.str(); }
    const char* file() const { return file_; }
    int line() const { return line_; }

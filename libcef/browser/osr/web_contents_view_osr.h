@@ -75,6 +75,7 @@ class CefWebContentsViewOSR : public content::WebContentsView,
   // RenderViewHostDelegateView methods.
   void ShowContextMenu(content::RenderFrameHost& render_frame_host,
                        const content::ContextMenuParams& params) override;
+  void CancelDrag() override;
   void StartDragging(
       content::RenderFrameHost& source_rfh,
       const content::DropData& drop_data,

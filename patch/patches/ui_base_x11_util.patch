@@ -1,8 +1,8 @@
 diff --git ui/base/x/x11_util.h ui/base/x/x11_util.h
-index 508a3461d03309b8fac6d3bcf9df5d83335b2cc9..309a731ea5b720000b05772de26aa0080a794d15 100644
+index 7da27ea8c7fb08d8770e27f5987faf46ee34d688..c081ac9bb93d523a1b4d505d860dd59db1446eb2 100644
 --- ui/base/x/x11_util.h
 +++ ui/base/x/x11_util.h
-@@ -245,8 +245,9 @@ x11::Future<void> SendClientMessage(
+@@ -247,8 +247,9 @@ x11::Future<void> SendClientMessage(
      x11::Window target,
      x11::Atom type,
      const std::array<uint32_t, 5> data,

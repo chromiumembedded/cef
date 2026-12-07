@@ -1,8 +1,8 @@
 diff --git components/content_settings/renderer/content_settings_agent_impl.cc components/content_settings/renderer/content_settings_agent_impl.cc
-index 81645b3bb44e1ffd1e3bc14ec0546d7d8bf48079..d976f6a77f623f976275c7d3667f5a5c00a82768 100644
+index c6726784b6fc990a8ff2655fda928bd3279586b7..0154ea94d5a416f1f4d71810af9530cc1d959571 100644
 --- components/content_settings/renderer/content_settings_agent_impl.cc
 +++ components/content_settings/renderer/content_settings_agent_impl.cc
-@@ -143,7 +143,7 @@ ContentSetting GetContentSettingFromRules(
+@@ -145,7 +145,7 @@ ContentSetting GetContentSettingFromRules(
        return rule.GetContentSetting();
      }
    }

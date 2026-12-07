@@ -22,7 +22,7 @@ class CefSharedMemoryRegionImpl final : public CefSharedMemoryRegion {
   // CefSharedMemoryRegion methods
   bool IsValid() override { return mapping_.IsValid(); }
   size_t Size() override { return IsValid() ? mapping_.size() : 0; }
-  void* Memory() override { return mapping_.memory(); }
+  void* Memory() override { return mapping_.data(); }
 
  private:
   base::WritableSharedMemoryMapping mapping_;
@@ -81,7 +81,7 @@ size_t CefSharedProcessMessageBuilderImpl::Size() {
 }
 
 void* CefSharedProcessMessageBuilderImpl::Memory() {
-  return !IsValid() ? nullptr : mapping_.memory();
+  return !IsValid() ? nullptr : mapping_.data();
 }
 
 CefRefPtr<CefProcessMessage> CefSharedProcessMessageBuilderImpl::Build() {

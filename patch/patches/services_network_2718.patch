@@ -1,8 +1,8 @@
 diff --git content/browser/storage_partition_impl.cc content/browser/storage_partition_impl.cc
-index 969d2800a10cf718071265899bfd85b5f5cac362..1333a8f22e4fd5c5f5cb8a8dd64cfc4a560aa5db 100644
+index 4e34a49975744b4fa774d7ea177ee5046ea9b0a2..2653068ca7775e02117529a9217708e5a1f9e505 100644
 --- content/browser/storage_partition_impl.cc
 +++ content/browser/storage_partition_impl.cc
-@@ -3552,9 +3552,12 @@ void StoragePartitionImpl::InitNetworkContext() {
+@@ -3579,9 +3579,12 @@ void StoragePartitionImpl::InitNetworkContext() {
    cert_verifier::mojom::CertVerifierCreationParamsPtr
        cert_verifier_creation_params =
            cert_verifier::mojom::CertVerifierCreationParams::New();

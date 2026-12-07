@@ -1,8 +1,8 @@
 diff --git content/browser/scheduler/browser_task_executor.cc content/browser/scheduler/browser_task_executor.cc
-index 09614985b936857db61013f774d668204dd2fe26..955d0cd3daadbbf5531d5196ed803b40acb77125 100644
+index 91d8e7503220dee0779ef45878225f02f2dc81be..088a915fac7f446f57d7dbbb93ce4e86328f9e85 100644
 --- content/browser/scheduler/browser_task_executor.cc
 +++ content/browser/scheduler/browser_task_executor.cc
-@@ -230,11 +230,10 @@ void BrowserTaskExecutor::ResetForTesting() {
+@@ -242,11 +242,10 @@ void BrowserTaskExecutor::ResetForTesting() {
  
  // static
  void BrowserTaskExecutor::Shutdown() {

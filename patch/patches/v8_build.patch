@@ -1,5 +1,5 @@
 diff --git BUILD.gn BUILD.gn
-index d0531ca88958cabd830c45dd8ee4248c7d3ffbac..55418d5627e8c277e955e3dfc4e0807163f1b881 100644
+index 4413363a86a9149781b4478071a374b7b204abbb..18160eac54be1d6a6b6f172957e2716b1f8d94b0 100644
 --- BUILD.gn
 +++ BUILD.gn
 @@ -16,6 +16,7 @@ import("//build/config/riscv.gni")
@@ -10,7 +10,7 @@ index d0531ca88958cabd830c45dd8ee4248c7d3ffbac..55418d5627e8c277e955e3dfc4e08071
  import("//third_party/icu/config.gni")
  
  import("gni/cluster_build.gni")
-@@ -529,6 +530,9 @@ declare_args() {
+@@ -550,6 +551,9 @@ declare_args() {
    # Experimental testing mode where various limits are artificially set lower.
    v8_lower_limits_mode = false
  
@@ -20,7 +20,7 @@ index d0531ca88958cabd830c45dd8ee4248c7d3ffbac..55418d5627e8c277e955e3dfc4e08071
    # Enables the use of PartitionAlloc as the default allocator for standalone
    # d8. This should be used for benchmarking and testing purposes to more
    # closely mimic in-browser behavior.
-@@ -1021,6 +1025,10 @@ config("internal_config") {
+@@ -1047,6 +1051,10 @@ config("internal_config") {
      defines += [ "BUILDING_V8_SHARED" ]
    }
  

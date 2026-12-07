@@ -1,8 +1,8 @@
 diff --git chrome/browser/ui/tabs/public/tab_features.h chrome/browser/ui/tabs/public/tab_features.h
-index b31769f5a65e82e9496550af5e7dc7f61321f931..74f27d0c906955df7521862bf3049cec65d55035 100644
+index c1f57c0f8c0fb5f85b3f51664b50b8befbeab573..d923d111a8c8a3f39c07705adc30b2e2fc500ea9 100644
 --- chrome/browser/ui/tabs/public/tab_features.h
 +++ chrome/browser/ui/tabs/public/tab_features.h
-@@ -537,6 +537,9 @@ class TabFeatures {
+@@ -449,6 +449,9 @@ class TabFeatures {
    GetUserDataFactoryForTesting();
  
   private:
@@ -13,18 +13,18 @@ index b31769f5a65e82e9496550af5e7dc7f61321f931..74f27d0c906955df7521862bf3049cec
  
    // Returns the factory used to create owned components.
 diff --git chrome/browser/ui/tabs/tab_features.cc chrome/browser/ui/tabs/tab_features.cc
-index 69399182855854620c01774f62250ce870164d4a..1a47da195c5856e3b8b34985445a8da7991e2d9c 100644
+index bc809130c3fc25e27a3e8e1cf50f9b7a0ffe6497..fcd8f16489e518999aeba6a1950f2077212a36bc 100644
 --- chrome/browser/ui/tabs/tab_features.cc
 +++ chrome/browser/ui/tabs/tab_features.cc
-@@ -13,6 +13,7 @@
+@@ -16,6 +16,7 @@
  #include "base/no_destructor.h"
  #include "base/task/sequenced_task_runner.h"
  #include "base/time/default_tick_clock.h"
 +#include "cef/libcef/features/features.h"
  #include "chrome/browser/actor/actor_keyed_service.h"
  #include "chrome/browser/actor/actor_surface_tab_helper.h"
- #include "chrome/browser/actor/actor_tab_data.h"
-@@ -424,7 +425,9 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
+ #include "chrome/browser/actor/ui/actor_ui_tab_controller.h"
+@@ -429,7 +430,9 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
  
    // In tests you may want to disable TabFeatures initialization.
    // See tabs::TabModel::PreventFeatureInitializationForTesting
@@ -34,7 +34,7 @@ index 69399182855854620c01774f62250ce870164d4a..1a47da195c5856e3b8b34985445a8da7
  
    tab_subscriptions_.push_back(
        tab.RegisterWillDiscardContents(base::BindRepeating(
-@@ -481,6 +484,21 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
+@@ -486,6 +489,21 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
  
    InitializePageLoadMetricsForWebContents(tab.GetContents());
  
@@ -56,7 +56,7 @@ index 69399182855854620c01774f62250ce870164d4a..1a47da195c5856e3b8b34985445a8da7
    // TODO(crbug.com/346148554): Do not create a SidePanelRegistry or
    // dependencies for non-normal browsers.
    side_panel_registry_ =
-@@ -535,9 +553,6 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
+@@ -540,9 +558,6 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
              .CreateInstance<IntentPickerViewPageActionController>(tab, tab);
    }
  
@@ -65,8 +65,8 @@ index 69399182855854620c01774f62250ce870164d4a..1a47da195c5856e3b8b34985445a8da7
 -          .CreateInstance<FileSystemAccessPermissionRequestManager>(tab, tab);
    if (page_action_controller_->ActionExists(kActionShowFileSystemAccess)) {
      file_system_access_page_action_controller_ =
-         std::make_unique<FileSystemAccessPageActionController>(tab);
-@@ -900,8 +915,6 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
+         GetUserDataFactory()
+@@ -923,8 +938,6 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
  
    tab_ui_helper_ = GetUserDataFactory().CreateInstance<TabUIHelper>(tab, tab);
  
@@ -75,7 +75,7 @@ index 69399182855854620c01774f62250ce870164d4a..1a47da195c5856e3b8b34985445a8da7
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
    desktop_session_duration_observer_ =
        metrics::DesktopSessionDurationObserver::MaybeCreate(tab.GetContents());
-@@ -993,10 +1006,6 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
+@@ -1022,10 +1035,6 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
    vr_tab_helper_ =
        GetUserDataFactory().CreateInstance<vr::VrTabHelper>(tab, tab);
  
@@ -86,7 +86,7 @@ index 69399182855854620c01774f62250ce870164d4a..1a47da195c5856e3b8b34985445a8da7
    child_tab_alert_helper_ =
        GetUserDataFactory().CreateInstance<ChildTabAlertHelper>(tab, tab);
  
-@@ -1132,6 +1141,10 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
+@@ -1162,6 +1171,10 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
                  tab, tab, tab.GetContents());
    }
  #endif

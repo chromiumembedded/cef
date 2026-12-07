@@ -1,5 +1,5 @@
 diff --git chrome/browser/BUILD.gn chrome/browser/BUILD.gn
-index f0f529901a3fcde87402a508a627cdfc2419be42..7f1674a62158513af9a58e86eefe70c368f28872 100644
+index 6685f31e8e4bc327e44c63faf04cfaa298826edc..0006bb4f2c17b2ee374aee56ee1ee04db690d0e2 100644
 --- chrome/browser/BUILD.gn
 +++ chrome/browser/BUILD.gn
 @@ -11,6 +11,7 @@ import("//build/config/compiler/pgo/pgo.gni")
@@ -10,7 +10,7 @@ index f0f529901a3fcde87402a508a627cdfc2419be42..7f1674a62158513af9a58e86eefe70c3
  import("//chrome/browser/buildflags.gni")
  import("//chrome/browser/downgrade/buildflags.gni")
  import("//chrome/common/features.gni")
-@@ -2285,6 +2286,7 @@ source_set("browser") {
+@@ -2308,6 +2309,7 @@ source_set("browser") {
      ":unexpire_flags",
      "//base",
      "//cc",
@@ -18,7 +18,7 @@ index f0f529901a3fcde87402a508a627cdfc2419be42..7f1674a62158513af9a58e86eefe70c3
      "//chrome:extra_resources",
      "//chrome/app:chrome_dll_resources",
      "//chrome/app/resources:platform_locale_settings",
-@@ -4903,6 +4905,10 @@ source_set("test_support") {
+@@ -4929,6 +4931,10 @@ source_set("test_support") {
      "//ui/shell_dialogs",
    ]
  

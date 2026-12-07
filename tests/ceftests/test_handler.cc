@@ -485,6 +485,9 @@ class ReusableBrowserClient : public TestHandlerClient,
       LogLifecycle("DiscardCloseRequested");
       CloseBrowserOrWindow();
     } else {
+      // An in-flight navigation from the outgoing lease would otherwise keep
+      // its resource handlers, and so the test handler, alive while idle.
+      browser_->StopLoad();
       // Detach the handler outside the current callback. The next lease
       // replaces this document before enabling callbacks for its new handler.
       CefPostTask(TID_UI, base::BindOnce(&ReusableBrowserClient::FinishRelease,

@@ -1,8 +1,8 @@
 diff --git content/browser/devtools/devtools_http_handler.cc content/browser/devtools/devtools_http_handler.cc
-index b1a097466d126e5c9cb5aed3c96dd6c5ad80728d..86302df3fb4a721f2de35d8d8dfa10c9ee957ec1 100644
+index 55b08d0ecda1f9bbba4b84344a309ea15f6a4c8d..29be68a1671cc310969bf0a8c23beb8decef225e 100644
 --- content/browser/devtools/devtools_http_handler.cc
 +++ content/browser/devtools/devtools_http_handler.cc
-@@ -635,7 +635,7 @@ void DevToolsHttpHandler::OnJsonRequest(
+@@ -640,7 +640,7 @@ void DevToolsHttpHandler::OnJsonRequest(
      base::DictValue version;
      version.Set("Protocol-Version", DevToolsAgentHost::GetProtocolVersion());
      version.Set("WebKit-Version", GetWebKitVersion());
@@ -12,10 +12,10 @@ index b1a097466d126e5c9cb5aed3c96dd6c5ad80728d..86302df3fb4a721f2de35d8d8dfa10c9
      version.Set("User-Agent", GetContentClient()->browser()->GetUserAgent());
      version.Set("V8-Version", V8_VERSION_STRING);
 diff --git content/browser/loader/navigation_url_loader_impl.cc content/browser/loader/navigation_url_loader_impl.cc
-index b6cca8069223bb37bbd11f49d70986112b398d5b..5ecabb0a8624b3b091b749701490ac39b4e2f8db 100644
+index 1110b9199a818b9df30df540026817e538b8e750..554016d60518562eef30772253963afc65180c83 100644
 --- content/browser/loader/navigation_url_loader_impl.cc
 +++ content/browser/loader/navigation_url_loader_impl.cc
-@@ -1307,7 +1307,7 @@ NavigationURLLoaderImpl::CreateNonNetworkLoaderFactory(
+@@ -1345,7 +1345,7 @@ NavigationURLLoaderImpl::CreateNonNetworkLoaderFactory(
    mojo::PendingRemote<network::mojom::URLLoaderFactory>
        terminal_external_protocol;
    bool handled = GetContentClient()->browser()->HandleExternalProtocol(
@@ -24,7 +24,7 @@ index b6cca8069223bb37bbd11f49d70986112b398d5b..5ecabb0a8624b3b091b749701490ac39
        frame_tree_node->frame_tree_node_id(), navigation_ui_data,
        request_info.is_primary_main_frame,
        frame_tree_node->IsInFencedFrameTree(), request_info.sandbox_flags,
-@@ -1319,6 +1319,21 @@ NavigationURLLoaderImpl::CreateNonNetworkLoaderFactory(
+@@ -1357,6 +1357,21 @@ NavigationURLLoaderImpl::CreateNonNetworkLoaderFactory(
                  *request_info.initiator_document_token)
            : nullptr,
        request_info.isolation_info, &terminal_external_protocol);
@@ -47,10 +47,10 @@ index b6cca8069223bb37bbd11f49d70986112b398d5b..5ecabb0a8624b3b091b749701490ac39
      return std::make_pair(
          /*is_cacheable=*/false,
 diff --git content/public/browser/content_browser_client.cc content/public/browser/content_browser_client.cc
-index 2a00f93180fb4d877ec8596603c060d15c71dc3c..89f3457410c9d618e86844d21ae2ec648a14b0b7 100644
+index bf665abd967938fbff6cb8008b14051877822f41..0974ae2dede24f9adb933a860b3e87bb202b80a0 100644
 --- content/public/browser/content_browser_client.cc
 +++ content/public/browser/content_browser_client.cc
-@@ -1210,7 +1210,7 @@ ContentBrowserClient::URLLoaderRequestHandler ContentBrowserClient::
+@@ -1216,7 +1216,7 @@ ContentBrowserClient::URLLoaderRequestHandler ContentBrowserClient::
  void ContentBrowserClient::OnNetworkServiceCreated(
      network::mojom::NetworkService* network_service) {}
  
@@ -59,7 +59,7 @@ index 2a00f93180fb4d877ec8596603c060d15c71dc3c..89f3457410c9d618e86844d21ae2ec64
      BrowserContext* context,
      bool in_memory,
      const base::FilePath& relative_partition_path,
-@@ -1219,6 +1219,7 @@ void ContentBrowserClient::ConfigureNetworkContextParams(
+@@ -1225,6 +1225,7 @@ void ContentBrowserClient::ConfigureNetworkContextParams(
          cert_verifier_creation_params) {
    network_context_params->user_agent = GetUserAgent();
    network_context_params->accept_language = "en-us,en";
@@ -68,10 +68,10 @@ index 2a00f93180fb4d877ec8596603c060d15c71dc3c..89f3457410c9d618e86844d21ae2ec64
  
  std::vector<base::FilePath>
 diff --git content/public/browser/content_browser_client.h content/public/browser/content_browser_client.h
-index b9a2b7cc0655a569a8e4e2835f5846257f509706..b4870bf0a07032aa93576082e73ef5ca8f8356c5 100644
+index de8fddb6b78002366c0cb030b5d013e8cad9b984..4bba6eb2f74c651f9570bf72d92ef6b83c68fe59 100644
 --- content/public/browser/content_browser_client.h
 +++ content/public/browser/content_browser_client.h
-@@ -1307,6 +1307,12 @@ class CONTENT_EXPORT ContentBrowserClient {
+@@ -1310,6 +1310,12 @@ class CONTENT_EXPORT ContentBrowserClient {
        bool opener_suppressed,
        bool* no_javascript_access);
  
@@ -84,7 +84,7 @@ index b9a2b7cc0655a569a8e4e2835f5846257f509706..b4870bf0a07032aa93576082e73ef5ca
    // Allows the embedder to return a delegate for the SpeechRecognitionManager.
    // The delegate will be owned by the manager. It's valid to return nullptr.
    virtual SpeechRecognitionManagerDelegate*
-@@ -2210,7 +2216,7 @@ class CONTENT_EXPORT ContentBrowserClient {
+@@ -2234,7 +2240,7 @@ class CONTENT_EXPORT ContentBrowserClient {
    //
    // If |relative_partition_path| is the empty string, it means this needs to
    // create the default NetworkContext for the BrowserContext.
@@ -93,7 +93,7 @@ index b9a2b7cc0655a569a8e4e2835f5846257f509706..b4870bf0a07032aa93576082e73ef5ca
        BrowserContext* context,
        bool in_memory,
        const base::FilePath& relative_partition_path,
-@@ -2474,6 +2480,22 @@ class CONTENT_EXPORT ContentBrowserClient {
+@@ -2506,6 +2512,22 @@ class CONTENT_EXPORT ContentBrowserClient {
        const net::IsolationInfo& isolation_info,
        mojo::PendingRemote<network::mojom::URLLoaderFactory>* out_factory);
  
@@ -116,7 +116,7 @@ index b9a2b7cc0655a569a8e4e2835f5846257f509706..b4870bf0a07032aa93576082e73ef5ca
    // Creates an OverlayWindow to be used for video or Picture-in-Picture.
    // This window will house the content shown when in Picture-in-Picture mode.
    // This will return a new OverlayWindow.
-@@ -2564,6 +2586,10 @@ class CONTENT_EXPORT ContentBrowserClient {
+@@ -2596,6 +2618,10 @@ class CONTENT_EXPORT ContentBrowserClient {
    // Used as part of the user agent string.
    virtual std::string GetProduct();
  
@@ -128,7 +128,7 @@ index b9a2b7cc0655a569a8e4e2835f5846257f509706..b4870bf0a07032aa93576082e73ef5ca
    virtual std::string GetUserAgent();
  
 diff --git content/public/renderer/content_renderer_client.h content/public/renderer/content_renderer_client.h
-index 6f5ac6b22e249eb9dd6fc16c39e263a8e6d3d626..36e887f036fc4531427373d203689e8de7caf91b 100644
+index 896e2f61f6de2f88f8f5ff68a60b0f65bb9a978b..e9b68c47832cde58417d7e4afe62d6bf9c39b156 100644
 --- content/public/renderer/content_renderer_client.h
 +++ content/public/renderer/content_renderer_client.h
 @@ -111,6 +111,9 @@ class CONTENT_EXPORT ContentRendererClient {
@@ -141,7 +141,7 @@ index 6f5ac6b22e249eb9dd6fc16c39e263a8e6d3d626..36e887f036fc4531427373d203689e8d
    // Notifies that a new RenderFrame has been created.
    virtual void RenderFrameCreated(RenderFrame* render_frame) {}
  
-@@ -368,6 +371,10 @@ class CONTENT_EXPORT ContentRendererClient {
+@@ -376,6 +379,10 @@ class CONTENT_EXPORT ContentRendererClient {
    // This method may invalidate the frame.
    virtual void RunScriptsAtDocumentIdle(RenderFrame* render_frame) {}
  
@@ -153,10 +153,10 @@ index 6f5ac6b22e249eb9dd6fc16c39e263a8e6d3d626..36e887f036fc4531427373d203689e8d
    // started.
    virtual void SetRuntimeFeaturesDefaultsBeforeBlinkInitialization() {}
 diff --git content/renderer/render_thread_impl.cc content/renderer/render_thread_impl.cc
-index 67c135e961b54eb4c1b0011f8546b616e103f764..45835c5ab2947266546fd7eeb1ff965f8a043473 100644
+index 820c133d685704fb458f2cd1683ba59495677740..5a5ffeb9359c3b22bf23472c92a3bac72ded0cd7 100644
 --- content/renderer/render_thread_impl.cc
 +++ content/renderer/render_thread_impl.cc
-@@ -570,6 +570,8 @@ void RenderThreadImpl::Init() {
+@@ -576,6 +576,8 @@ void RenderThreadImpl::Init(
        GetContentClient()->renderer()->CreateURLLoaderThrottleProvider(
            blink::URLLoaderThrottleProviderType::kFrame);
  
@@ -166,10 +166,10 @@ index 67c135e961b54eb4c1b0011f8546b616e103f764..45835c5ab2947266546fd7eeb1ff965f
        base::BindRepeating(&RenderThreadImpl::OnRendererInterfaceReceiver,
                            base::Unretained(this)));
 diff --git content/renderer/renderer_blink_platform_impl.cc content/renderer/renderer_blink_platform_impl.cc
-index a5041175f17b8198d7377507d109d2b9b933f5d9..d1abd14c4725c56ec0a182bcb5c7b3ba47688c82 100644
+index 517afd5fe9a5fea877fea597ee9ec558ac154fe3..f25178041802709ee616bcd6d9ffc97fe9660194 100644
 --- content/renderer/renderer_blink_platform_impl.cc
 +++ content/renderer/renderer_blink_platform_impl.cc
-@@ -1134,6 +1134,15 @@ RendererBlinkPlatformImpl::GetCpuPerformanceTier() {
+@@ -1160,6 +1160,15 @@ RendererBlinkPlatformImpl::GetCpuPerformanceTier() {
  
  //------------------------------------------------------------------------------
  
@@ -186,12 +186,12 @@ index a5041175f17b8198d7377507d109d2b9b933f5d9..d1abd14c4725c56ec0a182bcb5c7b3ba
  RendererBlinkPlatformImpl::CreateWebV8ValueConverter() {
    return std::make_unique<V8ValueConverterImpl>();
 diff --git content/renderer/renderer_blink_platform_impl.h content/renderer/renderer_blink_platform_impl.h
-index 5ba2e35549c20122759dda5a2c421e449fc4bed1..9fb46cae6cc577967105e2c6e81f77de8380a461 100644
+index 7c0ccdf49ba573e2ec93380a5e67a88e90879623..2c0388bb5971d9be015cc6f4a420ce459406e558 100644
 --- content/renderer/renderer_blink_platform_impl.h
 +++ content/renderer/renderer_blink_platform_impl.h
-@@ -274,6 +274,9 @@ class CONTENT_EXPORT RendererBlinkPlatformImpl : public BlinkPlatformImpl {
- #endif  // BUILDFLAG(IS_ANDROID)
-   void OnV8HeapLastResortGC() override;
+@@ -277,6 +277,9 @@ class CONTENT_EXPORT RendererBlinkPlatformImpl : public BlinkPlatformImpl {
+   bool ShouldReportDetailedMessageForSource(
+       const blink::WebString& source) override;
  
 +  void DevToolsAgentAttached() override;
 +  void DevToolsAgentDetached() override;
@@ -200,10 +200,10 @@ index 5ba2e35549c20122759dda5a2c421e449fc4bed1..9fb46cae6cc577967105e2c6e81f77de
    // plus eTLD+1, such as https://google.com), or to a more specific origin.
    void SetIsLockedToSite();
 diff --git content/shell/browser/shell_content_browser_client.cc content/shell/browser/shell_content_browser_client.cc
-index 99491450d6424c9d6eb1b0dc4989e15a338305b1..31c59d8906ac0d7ff3fe5dd148e2676acaccee4a 100644
+index 09a91be032f85810380952cc806b84fa9378f41d..d3d88c4302ef089b61af02a0140d63d6d3f3aeaa 100644
 --- content/shell/browser/shell_content_browser_client.cc
 +++ content/shell/browser/shell_content_browser_client.cc
-@@ -810,7 +810,7 @@ void ShellContentBrowserClient::OnNetworkServiceCreated(
+@@ -808,7 +808,7 @@ void ShellContentBrowserClient::OnNetworkServiceCreated(
  #endif
  }
  
@@ -212,7 +212,7 @@ index 99491450d6424c9d6eb1b0dc4989e15a338305b1..31c59d8906ac0d7ff3fe5dd148e2676a
      BrowserContext* context,
      bool in_memory,
      const base::FilePath& relative_partition_path,
-@@ -819,6 +819,7 @@ void ShellContentBrowserClient::ConfigureNetworkContextParams(
+@@ -817,6 +817,7 @@ void ShellContentBrowserClient::ConfigureNetworkContextParams(
          cert_verifier_creation_params) {
    ConfigureNetworkContextParamsForShell(context, network_context_params,
                                          cert_verifier_creation_params);
@@ -221,10 +221,10 @@ index 99491450d6424c9d6eb1b0dc4989e15a338305b1..31c59d8906ac0d7ff3fe5dd148e2676a
  
  std::vector<base::FilePath>
 diff --git content/shell/browser/shell_content_browser_client.h content/shell/browser/shell_content_browser_client.h
-index c26a016dd77da2cb1c26bde1097e986755c39fe1..388df1ce5189416d8ed746b67ed42aff38858f9c 100644
+index 1dce12dc885e5e873e1a34f03d2ae7547dd78f19..49de39963075d9349441fbeffd0b12a077bad3b5 100644
 --- content/shell/browser/shell_content_browser_client.h
 +++ content/shell/browser/shell_content_browser_client.h
-@@ -145,7 +145,7 @@ class ShellContentBrowserClient : public ContentBrowserClient {
+@@ -149,7 +149,7 @@ class ShellContentBrowserClient : public ContentBrowserClient {
    GetGeolocationSystemPermissionManager() override;
    void OnNetworkServiceCreated(
        network::mojom::NetworkService* network_service) override;
@@ -234,7 +234,7 @@ index c26a016dd77da2cb1c26bde1097e986755c39fe1..388df1ce5189416d8ed746b67ed42aff
        bool in_memory,
        const base::FilePath& relative_partition_path,
 diff --git headless/lib/browser/headless_content_browser_client.cc headless/lib/browser/headless_content_browser_client.cc
-index 1db3bd21f4698d12611019c72aa85455214be81c..8f31032cf8aaebd8749f44c78909e5bfd197ceea 100644
+index bb66a80ab170bd0a788d4c4d563b9b5786389844..d9cfe26a42601387f2116700527cb38f3e1d7841 100644
 --- headless/lib/browser/headless_content_browser_client.cc
 +++ headless/lib/browser/headless_content_browser_client.cc
 @@ -419,7 +419,7 @@ bool HeadlessContentBrowserClient::IsPrivacySandboxReportingDestinationAttested(
@@ -255,12 +255,12 @@ index 1db3bd21f4698d12611019c72aa85455214be81c..8f31032cf8aaebd8749f44c78909e5bf
  
  std::string HeadlessContentBrowserClient::GetProduct() {
 diff --git headless/lib/browser/headless_content_browser_client.h headless/lib/browser/headless_content_browser_client.h
-index 2b973807077fe24c4a0978c39f5b8c35b50cb9a6..f667d87c75aa15d09a4b80bf0c5ba91ff2a46a8a 100644
+index 48b41459ee42fb7f155877041f39cc8f79fa606b..0da734170d9d48349b14d03db6154991ecdc86c9 100644
 --- headless/lib/browser/headless_content_browser_client.h
 +++ headless/lib/browser/headless_content_browser_client.h
-@@ -87,7 +87,7 @@ class HeadlessContentBrowserClient : public content::ContentBrowserClient {
-       const url::Origin& destination_origin,
-       content::PrivacySandboxInvokingAPI invoking_api) override;
+@@ -86,7 +86,7 @@ class HeadlessContentBrowserClient : public content::ContentBrowserClient {
+       content::BrowserContext* browser_context,
+       const url::Origin& destination_origin) override;
  
 -  void ConfigureNetworkContextParams(
 +  bool ConfigureNetworkContextParams(

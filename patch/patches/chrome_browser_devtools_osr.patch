@@ -1,5 +1,5 @@
 diff --git chrome/browser/devtools/chrome_devtools_manager_delegate.cc chrome/browser/devtools/chrome_devtools_manager_delegate.cc
-index 8dabdfbd314e04b2808c4a763efae677e152ce3d..9d36293950a63c426099b771d000c9d298dc7dd4 100644
+index e5351f66757ede503c7c62e00dddcfe5520e0dfc..577a20d01da9ebd02fa13f99b801b183f5b5dc6c 100644
 --- chrome/browser/devtools/chrome_devtools_manager_delegate.cc
 +++ chrome/browser/devtools/chrome_devtools_manager_delegate.cc
 @@ -14,6 +14,7 @@
@@ -10,7 +10,7 @@ index 8dabdfbd314e04b2808c4a763efae677e152ce3d..9d36293950a63c426099b771d000c9d2
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/devtools/chrome_devtools_session.h"
  #include "chrome/browser/devtools/device/android_device_manager.h"
-@@ -80,6 +81,10 @@
+@@ -97,6 +98,10 @@
  static_assert(!BUILDFLAG(IS_ANDROID),
                "This file should not be included in Android build");
  
@@ -21,7 +21,7 @@ index 8dabdfbd314e04b2808c4a763efae677e152ce3d..9d36293950a63c426099b771d000c9d2
  using content::DevToolsAgentHost;
  
  const char ChromeDevToolsManagerDelegate::kTypeApp[] = "app";
-@@ -329,6 +334,12 @@ std::string ChromeDevToolsManagerDelegate::GetTargetType(
+@@ -366,6 +371,12 @@ std::string ChromeDevToolsManagerDelegate::GetTargetType(
      return DevToolsAgentHost::kTypePage;
    }
  

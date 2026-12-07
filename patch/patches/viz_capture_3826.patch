@@ -1,36 +1,8 @@
 diff --git components/viz/service/frame_sinks/video_capture/frame_sink_video_capturer_impl.cc components/viz/service/frame_sinks/video_capture/frame_sink_video_capturer_impl.cc
-index 2b146c0bbc9317f01830028f92a7c22a1092a06f..e5510205bb744539cf08376ab7020abed310b99f 100644
+index 43fcf973a9109d6c0b1ecf1650ca5db73b10b0a3..bb0ecd2bb0b50bc1b1f9cec7415719dd871628aa 100644
 --- components/viz/service/frame_sinks/video_capture/frame_sink_video_capturer_impl.cc
 +++ components/viz/service/frame_sinks/video_capture/frame_sink_video_capturer_impl.cc
-@@ -1542,16 +1542,20 @@ void FrameSinkVideoCapturerImpl::MaybeDeliverFrame(FrameCapture frame_capture) {
-     // frame is desirable.)
-     if (frame_capture.frame->metadata().capture.version != capture_version()) {
-       frame_capture.CaptureFailed(CaptureResult::kSubCaptureTargetChanged);
--    } else if (!oracle_->CompleteCapture(frame_capture.oracle_frame_number,
--                                         frame_capture.success(),
--                                         &media_ticks)) {
--      // The Oracle has the final say in whether frame delivery will proceed. It
--      // also rewrites the media timestamp in terms of the smooth flow of the
--      // original source content.
--      frame_capture.CaptureFailed(CaptureResult::kOracleRejectedFrame);
-     }
-   }
- 
-+  // Complete every recorded capture, including failed copies and frames from
-+  // an obsolete capture target. Otherwise the oracle's pending-frame count
-+  // prevents subsequent refresh requests from capturing a replacement frame.
-+  const bool deliver_frame = oracle_->CompleteCapture(
-+      frame_capture.oracle_frame_number, frame_capture.success(), &media_ticks);
-+  if (frame_capture.success() && !deliver_frame) {
-+    // The oracle also decides whether successful captures should be delivered
-+    // and rewrites their timestamps to smooth the flow of the source content.
-+    frame_capture.CaptureFailed(CaptureResult::kOracleRejectedFrame);
-+  }
-+
-   if (!frame_capture.success()) {
-     const media::VideoFrameMetadata& metadata = frame_capture.frame_metadata();
-     TRACE_EVENT_END("gpu.capture", CaptureTrack(metadata), "result",
-@@ -1662,6 +1666,8 @@ void FrameSinkVideoCapturerImpl::OnLog(const std::string& message) {
+@@ -1683,6 +1683,8 @@ void FrameSinkVideoCapturerImpl::OnLog(const std::string& message) {
  bool FrameSinkVideoCapturerImpl::ShouldMark(const media::VideoFrame& frame,
                                              int64_t content_version) const {
    return !marked_frame_ || content_version > content_version_in_marked_frame_ ||
@@ -39,7 +11,7 @@ index 2b146c0bbc9317f01830028f92a7c22a1092a06f..e5510205bb744539cf08376ab7020abe
           frame.coded_size() != marked_frame_->coded_size();
  }
  
-@@ -1675,7 +1681,8 @@ void FrameSinkVideoCapturerImpl::MarkFrame(
+@@ -1696,7 +1698,8 @@ void FrameSinkVideoCapturerImpl::MarkFrame(
  bool FrameSinkVideoCapturerImpl::CanResurrectFrame(
      const gfx::Size& size) const {
    return content_version_ == content_version_in_marked_frame_ &&
@@ -50,10 +22,10 @@ index 2b146c0bbc9317f01830028f92a7c22a1092a06f..e5510205bb744539cf08376ab7020abe
  
  void FrameSinkVideoCapturerImpl::NotifyFrameReleased(
 diff --git components/viz/service/frame_sinks/video_capture/frame_sink_video_capturer_impl_unittest.cc components/viz/service/frame_sinks/video_capture/frame_sink_video_capturer_impl_unittest.cc
-index 6286294e20edd0019b93a75cbf9648e6bac2e4e2..01d5a6b6f79491a9c0de43e6bc35ab033eca4402 100644
+index 46e73190bc3b004be238d33957244d224ad59260..6f3fa0e85181910b5b29b861e503883220b4a58a 100644
 --- components/viz/service/frame_sinks/video_capture/frame_sink_video_capturer_impl_unittest.cc
 +++ components/viz/service/frame_sinks/video_capture/frame_sink_video_capturer_impl_unittest.cc
-@@ -580,6 +580,12 @@ class FakeCapturableFrameSink : public CapturableFrameSink {
+@@ -599,6 +599,12 @@ class FakeCapturableFrameSink : public CapturableFrameSink {
      PropagateMojoTasks(task_runner_);
    }
  
@@ -66,7 +38,7 @@ index 6286294e20edd0019b93a75cbf9648e6bac2e4e2..01d5a6b6f79491a9c0de43e6bc35ab03
    void set_task_runner(scoped_refptr<base::TestMockTimeTaskRunner> runner) {
      task_runner_ = std::move(runner);
    }
-@@ -1570,6 +1576,66 @@ TEST_P(FrameSinkVideoCapturerTest, EventuallySendsARefreshFrame) {
+@@ -1659,6 +1665,66 @@ TEST_P(FrameSinkVideoCapturerTest, EventuallySendsARefreshFrame) {
    StopCapture();
  }
  
@@ -115,7 +87,7 @@ index 6286294e20edd0019b93a75cbf9648e6bac2e4e2..01d5a6b6f79491a9c0de43e6bc35ab03
 +  frame_sink_.SendCopyOutputResult(1);
 +  ASSERT_EQ(1, consumer.num_frames_received());
 +  EXPECT_EQ(media::CaptureVersion(kSourceId, 1),
-+            consumer.TakeFrame(0)->metadata().capture_version);
++            consumer.TakeFrame(0)->metadata().capture.version);
 +  EXPECT_FALSE(IsRefreshRetryTimerRunning());
 +  consumer.SendDoneNotification(0);
 +
@@ -125,7 +97,7 @@ index 6286294e20edd0019b93a75cbf9648e6bac2e4e2..01d5a6b6f79491a9c0de43e6bc35ab03
 +  EXPECT_EQ(2, frame_sink_.num_copy_results());
 +  ASSERT_EQ(2, consumer.num_frames_received());
 +  EXPECT_EQ(media::CaptureVersion(kSourceId, 1),
-+            consumer.TakeFrame(1)->metadata().capture_version);
++            consumer.TakeFrame(1)->metadata().capture.version);
 +  consumer.SendDoneNotification(1);
 +  StopCapture();
 +}

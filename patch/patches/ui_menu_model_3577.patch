@@ -1,5 +1,5 @@
 diff --git ui/menus/simple_menu_model.cc ui/menus/simple_menu_model.cc
-index 7cea2dcb31a7699886a60112beed551c274ff751..da7d24ae2b1c03058b0e67048832c206df0729b1 100644
+index 6d7b425d957d3eb2a3dec57e3181ff5343ad8c67..2d61af97721751f478029c9e00211f239893cb03 100644
 --- ui/menus/simple_menu_model.cc
 +++ ui/menus/simple_menu_model.cc
 @@ -13,6 +13,7 @@
@@ -10,13 +10,14 @@ index 7cea2dcb31a7699886a60112beed551c274ff751..da7d24ae2b1c03058b0e67048832c206
  #include "ui/base/l10n/l10n_util.h"
  #include "ui/base/models/image_model.h"
  #include "ui/base/models/menu_model.h"
-@@ -174,8 +175,10 @@ void SimpleMenuModel::AddSeparator(MenuSeparatorType separator_type) {
+@@ -174,9 +175,11 @@ void SimpleMenuModel::AddSeparator(MenuSeparatorType separator_type) {
      }
  
      if (items_.at(last_visible_item).type == TYPE_SEPARATOR) {
 +#if !BUILDFLAG(ENABLE_CEF)
-       DCHECK_EQ(NORMAL_SEPARATOR, separator_type);
-       DCHECK_EQ(NORMAL_SEPARATOR, items_.at(last_visible_item).separator_type);
+       CHECK_EQ(NORMAL_SEPARATOR, separator_type, base::NotFatalUntil::M163);
+       CHECK_EQ(NORMAL_SEPARATOR, items_.at(last_visible_item).separator_type,
+                base::NotFatalUntil::M163);
 +#endif
        // The last item is already a separator. Don't add another.
        return;

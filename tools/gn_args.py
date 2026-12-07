@@ -570,6 +570,9 @@ def GetConfigArgs(args, is_debug, cpu):
       # causes build errors in Chromium (see issue #3095).
       add_args['use_partition_alloc_as_malloc'] = False
 
+      # Allocation token instrumentation requires PA-E allocator shim support.
+      add_args['use_alloc_token'] = False
+
       # BackupRefPtr support requires PA-E, so disable it.
       add_args['enable_backup_ref_ptr_support'] = False
   else:

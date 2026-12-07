@@ -1,5 +1,5 @@
 diff --git content/browser/renderer_host/navigation_throttle_registry_impl.cc content/browser/renderer_host/navigation_throttle_registry_impl.cc
-index 65cd5f3aeb854447be463fafdf1f931243e4c68b..d3e524596d10d95bae225e4155e36f684bd6169e 100644
+index 4b5b0696e385010a6ac373987ac0685bd96ffe2c..14c22c2281ba9ef8a3cf2f6233ffa19e903e237d 100644
 --- content/browser/renderer_host/navigation_throttle_registry_impl.cc
 +++ content/browser/renderer_host/navigation_throttle_registry_impl.cc
 @@ -288,13 +288,18 @@ NavigationHandle& NavigationThrottleRegistryImpl::GetNavigationHandle() {

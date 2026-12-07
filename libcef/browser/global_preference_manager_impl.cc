@@ -85,8 +85,9 @@ void CefPreferenceManager::GetChromeVariationsAsSwitches(
   flags_ui::PrefServiceFlagsStorage flags_storage(
       g_browser_process->local_state());
   base::CommandLine command_line(base::CommandLine::NO_PROGRAM);
-  about_flags::ConvertFlagsToSwitches(&flags_storage, &command_line,
-                                      flags_ui::kNoSentinels);
+  about_flags::GetCurrentFlagsState()->ConvertFlagsToSwitches(
+      &flags_storage, &command_line, flags_ui::kNoSentinels, "enable-features",
+      "disable-features");
 
   for (const auto& arg : command_line.argv()) {
     if (!arg.empty()) {

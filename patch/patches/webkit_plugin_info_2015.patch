@@ -1,10 +1,10 @@
 diff --git third_party/blink/public/platform/platform.h third_party/blink/public/platform/platform.h
-index d48e2976f3352ff3307421ee3c0be846430b8e6b..9a2650708777bbd9c1c6325e63511825214cd39f 100644
+index b22069b55f46d3c1eff1c26c1f6f4edb70fe4902..b0f1d1b77928b70bc5bd6c13be271cf419a0280b 100644
 --- third_party/blink/public/platform/platform.h
 +++ third_party/blink/public/platform/platform.h
-@@ -897,6 +897,11 @@ class BLINK_PLATFORM_EXPORT Platform {
-   // calling an OOM.
-   virtual void OnV8HeapLastResortGC() {}
+@@ -909,6 +909,11 @@ class BLINK_PLATFORM_EXPORT Platform {
+     return false;
+   }
  
 +  // DevTools ------------------------------------------------------------
 +
@@ -15,10 +15,10 @@ index d48e2976f3352ff3307421ee3c0be846430b8e6b..9a2650708777bbd9c1c6325e63511825
    static void InitializeMainThreadCommon(
        std::unique_ptr<MainThread> main_thread);
 diff --git third_party/blink/renderer/core/inspector/devtools_session.cc third_party/blink/renderer/core/inspector/devtools_session.cc
-index 8df3028a79a1c88b6e4c1627ea8f455285b13fc6..652e01b62487a9515c1002e6ad35e5179485ed98 100644
+index a3a4acbe31b53a044130941cdc10ed2b8d8e3d11..b69451de5052ae72d6e50583b16d5bda4b82b263 100644
 --- third_party/blink/renderer/core/inspector/devtools_session.cc
 +++ third_party/blink/renderer/core/inspector/devtools_session.cc
-@@ -14,6 +14,7 @@
+@@ -16,6 +16,7 @@
  #include "base/task/sequenced_task_runner.h"
  #include "base/task/single_thread_task_runner.h"
  #include "base/trace_event/trace_event.h"
@@ -26,7 +26,7 @@ index 8df3028a79a1c88b6e4c1627ea8f455285b13fc6..652e01b62487a9515c1002e6ad35e517
  #include "third_party/blink/renderer/bindings/core/v8/script_controller.h"
  #include "third_party/blink/renderer/core/frame/local_frame.h"
  #include "third_party/blink/renderer/core/inspector/devtools_agent.h"
-@@ -232,6 +233,7 @@ DevToolsSession::DevToolsSession(
+@@ -254,6 +255,7 @@ DevToolsSession::DevToolsSession(
        agents_[i]->Restore();
      }
    }
@@ -34,7 +34,7 @@ index 8df3028a79a1c88b6e4c1627ea8f455285b13fc6..652e01b62487a9515c1002e6ad35e517
  }
  
  DevToolsSession::~DevToolsSession() {
-@@ -288,6 +290,7 @@ void DevToolsSession::Detach() {
+@@ -310,6 +312,7 @@ void DevToolsSession::Detach() {
    v8_session_->stop();
    v8_session_.reset();
    agent_->client_->DebuggerTaskFinished();

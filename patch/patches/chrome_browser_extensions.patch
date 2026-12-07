@@ -1,5 +1,5 @@
 diff --git chrome/browser/extensions/api/chrome_extensions_api_client.cc chrome/browser/extensions/api/chrome_extensions_api_client.cc
-index 28532d6e0da81831cf9da5f4e9dd40ca3ed91208..1469887ffc201ec6262530dd4e8fdd084fc13bfd 100644
+index 5b23b45da9446d1c0fc40d6f0fd32e7da80b9d5d..922035184e0211c5bd59d1941fc2a3cfb5450a22 100644
 --- chrome/browser/extensions/api/chrome_extensions_api_client.cc
 +++ chrome/browser/extensions/api/chrome_extensions_api_client.cc
 @@ -16,6 +16,7 @@
@@ -10,7 +10,7 @@ index 28532d6e0da81831cf9da5f4e9dd40ca3ed91208..1469887ffc201ec6262530dd4e8fdd08
  #include "chrome/browser/extensions/api/automation_internal/chrome_automation_internal_api_delegate.h"
  #include "chrome/browser/extensions/api/cookies/chrome_cookies_api_delegate.h"
  #include "chrome/browser/extensions/api/declarative_content/chrome_content_rules_registry.h"
-@@ -103,6 +104,10 @@
+@@ -104,6 +105,10 @@
  #include "chromeos/ash/components/settings/cros_settings.h"
  #endif
  
@@ -34,10 +34,10 @@ index 28532d6e0da81831cf9da5f4e9dd40ca3ed91208..1469887ffc201ec6262530dd4e8fdd08
  #endif
  
 diff --git chrome/browser/extensions/api/tabs/tabs_api.cc chrome/browser/extensions/api/tabs/tabs_api.cc
-index a63c3270bfb16a7eeb613d9e5d1cc41803ed693a..592ab43ee87680da81eb915906172a4074ef1af8 100644
+index c0ca0f236826bfc1885e4be24eaeafb9663ee00b..9d517ac55675d8ae6e5c75973a98d32df9dcaafb 100644
 --- chrome/browser/extensions/api/tabs/tabs_api.cc
 +++ chrome/browser/extensions/api/tabs/tabs_api.cc
-@@ -1392,32 +1392,30 @@ ExtensionFunction::ResponseAction TabsUpdateFunction::Run() {
+@@ -1495,32 +1495,30 @@ ExtensionFunction::ResponseAction TabsUpdateFunction::Run() {
    }
  
    // GetTabById may return a null window for prerender tabs.
@@ -87,9 +87,9 @@ index a63c3270bfb16a7eeb613d9e5d1cc41803ed693a..592ab43ee87680da81eb915906172a40
 -  }
 -
    if (params->update_properties.muted &&
-       !SetTabAudioMuted(contents, *params->update_properties.muted,
-                         TabMutedReason::kExtension, extension()->id())) {
-@@ -1426,6 +1424,10 @@ ExtensionFunction::ResponseAction TabsUpdateFunction::Run() {
+       !SetTabAudioMutedForCaller(*contents, *params->update_properties.muted,
+                                  extension())) {
+@@ -1529,6 +1527,10 @@ ExtensionFunction::ResponseAction TabsUpdateFunction::Run() {
    }
  
    if (params->update_properties.opener_tab_id) {
@@ -100,7 +100,7 @@ index a63c3270bfb16a7eeb613d9e5d1cc41803ed693a..592ab43ee87680da81eb915906172a40
      int opener_id = *params->update_properties.opener_tab_id;
      content::WebContents* opener_contents = nullptr;
      if (opener_id == tab_id) {
-@@ -1443,7 +1445,8 @@ ExtensionFunction::ResponseAction TabsUpdateFunction::Run() {
+@@ -1546,7 +1548,8 @@ ExtensionFunction::ResponseAction TabsUpdateFunction::Run() {
      if (!opener_tab) {
        return RespondNow(Error(kTabOpenerMustBeInSameWindowError));
      }
@@ -110,7 +110,7 @@ index a63c3270bfb16a7eeb613d9e5d1cc41803ed693a..592ab43ee87680da81eb915906172a40
        return RespondNow(Error(std::move(error)));
      }
    }
-@@ -1451,14 +1454,19 @@ ExtensionFunction::ResponseAction TabsUpdateFunction::Run() {
+@@ -1554,14 +1557,19 @@ ExtensionFunction::ResponseAction TabsUpdateFunction::Run() {
    // TODO(https://crbug.com/505306735): Support on desktop android.
  #if !BUILDFLAG(IS_ANDROID)
    if (params->update_properties.auto_discardable) {
@@ -135,7 +135,7 @@ index a63c3270bfb16a7eeb613d9e5d1cc41803ed693a..592ab43ee87680da81eb915906172a40
      bool pinned = *params->update_properties.pinned;
  
      if (target_tab->IsPinned() != pinned) {
-@@ -1488,7 +1496,8 @@ ExtensionFunction::ResponseAction TabsUpdateFunction::Run() {
+@@ -1591,7 +1599,8 @@ ExtensionFunction::ResponseAction TabsUpdateFunction::Run() {
    // Navigate the tab to a new location if the url is different.
    if (params->update_properties.url) {
      std::string updated_url = *params->update_properties.url;
@@ -146,7 +146,7 @@ index a63c3270bfb16a7eeb613d9e5d1cc41803ed693a..592ab43ee87680da81eb915906172a40
        return RespondNow(Error(ErrorUtils::FormatErrorMessage(
            tabs_constants::kURLsNotAllowedInIncognitoError, updated_url)));
 diff --git chrome/browser/extensions/extension_tab_util.cc chrome/browser/extensions/extension_tab_util.cc
-index aeb80f6bc0ae2b70cfaafa2cf6bb1c470f6c72ec..f70cbf7abe9a5b75a3dde11ce8294492a227a555 100644
+index 263c9d4d7442d337c217310dc8f1c0bee843608d..e75e7b9a7470b1db811f2afec43f727723ac6014 100644
 --- chrome/browser/extensions/extension_tab_util.cc
 +++ chrome/browser/extensions/extension_tab_util.cc
 @@ -73,6 +73,7 @@
@@ -168,7 +168,7 @@ index aeb80f6bc0ae2b70cfaafa2cf6bb1c470f6c72ec..f70cbf7abe9a5b75a3dde11ce8294492
  using content::NavigationEntry;
  using content::WebContents;
  using extensions::mojom::APIPermissionID;
-@@ -672,6 +677,14 @@ bool ExtensionTabUtil::GetTabById(int tab_id,
+@@ -678,6 +683,14 @@ bool ExtensionTabUtil::GetTabById(int tab_id,
      }
    }
  

@@ -1,8 +1,8 @@
 diff --git components/metrics/persistent_system_profile.cc components/metrics/persistent_system_profile.cc
-index 8673268eb9bd639f9f20be01cab9b3c80e0ecba3..0a3f3b88a7f1165873b414acde4d3466fa27ddfc 100644
+index 827e3198fcf7d8376493e86fb75a2569879b801d..2d4068a976006f0d8adc325eb692d8a9d6061701 100644
 --- components/metrics/persistent_system_profile.cc
 +++ components/metrics/persistent_system_profile.cc
-@@ -430,6 +430,10 @@ bool PersistentSystemProfile::GetSystemProfile(
+@@ -447,6 +447,10 @@ bool PersistentSystemProfile::GetSystemProfile(
    return true;
  }
  
@@ -14,7 +14,7 @@ index 8673268eb9bd639f9f20be01cab9b3c80e0ecba3..0a3f3b88a7f1165873b414acde4d3466
  void PersistentSystemProfile::MergeUpdateRecords(
      const base::PersistentMemoryAllocator& memory_allocator,
 diff --git components/metrics/persistent_system_profile.h components/metrics/persistent_system_profile.h
-index 99fdfff75fd2e790faf56606df36171a47b2e9d2..c825d57877615d5123f2225dbd18e9c454c0da43 100644
+index 892e6178a340fffe60cef42bcdf7e36b08010878..94af565f20fdf7ffe5e74d4181789e704690d463 100644
 --- components/metrics/persistent_system_profile.h
 +++ components/metrics/persistent_system_profile.h
 @@ -64,6 +64,10 @@ class PersistentSystemProfile {

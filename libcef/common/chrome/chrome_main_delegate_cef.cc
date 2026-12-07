@@ -61,7 +61,7 @@ bool IsFeatureEnabledByDefault(const FeatureType& feature) {
   // May be enabled via the experiments platform in non-Official builds.
   return true;
 #else
-  return feature.default_state == base::FEATURE_ENABLED_BY_DEFAULT;
+  return feature.GetDefaultState() == base::FEATURE_ENABLED_BY_DEFAULT;
 #endif
 }
 
@@ -354,15 +354,6 @@ std::optional<int> ChromeMainDelegateCef::BasicStartupComplete() {
       // to avoid shutdown crashes (see issue #3403).
       DisableFeatureByDefault(base::kEnableHangWatcher, disable_features);
     }
-
-#if BUILDFLAG(IS_MAC)
-    // Chromium enables Aperitif helpers by default, but CEF clients package
-    // the original helper variants. They initialize the sandbox through
-    // CefScopedSandboxContext before dynamically loading the CEF framework.
-    // Disable Aperitif helper selection to preserve that startup contract and
-    // avoid launching helper executables that clients do not provide.
-    DisableFeatureByDefault(features::kAperitifHelpers, disable_features);
-#endif  // BUILDFLAG(IS_MAC)
 
 #if BUILDFLAG(IS_WIN)
     // Disable TcpSocketIoCompletionPortWin which breaks embedded test servers.

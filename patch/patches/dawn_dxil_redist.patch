@@ -1,5 +1,5 @@
 diff --git src/dawn/tests/BUILD.gn src/dawn/tests/BUILD.gn
-index 10cf4f007c8e9443c5ab7366ca1b7f06a8caf411..e0ebfd22ae9d326b7687d36e9dde1e7faebb10f3 100644
+index 948b999628a7aec3a4a0d76f65ccd289470a4d88..493d1f9b0fea7ccdba692869970489b48acba5e3 100644
 --- src/dawn/tests/BUILD.gn
 +++ src/dawn/tests/BUILD.gn
 @@ -105,7 +105,7 @@ if (!dawn_use_built_dxc && build_with_chromium && is_win) {

@@ -1,8 +1,8 @@
 diff --git third_party/blink/common/web_preferences/web_preferences_mojom_traits.cc third_party/blink/common/web_preferences/web_preferences_mojom_traits.cc
-index 180ee8bd4c380b88b361fa8ad120a519503b2d0f..fd2b394504fda93a20b6faeebc3c8bbd5d7281fa 100644
+index b8b95e4304173fe0f037e91c8f023de6f2f44fa9..34f40c43b4a3b742a69a112445cfa0ac0eceac1b 100644
 --- third_party/blink/common/web_preferences/web_preferences_mojom_traits.cc
 +++ third_party/blink/common/web_preferences/web_preferences_mojom_traits.cc
-@@ -236,6 +236,7 @@ bool StructTraits<blink::mojom::WebPreferencesDataView,
+@@ -237,6 +237,7 @@ bool StructTraits<blink::mojom::WebPreferencesDataView,
    out->lazy_load_enabled = data.lazy_load_enabled();
    out->allow_mixed_content_upgrades = data.allow_mixed_content_upgrades();
    out->always_show_focus = data.always_show_focus();
@@ -11,10 +11,10 @@ index 180ee8bd4c380b88b361fa8ad120a519503b2d0f..fd2b394504fda93a20b6faeebc3c8bbd
    out->touch_dragend_context_menu = data.touch_dragend_context_menu();
    out->webxr_immersive_ar_allowed = data.webxr_immersive_ar_allowed();
 diff --git third_party/blink/public/common/web_preferences/web_preferences.h third_party/blink/public/common/web_preferences/web_preferences.h
-index 2d9ccfb50526d6f9eb37dedf901378f808ae3784..101c8367b74beaf83f4a4773c041f46e688555cb 100644
+index d9295801cdcafa1115525e7940288b9784f7a868..e68ac11b5c73981c6defe883629a496da3c5d765 100644
 --- third_party/blink/public/common/web_preferences/web_preferences.h
 +++ third_party/blink/public/common/web_preferences/web_preferences.h
-@@ -437,6 +437,9 @@ struct BLINK_COMMON_EXPORT WebPreferences {
+@@ -442,6 +442,9 @@ struct BLINK_COMMON_EXPORT WebPreferences {
    // forcing :focus-visible to match regardless of focus method).
    bool always_show_focus = false;
  
@@ -25,10 +25,10 @@ index 2d9ccfb50526d6f9eb37dedf901378f808ae3784..101c8367b74beaf83f4a4773c041f46e
    // default value depends on the platform.
    bool touch_drag_drop_enabled = false;
 diff --git third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h
-index ee4484a65e7cbdd844dd660ca55a7e0fb3eace13..49db7cdb94051a3369bdcfe6a8da327fe35f137b 100644
+index c0a6444bf26578716e5c1b5682c8d8bd5c16ea03..d372d6bdb275f0021f4c3615bad2e48fc581738f 100644
 --- third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h
 +++ third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h
-@@ -805,6 +805,11 @@ struct BLINK_COMMON_EXPORT StructTraits<blink::mojom::WebPreferencesDataView,
+@@ -809,6 +809,11 @@ struct BLINK_COMMON_EXPORT StructTraits<blink::mojom::WebPreferencesDataView,
      return r.always_show_focus;
    }
  
@@ -41,10 +41,10 @@ index ee4484a65e7cbdd844dd660ca55a7e0fb3eace13..49db7cdb94051a3369bdcfe6a8da327f
        const blink::web_pref::WebPreferences& r) {
      return r.touch_drag_drop_enabled;
 diff --git third_party/blink/public/mojom/webpreferences/web_preferences.mojom third_party/blink/public/mojom/webpreferences/web_preferences.mojom
-index 505832dd70e9089a98be31856e7a2bfb848aac17..26ef3a25c892051585e7cf998fcc6798211c17d9 100644
+index 245140e72610335964ae0e9240d7e5cb717bed48..c438104dad433c6d6865705dd4040a3ba4857703 100644
 --- third_party/blink/public/mojom/webpreferences/web_preferences.mojom
 +++ third_party/blink/public/mojom/webpreferences/web_preferences.mojom
-@@ -488,6 +488,9 @@ struct WebPreferences {
+@@ -489,6 +489,9 @@ struct WebPreferences {
    // forcing :focus-visible to match regardless of focus method).
    bool always_show_focus;
  
@@ -55,10 +55,10 @@ index 505832dd70e9089a98be31856e7a2bfb848aac17..26ef3a25c892051585e7cf998fcc6798
    // default value depends on the platform.
    bool touch_drag_drop_enabled;
 diff --git third_party/blink/public/web/web_settings.h third_party/blink/public/web/web_settings.h
-index afe27dcc12400959a3196dddbd2152b4e70b6d68..6dc53e18fb8fc6c3c746ff0f13da0d94ff6e0522 100644
+index 7f0056b32ac4cc0bdc84d1bf7d6a461233d653d4..146cfef20168fe0980df196b010f0dab10a65516 100644
 --- third_party/blink/public/web/web_settings.h
 +++ third_party/blink/public/web/web_settings.h
-@@ -232,6 +232,7 @@ class WebSettings {
+@@ -223,6 +223,7 @@ class WebSettings {
    virtual void SetAccessibilityFontScaleFactor(float) = 0;
    virtual void SetAccessibilityTextSizeContrastFactor(int) = 0;
    virtual void SetAccessibilityAlwaysShowFocus(bool) = 0;
@@ -67,10 +67,10 @@ index afe27dcc12400959a3196dddbd2152b4e70b6d68..6dc53e18fb8fc6c3c746ff0f13da0d94
    virtual void SetTextTrackKindUserPreference(TextTrackKindUserPreference) = 0;
    virtual void SetTextTrackBackgroundColor(const WebString&) = 0;
 diff --git third_party/blink/renderer/core/exported/web_settings_impl.cc third_party/blink/renderer/core/exported/web_settings_impl.cc
-index 573e43958041359e6dbd72f78d718220df1db2b9..85141fc6482f70c30fb5f9e63e4132b900c7ae8d 100644
+index 0430d1f6fc81856c73ed45b6f356321fea2a0bac..bec5422839849ef6c52c0ed3b85ed13c1ee03400 100644
 --- third_party/blink/renderer/core/exported/web_settings_impl.cc
 +++ third_party/blink/renderer/core/exported/web_settings_impl.cc
-@@ -169,6 +169,10 @@ void WebSettingsImpl::SetAccessibilityAlwaysShowFocus(bool always_show_focus) {
+@@ -138,6 +138,10 @@ void WebSettingsImpl::SetAccessibilityAlwaysShowFocus(bool always_show_focus) {
    settings_->SetAccessibilityAlwaysShowFocus(always_show_focus);
  }
  
@@ -82,10 +82,10 @@ index 573e43958041359e6dbd72f78d718220df1db2b9..85141fc6482f70c30fb5f9e63e4132b9
    settings_->SetAccessibilityPasswordValuesEnabled(enabled);
  }
 diff --git third_party/blink/renderer/core/exported/web_settings_impl.h third_party/blink/renderer/core/exported/web_settings_impl.h
-index 3d8839154bb872db567119aae19df1cb51424de6..d5c36966d0320e927fae66046c6e70eb3a29e4ed 100644
+index 43e20d306dd9533e272fea3cd84b44a004b80140..96afe0d8156aed077f7435a9fb73f2255c3a725a 100644
 --- third_party/blink/renderer/core/exported/web_settings_impl.h
 +++ third_party/blink/renderer/core/exported/web_settings_impl.h
-@@ -178,6 +178,7 @@ class CORE_EXPORT WebSettingsImpl final : public WebSettings {
+@@ -170,6 +170,7 @@ class CORE_EXPORT WebSettingsImpl final : public WebSettings {
    void SetAccessibilityFontScaleFactor(float) override;
    void SetAccessibilityTextSizeContrastFactor(int) override;
    void SetAccessibilityAlwaysShowFocus(bool) override;
@@ -94,10 +94,10 @@ index 3d8839154bb872db567119aae19df1cb51424de6..d5c36966d0320e927fae66046c6e70eb
    void SetTextTrackKindUserPreference(TextTrackKindUserPreference) override;
    void SetTextTrackBackgroundColor(const WebString&) override;
 diff --git third_party/blink/renderer/core/exported/web_view_impl.cc third_party/blink/renderer/core/exported/web_view_impl.cc
-index 5aca41e3ac3bf62c785ee9cedd159614e9f50385..8f002ecb92d59d11f1e136c49f40c9b74a06aaa8 100644
+index b197d6d3469802da6d933bd0906369d05bbfb361..c41ed8ff2e348667d51b06fab3314954e7593f70 100644
 --- third_party/blink/renderer/core/exported/web_view_impl.cc
 +++ third_party/blink/renderer/core/exported/web_view_impl.cc
-@@ -1889,6 +1889,8 @@ void WebView::ApplyWebPreferences(const web_pref::WebPreferences& prefs,
+@@ -1944,6 +1944,8 @@ void WebView::ApplyWebPreferences(const web_pref::WebPreferences& prefs,
    settings->SetForceDarkModeEnabled(prefs.force_dark_mode_enabled);
  
    settings->SetAccessibilityAlwaysShowFocus(prefs.always_show_focus);
@@ -107,10 +107,10 @@ index 5aca41e3ac3bf62c785ee9cedd159614e9f50385..8f002ecb92d59d11f1e136c49f40c9b7
    settings->SetRequireTransientActivationForGetDisplayMedia(
        prefs.require_transient_activation_for_get_display_media);
 diff --git third_party/blink/renderer/core/frame/settings.json5 third_party/blink/renderer/core/frame/settings.json5
-index 2fd38b078ec5f6dfaa76d3e62be25d09255d69dd..5ad974dea2d74a1d16930f75c4c221a92eb8c279 100644
+index 2f3c04bbb7b9e68eca6868e79aff13ff0913b222..2da8fa95d7e25ef45c443f7100b737a0c2b50e0a 100644
 --- third_party/blink/renderer/core/frame/settings.json5
 +++ third_party/blink/renderer/core/frame/settings.json5
-@@ -1283,6 +1283,10 @@
+@@ -1298,6 +1298,10 @@
        name: "accessibilityIncludeSvgGElement",
        initial: false,
      },
@@ -152,18 +152,18 @@ index 12a864be8e5ea7ce04cb50e519ff5cc1847abe9a..3fd01bb2442583486ae71d8001ed9886
      defines = [ "REDUCE_AX_INLINE_TEXTBOXES" ]
    }
 diff --git third_party/blink/renderer/modules/accessibility/inspector_accessibility_agent.cc third_party/blink/renderer/modules/accessibility/inspector_accessibility_agent.cc
-index 9ad659cbc3189aa68865bce6ef1de55b9af5f7f5..0797dec6ebba62fa87d386612b45f4197ebdb409 100644
+index 6d8805469c13e9c2b5a1fd36ae38394a3b4c0592..7c0d35eb67ecf0e2c84c5be72a47112a3562f3d1 100644
 --- third_party/blink/renderer/modules/accessibility/inspector_accessibility_agent.cc
 +++ third_party/blink/renderer/modules/accessibility/inspector_accessibility_agent.cc
-@@ -7,6 +7,7 @@
- #include <memory>
- #include <ranges>
+@@ -9,6 +9,7 @@
  
+ #include "base/check.h"
+ #include "base/no_destructor.h"
 +#include "cef/libcef/features/features.h"
  #include "third_party/blink/renderer/core/accessibility/ax_object_cache.h"
  #include "third_party/blink/renderer/core/dom/dom_node_ids.h"
  #include "third_party/blink/renderer/core/dom/element.h"
-@@ -28,6 +29,10 @@
+@@ -31,6 +32,10 @@
  #include "ui/accessibility/ax_mode.h"
  #include "ui/accessibility/ax_node_data.h"
  
@@ -174,7 +174,7 @@ index 9ad659cbc3189aa68865bce6ef1de55b9af5f7f5..0797dec6ebba62fa87d386612b45f419
  namespace blink {
  
  namespace {
-@@ -130,6 +135,10 @@ std::unique_ptr<protocol::Array<AXNode>> WalkAXNodesToDepth(
+@@ -133,6 +138,10 @@ std::unique_ptr<protocol::Array<AXNode>> WalkAXNodesToDepth(
    return nodes;
  }
  
@@ -185,7 +185,7 @@ index 9ad659cbc3189aa68865bce6ef1de55b9af5f7f5..0797dec6ebba62fa87d386612b45f419
  }  // namespace
  
  using EnabledAgentsMultimap =
-@@ -248,7 +257,14 @@ protocol::Response InspectorAccessibilityAgent::getFullAXTree(
+@@ -252,7 +261,14 @@ protocol::Response InspectorAccessibilityAgent::getFullAXTree(
    cache.UpdateAXForAllDocuments();
    ScopedFreezeAXCache freeze(cache);
  
@@ -201,7 +201,7 @@ index 9ad659cbc3189aa68865bce6ef1de55b9af5f7f5..0797dec6ebba62fa87d386612b45f419
  
    return protocol::Response::Success();
  }
-@@ -530,6 +546,16 @@ void InspectorAccessibilityAgent::AXReadyCallback(Document& document) {
+@@ -534,6 +550,16 @@ void InspectorAccessibilityAgent::AXReadyCallback(Document& document) {
  }
  
  void InspectorAccessibilityAgent::ProcessPendingDirtyNodes(Document& document) {
@@ -215,11 +215,11 @@ index 9ad659cbc3189aa68865bce6ef1de55b9af5f7f5..0797dec6ebba62fa87d386612b45f419
 +  }
 +#endif
 +
-   auto now = base::Time::Now();
- 
-   if (!last_sync_times_.Contains(&document))
+   if (!dirty_nodes_.Contains(&document)) {
+     return;
+   }
 diff --git third_party/blink/renderer/modules/accessibility/inspector_type_builder_helper.cc third_party/blink/renderer/modules/accessibility/inspector_type_builder_helper.cc
-index 381ff2997d99a0e4f7097581de2ad76137353ba3..d94852d8acf1df98a84226c76491c8237059c847 100644
+index 34d6301e33b100d7d7d2cf890751b22d233b3fb4..6f41c05e425c186d8b241e99cdabebf27b273cea 100644
 --- third_party/blink/renderer/modules/accessibility/inspector_type_builder_helper.cc
 +++ third_party/blink/renderer/modules/accessibility/inspector_type_builder_helper.cc
 @@ -4,6 +4,7 @@

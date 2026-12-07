@@ -16,10 +16,10 @@ index 2db770cbfe706f4f1c3a7baf6e60f154f6211c05..599e46abb54963b419fef16cb8732e77
        ui::SelectFileDialog::SELECT_SAVEAS_FILE, std::u16string(), path,
        &file_type_info, 0, kPdfExtension,
 diff --git components/remote_cocoa/app_shim/native_widget_mac_nswindow.mm components/remote_cocoa/app_shim/native_widget_mac_nswindow.mm
-index 0e5d0e59d926ecd0ea53ef7c3eaaada1af40a044..2924dc78c639223b9ec629cf1f8e09a8486805f6 100644
+index e309a32483dbd394f255e57d9221107d372d222d..8aefc898b28011df9a6f515ddc290322930ba017 100644
 --- components/remote_cocoa/app_shim/native_widget_mac_nswindow.mm
 +++ components/remote_cocoa/app_shim/native_widget_mac_nswindow.mm
-@@ -778,6 +778,12 @@ struct NSEdgeAndCornerThicknesses {
+@@ -843,6 +843,12 @@ - (void)sendEvent:(NSEvent*)event {
      // window, swallow the event to prevent the web contents from processing it
      // (and potentially triggering new dialogs).
      if (is_blocked_by_modal && child_modal_window) {
@@ -33,10 +33,10 @@ index 0e5d0e59d926ecd0ea53ef7c3eaaada1af40a044..2924dc78c639223b9ec629cf1f8e09a8
          [child_modal_window makeKeyWindow];
        }
 diff --git components/remote_cocoa/app_shim/native_widget_ns_window_bridge.h components/remote_cocoa/app_shim/native_widget_ns_window_bridge.h
-index 834897f345154f48f868fa25d6e87fad8666e10b..aedd7dc6e9218c3f1ad48f3f9a3154dd94094876 100644
+index 520372cf08e431f0ecafded4272c1bf49f4877aa..2273ea2a62222050e05521e8d5961cda27b76213 100644
 --- components/remote_cocoa/app_shim/native_widget_ns_window_bridge.h
 +++ components/remote_cocoa/app_shim/native_widget_ns_window_bridge.h
-@@ -402,6 +402,10 @@ class REMOTE_COCOA_APP_SHIM_EXPORT NativeWidgetNSWindowBridge
+@@ -417,6 +417,10 @@ class REMOTE_COCOA_APP_SHIM_EXPORT NativeWidgetNSWindowBridge
   private:
    friend class views::test::BridgedNativeWidgetTestApi;
  
@@ -48,10 +48,10 @@ index 834897f345154f48f868fa25d6e87fad8666e10b..aedd7dc6e9218c3f1ad48f3f9a3154dd
    void OrderChildren();
  
 diff --git components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm
-index d753945e9b9da51d4dcfa1061839d82c0ac8bc53..2edd13aaa86d947cd05f5712f1903d5f5cd703dd 100644
+index e8ae750358dfc4e18b2b2644eb1e7df7d1f1d79a..4451ee634b5e586695552277823447f68cab3e6c 100644
 --- components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm
 +++ components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm
-@@ -1528,7 +1528,52 @@ void NativeWidgetNSWindowBridge::OnWindowWillStartLiveResize() {
+@@ -1542,7 +1542,52 @@ NSUInteger CountBridgedWindows(NSArray* child_windows) {
  }
  
  void NativeWidgetNSWindowBridge::OnWindowDidEndLiveResize() {

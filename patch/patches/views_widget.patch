@@ -1,8 +1,8 @@
 diff --git chrome/browser/extensions/api/sessions/sessions_api.cc chrome/browser/extensions/api/sessions/sessions_api.cc
-index 0d736fe2707b79baf03322f58681634471b35191..13f9a45afa3881cfdc528c29d07a1b26597f7a38 100644
+index 035d81a4a5510073f3410159306c348d3194d10b..8738128396bd5ff5f1b207c17bdd7ed104c2bee8 100644
 --- chrome/browser/extensions/api/sessions/sessions_api.cc
 +++ chrome/browser/extensions/api/sessions/sessions_api.cc
-@@ -584,6 +584,7 @@ SessionsGetDevicesFunction::CreateWindowModel(
+@@ -587,6 +587,7 @@ SessionsGetDevicesFunction::CreateWindowModel(
        state = api::windows::WindowState::kNormal;
        break;
      case ui::mojom::WindowShowState::kMinimized:
@@ -23,7 +23,7 @@ index 56331d60609fd1e3a6488917bc06b550d4064f63..ae8ca8f70535ae5932a019d2bea0de2e
      case ui::mojom::WindowShowState::kEnd:
        return ui::mojom::WindowShowState::kNormal;
 diff --git components/sessions/core/session_service_commands.cc components/sessions/core/session_service_commands.cc
-index 6832a5e8f4d53fdcf3995a469491ff54f5cbd176..927953a3ffbc364f0c0e64b0ed9e008ed92e1eb3 100644
+index 059810b795f6283f1371b90e820fe94677a2dfab..7d404d8f007f1c64c4a8fd0bf2a9a4d04c03baa8 100644
 --- components/sessions/core/session_service_commands.cc
 +++ components/sessions/core/session_service_commands.cc
 @@ -237,9 +237,10 @@ enum PersistedWindowShowState {
@@ -49,7 +49,7 @@ index 6832a5e8f4d53fdcf3995a469491ff54f5cbd176..927953a3ffbc364f0c0e64b0ed9e008e
      case ui::mojom::WindowShowState::kMaximized:
        return PERSISTED_SHOW_STATE_MAXIMIZED;
 diff --git components/sessions/core/tab_restore_service_impl.cc components/sessions/core/tab_restore_service_impl.cc
-index 3b7a1b253b72011225e754a959b87c9dec518c0b..9a058951efe0b6988113ba556947857c04526388 100644
+index 3c8a77e940a248b970f0f6db54cf615db4fff731..ee302bf21eb64f8a0d206538faee7d76addc5ed0 100644
 --- components/sessions/core/tab_restore_service_impl.cc
 +++ components/sessions/core/tab_restore_service_impl.cc
 @@ -214,6 +214,7 @@ int SerializeWindowShowState(ui::mojom::WindowShowState show_state) {
@@ -61,10 +61,10 @@ index 3b7a1b253b72011225e754a959b87c9dec518c0b..9a058951efe0b6988113ba556947857c
      case ui::mojom::WindowShowState::kMaximized:
        return kSerializedShowStateMaximized;
 diff --git content/browser/renderer_host/render_widget_host_view_base.cc content/browser/renderer_host/render_widget_host_view_base.cc
-index 2250e02a3713c5345da35f4bf9e57f9fbf1379ba..b8c73947b8061d0d6f95485f4261a0474d7b53a2 100644
+index 914696cc82792b4d754d45c0ebbc6c5c8cd9fe59..ec18e37c09b3009085b4bed9d488f9a50d7601c7 100644
 --- content/browser/renderer_host/render_widget_host_view_base.cc
 +++ content/browser/renderer_host/render_widget_host_view_base.cc
-@@ -747,6 +747,14 @@ float RenderWidgetHostViewBase::GetScaleOverrideForCapture() const {
+@@ -759,6 +759,14 @@ float RenderWidgetHostViewBase::GetScaleOverrideForCapture() const {
    return scale_override_for_capture_;
  }
  
@@ -80,7 +80,7 @@ index 2250e02a3713c5345da35f4bf9e57f9fbf1379ba..b8c73947b8061d0d6f95485f4261a047
    if (!GetMouseWheelPhaseHandler())
      return;
 diff --git content/browser/renderer_host/render_widget_host_view_base.h content/browser/renderer_host/render_widget_host_view_base.h
-index db992bfe928ed8ed944fea7ccbd43074b256ea8a..3c1e06e57846c97aa1bfb997f9c828c1638ed804 100644
+index b7be6bfe359a3ee2ab142fecd397e66e21d0e1a5..182233b6780b024768cc4db4834b0ee502158f40 100644
 --- content/browser/renderer_host/render_widget_host_view_base.h
 +++ content/browser/renderer_host/render_widget_host_view_base.h
 @@ -91,6 +91,7 @@ namespace content {
@@ -101,7 +101,7 @@ index db992bfe928ed8ed944fea7ccbd43074b256ea8a..3c1e06e57846c97aa1bfb997f9c828c1
    // For testing only.
    virtual ui::FilteredGestureProvider* GetFilteredGestureProviderForTesting();
  
-@@ -275,6 +279,10 @@ class CONTENT_EXPORT RenderWidgetHostViewBase
+@@ -276,6 +280,10 @@ class CONTENT_EXPORT RenderWidgetHostViewBase
    // Called when screen information or native widget bounds change.
    virtual void UpdateScreenInfo();
  
@@ -125,7 +125,7 @@ index db992bfe928ed8ed944fea7ccbd43074b256ea8a..3c1e06e57846c97aa1bfb997f9c828c1
    // Indicates whether the page has finished loading.
    virtual void SetIsLoading(bool is_loading) = 0;
  
-@@ -760,6 +774,10 @@ class CONTENT_EXPORT RenderWidgetHostViewBase
+@@ -772,6 +786,10 @@ class CONTENT_EXPORT RenderWidgetHostViewBase
    // to all displays.
    gfx::Size system_cursor_size_;
  
@@ -136,7 +136,7 @@ index db992bfe928ed8ed944fea7ccbd43074b256ea8a..3c1e06e57846c97aa1bfb997f9c828c1
   private:
    FRIEND_TEST_ALL_PREFIXES(
        BrowserSideFlingBrowserTest,
-@@ -781,10 +799,6 @@ class CONTENT_EXPORT RenderWidgetHostViewBase
+@@ -793,10 +811,6 @@ class CONTENT_EXPORT RenderWidgetHostViewBase
  
    void SynchronizeVisualProperties();
  
@@ -148,7 +148,7 @@ index db992bfe928ed8ed944fea7ccbd43074b256ea8a..3c1e06e57846c97aa1bfb997f9c828c1
    // renderer process changes. This method is called before notifying
    // RenderWidgetHostImpl in order to allow the view to allocate a new
 diff --git content/browser/renderer_host/render_widget_host_view_event_handler.cc content/browser/renderer_host/render_widget_host_view_event_handler.cc
-index 88ea661224af5b87250d0bda753fbb4dd18a7635..b8df4a12d7e05db1569c68b471fb245a0ccc3245 100644
+index b79c8de42597b625a0156cb8844a7e2f45f91d74..5b97133ed67b5ca683010f987eea5f194338f55b 100644
 --- content/browser/renderer_host/render_widget_host_view_event_handler.cc
 +++ content/browser/renderer_host/render_widget_host_view_event_handler.cc
 @@ -62,6 +62,10 @@ namespace {
@@ -196,10 +196,10 @@ index 88ea661224af5b87250d0bda753fbb4dd18a7635..b8df4a12d7e05db1569c68b471fb245a
    if (host_ && set_focus_on_mouse_down_or_key_event_) {
      set_focus_on_mouse_down_or_key_event_ = false;
 diff --git content/public/browser/render_widget_host_view.h content/public/browser/render_widget_host_view.h
-index 3647b788db993b821ff46814559173d3ebab03a3..ebae81511fcca16cde467f2b01b20d1a29356f0a 100644
+index 0110d3cffd5bed6fa9f64dbeac5117cead050420..a15aef86d7b2c7bbe570af85921923464f090cc3 100644
 --- content/public/browser/render_widget_host_view.h
 +++ content/public/browser/render_widget_host_view.h
-@@ -286,6 +286,14 @@ class CONTENT_EXPORT RenderWidgetHostView {
+@@ -297,6 +297,14 @@ class CONTENT_EXPORT RenderWidgetHostView {
    // This must always return the same device scale factor as GetScreenInfo.
    virtual float GetDeviceScaleFactor() const = 0;
  
@@ -215,10 +215,10 @@ index 3647b788db993b821ff46814559173d3ebab03a3..ebae81511fcca16cde467f2b01b20d1a
    // Set the view's active state (i.e., tint state of controls).
    virtual void SetActive(bool active) = 0;
 diff --git third_party/blink/renderer/core/frame/web_frame_widget_impl.cc third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
-index 15820a2f69d994027ba95534c7ec863dd3b05bb7..d075de6344d410dd3e680d7a94548621ffe9eb79 100644
+index c2567e37ce75ecdc3a81e185d677b8fe2edaa582..d99993ea7c89ab1e4eec06dd00cfe38abea21383 100644
 --- third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
 +++ third_party/blink/renderer/core/frame/web_frame_widget_impl.cc
-@@ -6147,6 +6147,7 @@ void WebFrameWidgetImpl::OnWindowShowStateChanged(
+@@ -6605,6 +6605,7 @@ void WebFrameWidgetImpl::OnWindowShowStateChanged(
        break;
      case WindowShowState::kInactive:
      case WindowShowState::kFullscreen:
@@ -227,22 +227,38 @@ index 15820a2f69d994027ba95534c7ec863dd3b05bb7..d075de6344d410dd3e680d7a94548621
        break;
    }
 diff --git ui/aura/native_window_occlusion_tracker_win.cc ui/aura/native_window_occlusion_tracker_win.cc
-index e8b31f08fd5d3a412bca8772c963f891e44b0cf7..1adbd775838dd79aca347a47b392baf2ffe29ce2 100644
+index ed0a577b0a956ba14402c3b87ce1e2c8f6df304a..c2d29a254966fc24974765c8fc138f2224b925f4 100644
 --- ui/aura/native_window_occlusion_tracker_win.cc
 +++ ui/aura/native_window_occlusion_tracker_win.cc
-@@ -116,6 +116,12 @@ void NativeWindowOcclusionTrackerWin::Enable(Window* window) {
-   HWND widget_hwnd = window->GetHost()->GetAcceleratedWidget();
-   HWND root_window_hwnd = ::GetAncestor(widget_hwnd, GA_ROOT);
- 
+@@ -103,6 +103,18 @@ void NativeWindowOcclusionTrackerWin::Enable(Window* window) {
+   // when it's no longer true that all windows are minimized, and when the
+   // window is destroyed.
+   HWND root_window_hwnd = window->GetHost()->GetAcceleratedWidget();
++  // Native occlusion tracking only supports top-level HWNDs.
++  // See CEF issue #4377.
++  if (root_window_hwnd != ::GetAncestor(root_window_hwnd, GA_ROOT)) {
++    return;
++  }
++
 +  // Delay occlusion tracking for initially-minimized windows.
 +  // See CEF issue #3638.
 +  if (IsIconic(root_window_hwnd)) {
 +    return;
 +  }
 +
-   // Remember the mapping from this window back to the real root hwnd.
-   hwnd_widget_to_app_root_map_[window] = root_window_hwnd;
+   window->AddObserver(this);
+   // Remember this mapping from hwnd to Window*.
+   hwnd_root_window_map_[root_window_hwnd] = window;
+@@ -117,6 +129,9 @@ void NativeWindowOcclusionTrackerWin::Enable(Window* window) {
  
+ void NativeWindowOcclusionTrackerWin::Disable(Window* window) {
+   CHECK(window->IsRootWindow(), base::NotFatalUntil::M163);
++  if (!window->HasObserver(this)) {
++    return;
++  }
+   HWND root_window_hwnd = window->GetHost()->GetAcceleratedWidget();
+   // Check that the root_window_hwnd doesn't get cleared before this is called.
+   CHECK(root_window_hwnd, base::NotFatalUntil::M163);
 diff --git ui/base/mojom/window_show_state.mojom ui/base/mojom/window_show_state.mojom
 index aeaf8e35f7eda89598149117fe8508d197bf2610..4b7cc3f03d3cf9c91ac8efe11ae820cf2b34b8b0 100644
 --- ui/base/mojom/window_show_state.mojom
@@ -257,10 +273,10 @@ index aeaf8e35f7eda89598149117fe8508d197bf2610..4b7cc3f03d3cf9c91ac8efe11ae820cf
 +  [MinVersion=1] kEnd = 7,
  };
 diff --git ui/ozone/platform/x11/x11_window.cc ui/ozone/platform/x11/x11_window.cc
-index a77a823acdb9b1cd3611579c7d36d6c10e24a571..b7375301e4eda235c24e1e5d5c008135d9be16f4 100644
+index 3e77e23fab4a444e6f9a4142f9b4e5fe625cee39..3a590125d7d2638c26787392575d7431c7de3d86 100644
 --- ui/ozone/platform/x11/x11_window.cc
 +++ ui/ozone/platform/x11/x11_window.cc
-@@ -1989,7 +1989,17 @@ void X11Window::CreateXWindow(const PlatformWindowInitProperties& properties) {
+@@ -2188,7 +2188,17 @@ void X11Window::CreateXWindow(const PlatformWindowInitProperties& properties) {
    req.border_pixel = 0;
  
    last_set_bounds_px_ = SanitizeBounds(bounds);
@@ -280,7 +296,7 @@ index a77a823acdb9b1cd3611579c7d36d6c10e24a571..b7375301e4eda235c24e1e5d5c008135
    req.y = last_set_bounds_px_.y();
    req.width = last_set_bounds_px_.width();
 diff --git ui/views/widget/desktop_aura/desktop_screen_win.cc ui/views/widget/desktop_aura/desktop_screen_win.cc
-index 077855979045d4862abd099ec16befa0fcecff65..69f369b06c29e65dead98a52cc8b743ee81b2b7c 100644
+index 6314957a42413591102e9a33ca17a711a2551c70..3bc39e068d350cb295cd27753ad64abbfc9e4000 100644
 --- ui/views/widget/desktop_aura/desktop_screen_win.cc
 +++ ui/views/widget/desktop_aura/desktop_screen_win.cc
 @@ -27,6 +27,8 @@ DesktopScreenWin::~DesktopScreenWin() {
@@ -293,10 +309,10 @@ index 077855979045d4862abd099ec16befa0fcecff65..69f369b06c29e65dead98a52cc8b743e
    return host ? host->GetAcceleratedWidget() : nullptr;
  }
 diff --git ui/views/widget/desktop_aura/desktop_window_tree_host_linux.cc ui/views/widget/desktop_aura/desktop_window_tree_host_linux.cc
-index 3b6e7c0b55b8cfdbad42237dfd7082e520976bb3..834633ffc64dc9135e661d5f574e0d9dcc514094 100644
+index b05c0c32cc56ab3e6f32f5343951f451149d22d7..c2bab5f315dc8f6b37d33d76370ff54ddea061bc 100644
 --- ui/views/widget/desktop_aura/desktop_window_tree_host_linux.cc
 +++ ui/views/widget/desktop_aura/desktop_window_tree_host_linux.cc
-@@ -31,6 +31,7 @@
+@@ -36,6 +36,7 @@
  #include "ui/linux/linux_ui.h"
  #include "ui/linux/window_frame_provider.h"
  #include "ui/native_theme/native_theme.h"
@@ -304,7 +320,16 @@ index 3b6e7c0b55b8cfdbad42237dfd7082e520976bb3..834633ffc64dc9135e661d5f574e0d9d
  #include "ui/platform_window/extensions/wayland_extension.h"
  #include "ui/platform_window/extensions/x11_extension.h"
  #include "ui/platform_window/platform_window.h"
-@@ -373,6 +374,20 @@ Widget::MoveLoopResult DesktopWindowTreeHostLinux::RunMoveLoop(
+@@ -365,6 +366,8 @@ void DesktopWindowTreeHostLinux::OnWidgetInitDone() {
+   if (auto* activation_client = wm::GetActivationClient(window())) {
+     activation_observation_.Observe(activation_client);
+   }
++  // The FrameView didn't exist yet during the initial OnBoundsChanged() calls.
++  UpdateFrameRegions();
+ }
+ 
+ void DesktopWindowTreeHostLinux::Close() {
+@@ -450,6 +453,20 @@ Widget::MoveLoopResult DesktopWindowTreeHostLinux::RunMoveLoop(
    return result;
  }
  
@@ -325,20 +350,7 @@ index 3b6e7c0b55b8cfdbad42237dfd7082e520976bb3..834633ffc64dc9135e661d5f574e0d9d
  void DesktopWindowTreeHostLinux::DispatchEvent(ui::Event* event) {
    // In Windows, the native events sent to chrome are separated into client
    // and non-client versions of events, which we record on our LocatedEvent
-@@ -430,6 +445,12 @@ void DesktopWindowTreeHostLinux::DispatchEvent(ui::Event* event) {
-   }
- }
- 
-+void DesktopWindowTreeHostLinux::OnWidgetInitDone() {
-+  DesktopWindowTreeHostPlatform::OnWidgetInitDone();
-+  // The FrameView didn't exist yet during the initial OnBoundsChanged() calls.
-+  UpdateFrameRegions();
-+}
-+
- void DesktopWindowTreeHostLinux::OnClosed() {
-   DestroyNonClientEventFilter();
-   DesktopWindowTreeHostPlatform::OnClosed();
-@@ -514,6 +535,15 @@ void DesktopWindowTreeHostLinux::AddAdditionalInitProperties(
+@@ -592,6 +609,15 @@ void DesktopWindowTreeHostLinux::AddAdditionalInitProperties(
    properties->wayland_app_id = params.wayland_app_id;
    properties->startup_id = params.startup_id;
  
@@ -351,24 +363,23 @@ index 3b6e7c0b55b8cfdbad42237dfd7082e520976bb3..834633ffc64dc9135e661d5f574e0d9d
 +    properties->parent_widget = params.parent_widget;
 +  }
 +
-   DCHECK(!properties->x11_extension_delegate);
+   CHECK(!properties->x11_extension_delegate, base::NotFatalUntil::M163);
    properties->x11_extension_delegate = this;
  
 diff --git ui/views/widget/desktop_aura/desktop_window_tree_host_linux.h ui/views/widget/desktop_aura/desktop_window_tree_host_linux.h
-index dd3e7213be52440427f87b0cdd17353a6a1382f5..b355e443a6bb1bbb5738993e229512267cc7e523 100644
+index 0de4aa7bc0b634c4d006eb05ab78cb6629157f63..3a06587c51c27147da17f7e76edcbf1aa21abac4 100644
 --- ui/views/widget/desktop_aura/desktop_window_tree_host_linux.h
 +++ ui/views/widget/desktop_aura/desktop_window_tree_host_linux.h
-@@ -69,6 +69,9 @@ class VIEWS_EXPORT DesktopWindowTreeHostLinux
-   // Sets hints for the WM/compositor that reflect the extents of the
+@@ -75,6 +75,8 @@ class VIEWS_EXPORT DesktopWindowTreeHostLinux
    // client-drawn shadow.
    virtual void UpdateFrameHints();
-+  void OnWidgetInitDone() override;
-+
-+  void set_screen_bounds(const gfx::Rect& bounds) { screen_bounds_ = bounds; }
  
++  void set_screen_bounds(const gfx::Rect& bounds) { screen_bounds_ = bounds; }
++
   protected:
    // Overridden from DesktopWindowTreeHost:
-@@ -81,6 +84,8 @@ class VIEWS_EXPORT DesktopWindowTreeHostLinux
+   void Init(const Widget::InitParams& params) override;
+@@ -89,6 +91,8 @@ class VIEWS_EXPORT DesktopWindowTreeHostLinux
        const gfx::Vector2d& drag_offset,
        Widget::MoveLoopSource source,
        Widget::MoveLoopEscapeBehavior escape_behavior) override;
@@ -377,9 +388,9 @@ index dd3e7213be52440427f87b0cdd17353a6a1382f5..b355e443a6bb1bbb5738993e22951226
  
    // PlatformWindowDelegate:
    gfx::Insets CalculateInsetsInDIP(
-@@ -156,6 +161,9 @@ class VIEWS_EXPORT DesktopWindowTreeHostLinux
-   base::ScopedObservation<ui::NativeTheme, ui::NativeThemeObserver>
-       theme_observation_{this};
+@@ -163,6 +167,9 @@ class VIEWS_EXPORT DesktopWindowTreeHostLinux
+   base::ScopedObservation<wm::ActivationClient, wm::ActivationChangeObserver>
+       activation_observation_{this};
  
 +  // Override the screen bounds when the host is a child window.
 +  gfx::Rect screen_bounds_;
@@ -388,33 +399,34 @@ index dd3e7213be52440427f87b0cdd17353a6a1382f5..b355e443a6bb1bbb5738993e22951226
    base::WeakPtrFactory<DesktopWindowTreeHostLinux> weak_factory_{this};
  };
 diff --git ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
-index 01f1b39556a98adaa5aa522d8bad41b4c2dfdf3d..5c587b74b5403277899d6e9aa4819f0724efde23 100644
+index 7eb2057a4b7bd215ce89abb51194721c7f41f598..523dad958f3bfac75ab50255156d218602a83955 100644
 --- ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
 +++ ui/views/widget/desktop_aura/desktop_window_tree_host_platform.cc
-@@ -283,8 +283,8 @@ void DesktopWindowTreeHostPlatform::Init(const Widget::InitParams& params) {
+@@ -283,8 +283,9 @@ void DesktopWindowTreeHostPlatform::Init(const Widget::InitParams& params) {
    if (properties.parent_widget) {
      window_parent_ = DesktopWindowTreeHostPlatform::GetHostForWidget(
          properties.parent_widget);
--    DCHECK(window_parent_);
+-    CHECK(window_parent_, base::NotFatalUntil::M163);
 -    window_parent_->window_children_.insert(this);
-+    if (window_parent_)
++    if (window_parent_) {
 +      window_parent_->window_children_.insert(this);
++    }
    }
  
    // Calculate initial bounds.
 diff --git ui/views/widget/desktop_aura/desktop_window_tree_host_win.cc ui/views/widget/desktop_aura/desktop_window_tree_host_win.cc
-index bc8e826e5e3fbab4b1ad7a9839c3a3878ec7691f..bd508c63ce252da5c627fa03cdcabf27c262fbaf 100644
+index 522bebe21044f86f23af006546757c0d4b285cdb..73006fa9f059597860208b90db8a6a812474b93c 100644
 --- ui/views/widget/desktop_aura/desktop_window_tree_host_win.cc
 +++ ui/views/widget/desktop_aura/desktop_window_tree_host_win.cc
-@@ -32,6 +32,7 @@
- #include "ui/aura/client/aura_constants.h"
- #include "ui/aura/client/cursor_client.h"
+@@ -36,6 +36,7 @@
  #include "ui/aura/client/focus_client.h"
+ #include "ui/aura/env.h"
+ #include "ui/aura/env_input_state_controller.h"
 +#include "ui/aura/native_window_occlusion_tracker.h"
  #include "ui/aura/window_event_dispatcher.h"
+ #include "ui/aura/window_targeter.h"
  #include "ui/base/class_property.h"
- #include "ui/base/cursor/cursor.h"
-@@ -284,7 +285,10 @@ void DesktopWindowTreeHostWin::Init(const Widget::InitParams& params) {
+@@ -292,7 +293,10 @@ void DesktopWindowTreeHostWin::Init(const Widget::InitParams& params) {
                          native_widget_delegate_.get());
  
    HWND parent_hwnd = nullptr;
@@ -426,7 +438,7 @@ index bc8e826e5e3fbab4b1ad7a9839c3a3878ec7691f..bd508c63ce252da5c627fa03cdcabf27
      parent_hwnd = params.parent->GetHost()->GetAcceleratedWidget();
    } else if (params.context && params.context->GetHost() &&
               params.type != Widget::InitParams::TYPE_WINDOW &&
-@@ -297,10 +301,20 @@ void DesktopWindowTreeHostWin::Init(const Widget::InitParams& params) {
+@@ -305,10 +309,20 @@ void DesktopWindowTreeHostWin::Init(const Widget::InitParams& params) {
    remove_standard_frame_ = params.remove_standard_frame;
    has_non_client_view_ = Widget::RequiresNonClientView(params.type);
    z_order_ = params.EffectiveZOrderLevel();
@@ -450,7 +462,7 @@ index bc8e826e5e3fbab4b1ad7a9839c3a3878ec7691f..bd508c63ce252da5c627fa03cdcabf27
    message_handler_->Init(parent_hwnd, pixel_bounds);
  
    if (ShouldAddDWMBackdrop()) {
-@@ -325,6 +339,13 @@ void DesktopWindowTreeHostWin::Init(const Widget::InitParams& params) {
+@@ -333,6 +347,13 @@ void DesktopWindowTreeHostWin::Init(const Widget::InitParams& params) {
    InitHost();
    window()->Show();
  
@@ -464,7 +476,7 @@ index bc8e826e5e3fbab4b1ad7a9839c3a3878ec7691f..bd508c63ce252da5c627fa03cdcabf27
    // Stack immediately above its parent so that it does not cover other
    // root-level windows, with the exception of menus and security surfaces, to
    // allow them to be displayed on top of other windows.
-@@ -1375,6 +1396,18 @@ void DesktopWindowTreeHostWin::HandleWindowMinimizedOrRestored(bool restored) {
+@@ -1428,6 +1449,18 @@ void DesktopWindowTreeHostWin::HandleWindowMinimizedOrRestored(bool restored) {
  
    if (restored) {
      window()->Show();
@@ -483,7 +495,7 @@ index bc8e826e5e3fbab4b1ad7a9839c3a3878ec7691f..bd508c63ce252da5c627fa03cdcabf27
    } else {
      window()->Hide();
    }
-@@ -1396,11 +1429,17 @@ void DesktopWindowTreeHostWin::HandleFrameChanged() {
+@@ -1449,11 +1482,17 @@ void DesktopWindowTreeHostWin::HandleFrameChanged() {
  }
  
  void DesktopWindowTreeHostWin::HandleNativeFocus(HWND last_focused_window) {
@@ -503,7 +515,7 @@ index bc8e826e5e3fbab4b1ad7a9839c3a3878ec7691f..bd508c63ce252da5c627fa03cdcabf27
  }
  
  bool DesktopWindowTreeHostWin::HandleMouseEvent(ui::MouseEvent* event) {
-@@ -1409,6 +1448,12 @@ bool DesktopWindowTreeHostWin::HandleMouseEvent(ui::MouseEvent* event) {
+@@ -1462,6 +1501,12 @@ bool DesktopWindowTreeHostWin::HandleMouseEvent(ui::MouseEvent* event) {
      return true;
    }
  
@@ -516,7 +528,7 @@ index bc8e826e5e3fbab4b1ad7a9839c3a3878ec7691f..bd508c63ce252da5c627fa03cdcabf27
    SendEventToSink(event);
    return event->handled();
  }
-@@ -1615,9 +1660,18 @@ void DesktopWindowTreeHostWin::SetBoundsInDIP(const gfx::Rect& bounds) {
+@@ -1715,8 +1760,17 @@ void DesktopWindowTreeHostWin::SetBoundsInDIP(const gfx::Rect& bounds) {
    // positions in variable-DPI situations. See https://crbug.com/1224715 for
    // details.
    aura::Window* root = nullptr;
@@ -526,21 +538,20 @@ index bc8e826e5e3fbab4b1ad7a9839c3a3878ec7691f..bd508c63ce252da5c627fa03cdcabf27
 +    root = AsWindowTreeHost()->window();
 +  }
 +  gfx::Rect bounds_in_pixels =
-       display::Screen::Get()->DIPToScreenRectInWindow(
-           root, AdjustedContentBounds(bounds));
+       display::Screen::Get()->DIPToScreenRectInWindow(root, bounds);
 +  if (has_external_parent_ && !is_menu_) {
 +    // Child windows always have origin (0,0).
 +    // Menus need to use proper screen coordinates for positioning.
 +    bounds_in_pixels.set_origin(gfx::Point(0, 0));
 +  }
-   AsWindowTreeHost()->SetBoundsInPixels(bounds_in_pixels);
+   AsWindowTreeHost()->SetBoundsInPixels(
+       AdjustedContentBoundsInPixels(bounds_in_pixels));
  }
- 
 diff --git ui/views/widget/desktop_aura/desktop_window_tree_host_win.h ui/views/widget/desktop_aura/desktop_window_tree_host_win.h
-index 16bb1c377691bf20298eb87e5ed95f0c951fafac..5e47434bcf5c60e541e1bfdb92683094a1174c1f 100644
+index 0a987a8a5f79c8242585e82e57ab3ac509f11d28..2285417317c2d4e120bcd8b122165ef4c4859bd2 100644
 --- ui/views/widget/desktop_aura/desktop_window_tree_host_win.h
 +++ ui/views/widget/desktop_aura/desktop_window_tree_host_win.h
-@@ -381,6 +381,17 @@ class VIEWS_EXPORT DesktopWindowTreeHostWin
+@@ -385,6 +385,17 @@ class VIEWS_EXPORT DesktopWindowTreeHostWin
    // Overrides the remote session detection for testing.
    std::optional<bool> remote_session_for_testing_;
  
@@ -559,10 +570,10 @@ index 16bb1c377691bf20298eb87e5ed95f0c951fafac..5e47434bcf5c60e541e1bfdb92683094
    // the implementation of ::ShowCursor() is based on a counter, so making this
    // member static ensures that ::ShowCursor() is always called exactly once
 diff --git ui/views/widget/native_widget_mac.mm ui/views/widget/native_widget_mac.mm
-index 02db68344e6dccab55b4e8adc673367e7ff57504..00a2d1a7bfebf78102385c6045771217d4c009f7 100644
+index fcdf08f6a9ea622bdcd8264f565a5d6d07a02b21..3d13d478728521d52588ed84eb0f77b4d51e711c 100644
 --- ui/views/widget/native_widget_mac.mm
 +++ ui/views/widget/native_widget_mac.mm
-@@ -782,6 +782,7 @@ void NativeWidgetMac::Show(ui::mojom::WindowShowState show_state,
+@@ -790,6 +790,7 @@ void NativeWidgetMac::Show(ui::mojom::WindowShowState show_state,
        break;
      case ui::mojom::WindowShowState::kMaximized:
      case ui::mojom::WindowShowState::kFullscreen:
@@ -571,10 +582,10 @@ index 02db68344e6dccab55b4e8adc673367e7ff57504..00a2d1a7bfebf78102385c6045771217
        break;
      case ui::mojom::WindowShowState::kEnd:
 diff --git ui/views/widget/widget.cc ui/views/widget/widget.cc
-index eb2f39791d6fd0ea24df04de41b417985e5f409a..bd51cef874546f32c3ad08f93c1555ef7674013e 100644
+index 7718d37f628c957008c86926e40848cfec14acbe..b66092fc1ce2cfa721c75d0aeef1a01bf30ac246 100644
 --- ui/views/widget/widget.cc
 +++ ui/views/widget/widget.cc
-@@ -262,8 +262,8 @@ ui::ZOrderLevel Widget::InitParams::EffectiveZOrderLevel() const {
+@@ -265,8 +265,8 @@ ui::ZOrderLevel Widget::InitParams::EffectiveZOrderLevel() const {
    }
  }
  
@@ -585,7 +596,7 @@ index eb2f39791d6fd0ea24df04de41b417985e5f409a..bd51cef874546f32c3ad08f93c1555ef
  }
  
  void Widget::InitParams::SetParent(gfx::NativeView parent_view) {
-@@ -528,7 +528,8 @@ void Widget::Init(InitParams params) {
+@@ -535,7 +535,8 @@ void Widget::Init(InitParams params) {
    }
  
    params.child |= (params.type == InitParams::TYPE_CONTROL);
@@ -595,7 +606,7 @@ index eb2f39791d6fd0ea24df04de41b417985e5f409a..bd51cef874546f32c3ad08f93c1555ef
    is_autosized_ = params.autosize;
  
    if (params.opacity == views::Widget::InitParams::WindowOpacity::kInferred &&
-@@ -629,9 +630,14 @@ void Widget::Init(InitParams params) {
+@@ -636,9 +637,14 @@ void Widget::Init(InitParams params) {
  
      if (show_state == ui::mojom::WindowShowState::kMaximized) {
        Maximize();
@@ -610,7 +621,7 @@ index eb2f39791d6fd0ea24df04de41b417985e5f409a..bd51cef874546f32c3ad08f93c1555ef
      }
  
  #if BUILDFLAG(IS_CHROMEOS)
-@@ -644,7 +650,12 @@ void Widget::Init(InitParams params) {
+@@ -651,7 +657,12 @@ void Widget::Init(InitParams params) {
    } else if (delegate) {
      SetContentsView(delegate->TransferOwnershipOfContentsView());
      if (should_set_initial_bounds) {
@@ -624,7 +635,7 @@ index eb2f39791d6fd0ea24df04de41b417985e5f409a..bd51cef874546f32c3ad08f93c1555ef
      }
    }
  
-@@ -2193,10 +2204,16 @@ void Widget::OnNativeWidgetParentChanged(gfx::NativeView parent) {
+@@ -2236,10 +2247,16 @@ void Widget::OnNativeWidgetParentChanged(gfx::NativeView parent) {
  }
  
  gfx::Size Widget::GetMinimumSize() const {
@@ -641,7 +652,7 @@ index eb2f39791d6fd0ea24df04de41b417985e5f409a..bd51cef874546f32c3ad08f93c1555ef
    return non_client_view_ ? non_client_view_->GetMaximumSize() : gfx::Size();
  }
  
-@@ -2502,7 +2519,8 @@ bool Widget::SetInitialFocus(ui::mojom::WindowShowState show_state) {
+@@ -2558,7 +2575,8 @@ bool Widget::SetInitialFocus(ui::mojom::WindowShowState show_state) {
    View* v = widget_delegate_->GetInitiallyFocusedView();
    if (!focus_on_creation_ ||
        show_state == ui::mojom::WindowShowState::kInactive ||
@@ -652,7 +663,7 @@ index eb2f39791d6fd0ea24df04de41b417985e5f409a..bd51cef874546f32c3ad08f93c1555ef
      // focus when the window is restored.
      if (v) {
 diff --git ui/views/widget/widget.h ui/views/widget/widget.h
-index 30114c58ff96a3a4c3ecb56d1423a6aee9c03e77..ba68d8bf4a3a225429d3da985864d59c543c05ef 100644
+index 4bb2cab987aa8a8445f3e773d6d1d7a844eb9517..178801ac611a1b92ef3ac3f01b01c34cddee2794 100644
 --- ui/views/widget/widget.h
 +++ ui/views/widget/widget.h
 @@ -450,6 +450,8 @@ class VIEWS_EXPORT Widget : public internal::NativeWidgetDelegate,
@@ -674,7 +685,7 @@ index 30114c58ff96a3a4c3ecb56d1423a6aee9c03e77..ba68d8bf4a3a225429d3da985864d59c
    // Deactivates the widget, making the next window in the Z order the active
    // window.
 diff --git ui/views/widget/widget_delegate.h ui/views/widget/widget_delegate.h
-index 2365f88bddec11d282940f32255b79b4e4ede583..25d51bbfb49e94e1ac873c3defb093c6c620bb7d 100644
+index 1e6e3599f192830ebe61f85c9c2bd71612ba1d24..7861cb4a57876d30afdb331a47cf3054ef11d35f 100644
 --- ui/views/widget/widget_delegate.h
 +++ ui/views/widget/widget_delegate.h
 @@ -770,6 +770,10 @@ class VIEWS_EXPORT WidgetDelegate {
@@ -689,10 +700,10 @@ index 2365f88bddec11d282940f32255b79b4e4ede583..25d51bbfb49e94e1ac873c3defb093c6
    bool enable_arrow_key_traversal() const {
      return params_.enable_arrow_key_traversal;
 diff --git ui/views/widget/widget_hwnd_utils.cc ui/views/widget/widget_hwnd_utils.cc
-index 56ed7cad8652cf57e597bb7f369e9e659ea6ed4d..e5f68885fa41fc9da62e746ca790816b901b4321 100644
+index c7be11d5e9cad3652ff9dd65532d9b58c11dac5b..8a744cab6a2b4217224af283e55779d8ec3acaa1 100644
 --- ui/views/widget/widget_hwnd_utils.cc
 +++ ui/views/widget/widget_hwnd_utils.cc
-@@ -80,7 +80,8 @@ WindowStyles CalculateWindowStylesFromInitParams(
+@@ -82,7 +82,8 @@ WindowStyles CalculateWindowStylesFromInitParams(
          styles.style &= static_cast<DWORD>(~(WS_THICKFRAME | WS_MAXIMIZEBOX));
        }
        if (params.remove_standard_frame) {
@@ -703,10 +714,10 @@ index 56ed7cad8652cf57e597bb7f369e9e659ea6ed4d..e5f68885fa41fc9da62e746ca790816b
  
        if (native_widget_delegate->IsDialogBox()) {
 diff --git ui/views/win/hwnd_message_handler.cc ui/views/win/hwnd_message_handler.cc
-index 42fd0087319f0ce9a15b327b52403607e08d092a..fed80bd5d23de0a1fdb707ed236bc7b839718bf2 100644
+index 5c1a64a9a7e92ddee78bd024baa36733f5a9e18f..ef6119d26fc45cd89ce433d108152f7abc5acc64 100644
 --- ui/views/win/hwnd_message_handler.cc
 +++ ui/views/win/hwnd_message_handler.cc
-@@ -916,7 +916,11 @@ bool HWNDMessageHandler::IsVisible() const {
+@@ -1000,7 +1000,11 @@ bool HWNDMessageHandler::IsVisible() const {
  }
  
  bool HWNDMessageHandler::IsActive() const {
@@ -719,7 +730,7 @@ index 42fd0087319f0ce9a15b327b52403607e08d092a..fed80bd5d23de0a1fdb707ed236bc7b8
  }
  
  bool HWNDMessageHandler::IsMinimized() const {
-@@ -3483,10 +3487,13 @@ LRESULT HWNDMessageHandler::HandleMouseEventInternal(UINT message,
+@@ -3669,10 +3673,13 @@ LRESULT HWNDMessageHandler::HandleMouseEventInternal(UINT message,
    } else if (event.type() == ui::EventType::kMousewheel) {
      ui::MouseWheelEvent mouse_wheel_event(msg);
      // Reroute the mouse wheel to the window under the pointer if applicable.

@@ -1,8 +1,8 @@
 diff --git content/browser/devtools/devtools_instrumentation.h content/browser/devtools/devtools_instrumentation.h
-index 2d540b7ada3e045364ebb3218d059c12bba3a786..83e0c88e247f2f39a3da7835fbd1841dc0a5d8ce 100644
+index aabfd5eaae595914028dc08f34d5553ddce8d654..cad86a3e13d175f16f41f00a197d6d3245347bf1 100644
 --- content/browser/devtools/devtools_instrumentation.h
 +++ content/browser/devtools/devtools_instrumentation.h
-@@ -177,7 +177,7 @@ bool ApplyUserAgentMetadataOverrides(
+@@ -171,7 +171,7 @@ bool ApplyUserAgentMetadataOverrides(
      std::optional<blink::UserAgentMetadata>* override_out,
      const GURL& url);
  
@@ -12,7 +12,7 @@ index 2d540b7ada3e045364ebb3218d059c12bba3a786..83e0c88e247f2f39a3da7835fbd1841d
  
   public:
 diff --git content/browser/renderer_host/input/mouse_wheel_phase_handler.h content/browser/renderer_host/input/mouse_wheel_phase_handler.h
-index 0e48e79829001f718f219ed144de9c119240413f..eaca632ed4407b3fa7ce88c3a4c0c8abd75f8dfc 100644
+index cc1862d5de711050d20fcdb50969fc89bb7b90db..681fcf195af7a41ad851125d9430e15801c24e1b 100644
 --- content/browser/renderer_host/input/mouse_wheel_phase_handler.h
 +++ content/browser/renderer_host/input/mouse_wheel_phase_handler.h
 @@ -9,6 +9,7 @@
@@ -46,7 +46,7 @@ index 09d80f2ba678df9ab1b9b2b74ad66d4546036fb2..5dbff44c280a145c65146279a971620f
    explicit SyntheticGestureTargetBase(RenderWidgetHostImpl* host);
  
 diff --git third_party/blink/renderer/controller/BUILD.gn third_party/blink/renderer/controller/BUILD.gn
-index 2732667d0e078878c07de3e188d291dbcdc5797f..36b69028cae9789f174973170da1cbaad83b92df 100644
+index c788b862335b000b9d89c0dc91722009e74427bc..df98c504195081734742fd443296781f4d120923 100644
 --- third_party/blink/renderer/controller/BUILD.gn
 +++ third_party/blink/renderer/controller/BUILD.gn
 @@ -3,6 +3,7 @@
@@ -57,8 +57,8 @@ index 2732667d0e078878c07de3e188d291dbcdc5797f..36b69028cae9789f174973170da1cbaa
  import("//testing/test.gni")
  import("//third_party/blink/renderer/bindings/bindings.gni")
  import("//third_party/blink/renderer/config.gni")
-@@ -72,6 +73,15 @@ component("controller") {
-     "performance_manager/v8_worker_memory_reporter.h",
+@@ -73,6 +74,15 @@ component("controller") {
+     "web_memory_features.cc",
    ]
  
 +  if (enable_cef) {

@@ -1,5 +1,5 @@
 diff --git chrome/browser/ui/javascript_dialogs/javascript_tab_modal_dialog_manager_delegate_desktop.cc chrome/browser/ui/javascript_dialogs/javascript_tab_modal_dialog_manager_delegate_desktop.cc
-index f4e47bcb18e2f4d68eeece6da522c57d7a23ff47..a8687e01e4fed14cbcc159d02aa1aa751746345d 100644
+index 90fe9035cbbfa4105a02f24231e72ab233dd54e3..5a432a8d9ad91ab05a47fb89fdbfe8c9ce21ab88 100644
 --- chrome/browser/ui/javascript_dialogs/javascript_tab_modal_dialog_manager_delegate_desktop.cc
 +++ chrome/browser/ui/javascript_dialogs/javascript_tab_modal_dialog_manager_delegate_desktop.cc
 @@ -7,6 +7,7 @@
@@ -10,9 +10,9 @@ index f4e47bcb18e2f4d68eeece6da522c57d7a23ff47..a8687e01e4fed14cbcc159d02aa1aa75
  #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
  #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
-@@ -29,6 +30,22 @@
- #include "chrome/browser/safe_browsing/user_interaction_observer.h"
- #endif
+@@ -30,6 +31,22 @@ JavaScriptTabModalDialogManagerDelegateDesktop::
+         content::WebContents* web_contents)
+     : web_contents_(web_contents) {}
  
 +#if BUILDFLAG(ENABLE_CEF)
 +#include "cef/libcef/browser/chrome/extensions/chrome_extension_util.h"
@@ -31,9 +31,9 @@ index f4e47bcb18e2f4d68eeece6da522c57d7a23ff47..a8687e01e4fed14cbcc159d02aa1aa75
 +}  // namespace
 +
  JavaScriptTabModalDialogManagerDelegateDesktop::
-     JavaScriptTabModalDialogManagerDelegateDesktop(
-         content::WebContents* web_contents)
-@@ -84,6 +101,9 @@ bool JavaScriptTabModalDialogManagerDelegateDesktop::IsWebContentsForemost() {
+     ~JavaScriptTabModalDialogManagerDelegateDesktop() {
+   // TODO(crbug.com/590606248): CHECK-exclusion: Convert to a CHECK once we are
+@@ -69,6 +86,9 @@ bool JavaScriptTabModalDialogManagerDelegateDesktop::IsWebContentsForemost() {
    BrowserWindowInterface* browser =
        GetLastActiveBrowserWindowInterfaceWithAnyProfile();
    if (!browser) {
@@ -43,7 +43,7 @@ index f4e47bcb18e2f4d68eeece6da522c57d7a23ff47..a8687e01e4fed14cbcc159d02aa1aa75
      // It's rare, but there are crashes from where sites are trying to show
      // dialogs in the split second of time between when their Browser is gone
      // and they're gone. In that case, bail. https://crbug.com/40727952
-@@ -116,6 +136,9 @@ bool JavaScriptTabModalDialogManagerDelegateDesktop::IsApp() {
+@@ -101,6 +121,9 @@ bool JavaScriptTabModalDialogManagerDelegateDesktop::IsApp() {
  bool JavaScriptTabModalDialogManagerDelegateDesktop::CanShowModalUI() {
    tabs::TabInterface* tab =
        tabs::TabInterface::MaybeGetFromContents(web_contents_);

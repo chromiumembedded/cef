@@ -1,5 +1,5 @@
 diff --git components/component_updater/component_updater_service.h components/component_updater/component_updater_service.h
-index 45fd0dffb50a77e8c462b9f921fc05518c5193e3..77143f9a20211809b221c862161730a35d3d5afe 100644
+index 3d1804a537eaffabfa83e9f43e6b2aa7e09c76a5..88bd498a94273fadefa93618db664ea7f116a97e 100644
 --- components/component_updater/component_updater_service.h
 +++ components/component_updater/component_updater_service.h
 @@ -21,6 +21,7 @@
@@ -10,7 +10,7 @@ index 45fd0dffb50a77e8c462b9f921fc05518c5193e3..77143f9a20211809b221c862161730a3
  class ComponentsHandler;
  class PluginObserver;
  
-@@ -243,6 +244,7 @@ class OnDemandUpdater {
+@@ -226,6 +227,7 @@ class OnDemandUpdater {
    friend class ash::SmartDimComponentIntegrationTest;
    friend class CrOSComponentInstaller;
  #endif  // BUILDFLAG(IS_CHROMEOS)

@@ -683,7 +683,8 @@ void CefWindowView::CreateWidget(gfx::AcceleratedWidget parent_widget) {
   CHECK(x11window != x11::Window::None);
 
   if (is_frameless_) {
-    ui::SetUseOSWindowFrame(x11window, false);
+    ui::SetMotifWmHints(x11window, /*use_os_window_frame=*/false,
+                        widget->widget_delegate()->CanMaximize());
   }
 
   if (host_widget) {
@@ -697,7 +698,7 @@ void CefWindowView::CreateWidget(gfx::AcceleratedWidget parent_widget) {
       // The presence of _NET_WM_STATE_MODAL in _NET_SUPPORTED indicates
       // possible window manager support. However, some window managers still
       // don't support this properly.
-      x11::Atom modal_atom = x11::GetAtom("_NET_WM_STATE_MODAL");
+      x11::Atom modal_atom = connection->GetAtom("_NET_WM_STATE_MODAL");
       if (connection->WmSupportsHint(modal_atom)) {
         ui::SetWMSpecState(x11window, true, modal_atom, x11::Atom::None);
       } else {
@@ -709,9 +710,9 @@ void CefWindowView::CreateWidget(gfx::AcceleratedWidget parent_widget) {
     // From GtkUiPlatformX11::SetGtkWidgetTransientFor:
     connection->SetProperty(x11window, x11::Atom::WM_TRANSIENT_FOR,
                             x11::Atom::WINDOW, parent);
-    connection->SetProperty(x11window, x11::GetAtom("_NET_WM_WINDOW_TYPE"),
-                            x11::Atom::ATOM,
-                            x11::GetAtom("_NET_WM_WINDOW_TYPE_DIALOG"));
+    connection->SetProperty(
+        x11window, connection->GetAtom("_NET_WM_WINDOW_TYPE"), x11::Atom::ATOM,
+        connection->GetAtom("_NET_WM_WINDOW_TYPE_DIALOG"));
 
     ui::LinuxUiDelegate::GetInstance()->SetTransientWindowForParent(
         parent, static_cast<gfx::AcceleratedWidget>(x11window));

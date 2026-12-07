@@ -1,8 +1,8 @@
 diff --git ui/views/controls/textfield/textfield.cc ui/views/controls/textfield/textfield.cc
-index 98f9190d2b2daf42e396de89a8cec7eb306dcb8a..a0e4e73f056de89baea96aa93fdec8525e25d0b0 100644
+index e8563308539f2e3d32307bb49988acfc0b8da3a1..5703d8c7e818d45a163c2508526ee0e6c0a02b15 100644
 --- ui/views/controls/textfield/textfield.cc
 +++ ui/views/controls/textfield/textfield.cc
-@@ -3337,6 +3337,10 @@ void Textfield::OnEnabledChanged() {
+@@ -3382,6 +3382,10 @@ void Textfield::OnEnabledChanged() {
    if (GetInputMethod()) {
      GetInputMethod()->OnTextInputTypeChanged(this);
    }

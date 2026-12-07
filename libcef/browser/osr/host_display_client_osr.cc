@@ -63,7 +63,7 @@ void CefLayeredWindowUpdaterOSR::SetActive(bool active) {
 }
 
 const void* CefLayeredWindowUpdaterOSR::GetPixelMemory() const {
-  return shared_memory_.memory();
+  return shared_memory_.data();
 }
 
 gfx::Size CefLayeredWindowUpdaterOSR::GetPixelSize() const {

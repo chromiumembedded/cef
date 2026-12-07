@@ -17,7 +17,7 @@ index e59ca9ea3884c7265ee3dab87aa7b77771ff5df5..6f7b58373550a4272661ef4649caf7cc
        std::move(dialog_model), std::move(anchor),
        views::BubbleBorder::TOP_RIGHT);
 diff --git chrome/browser/ui/views/certificate_selector.cc chrome/browser/ui/views/certificate_selector.cc
-index 7949083aaf637a9ff26a2c50331766151cf5febb..433ea595f248b61ba1e94a05dbc05141513f5260 100644
+index 405b22045ed2f9a281123d73362d3de14f9c683c..29c081c55d34a19a0f8d57e71178279b0aef67e8 100644
 --- chrome/browser/ui/views/certificate_selector.cc
 +++ chrome/browser/ui/views/certificate_selector.cc
 @@ -337,8 +337,13 @@ void CertificateSelector::ViewCertButtonPressed() {

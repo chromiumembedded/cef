@@ -1,16 +1,15 @@
 diff --git chrome/browser/ui/bookmarks/bookmark_stats.cc chrome/browser/ui/bookmarks/bookmark_stats.cc
-index d3dc4ca07c07ae897cacbedd757ddc904f7e2f69..9425ad8b676a2500e900d4784e5adf1bd3ea1746 100644
+index ecaaf4e74a24031ff95b0fb9b41bbb215804292a..edcaf90c5c5239f699dd7c98d7684c2e83ee4a96 100644
 --- chrome/browser/ui/bookmarks/bookmark_stats.cc
 +++ chrome/browser/ui/bookmarks/bookmark_stats.cc
-@@ -31,11 +31,15 @@ bool IsBookmarkBarLocation(BookmarkLaunchLocation location) {
- auto GetMetricProfile(const Profile* profile) {
-   CHECK(profile, base::NotFatalUntil::M162);
-   CHECK(profile->IsRegularProfile() ||
--            profile->IsPrimaryOTRProfileWithRegularParent(),
-+            profile->IsPrimaryOTRProfileWithRegularParent() ||
-+            (profile->IsOffTheRecord() &&
-+             profile->GetOTRProfileID().IsUniqueForCEF()),
-         base::NotFatalUntil::M162);
+@@ -33,10 +33,14 @@ auto GetMetricProfile(const Profile* profile) {
+   // TODO(crbug.com/580150197): CHECK-exclusion: Convert to a CHECK once we are
+   // confident it won't be triggered.
+   DCHECK(profile->IsRegularProfile() ||
+-         profile->IsPrimaryOTRProfileWithRegularParent());
++         profile->IsPrimaryOTRProfileWithRegularParent() ||
++         (profile->IsOffTheRecord() &&
++          profile->GetOTRProfileID().IsUniqueForCEF()));
    if (profile->IsRegularProfile()) {
      return profile_metrics::BrowserProfileType::kRegular;
 -  } else if (profile->IsIncognitoProfile()) {
@@ -21,35 +20,20 @@ index d3dc4ca07c07ae897cacbedd757ddc904f7e2f69..9425ad8b676a2500e900d4784e5adf1b
    }
    return profile_metrics::BrowserProfileType::kEnterpriseIsolated;
 diff --git chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc
-index 51cd6f5fb1113e564a2fb41357a70c9e327a3e93..231c457e32ddeb7b0de8c2022028a3268b1ae478 100644
+index 4d415d8a48cef09429a7b287363e0349a73ede09..0406fbbc6d8850f8515c764b72e685ccee9625b0 100644
 --- chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc
 +++ chrome/browser/ui/views/incognito_clear_browsing_data_dialog.cc
-@@ -30,7 +30,9 @@ IncognitoClearBrowsingDataDialog::IncognitoClearBrowsingDataDialog(
-       dialog_type_(type),
-       incognito_profile_(incognito_profile) {
+@@ -34,7 +34,9 @@ IncognitoClearBrowsingDataDialog::IncognitoClearBrowsingDataDialog(
    CHECK(incognito_profile_, base::NotFatalUntil::M162);
--  CHECK(incognito_profile_->IsPrimaryOTRProfileWithRegularParent(),
-+  CHECK(incognito_profile_->IsPrimaryOTRProfileWithRegularParent() ||
-+            (incognito_profile_->IsOffTheRecord() &&
-+             incognito_profile_->GetOTRProfileID().IsUniqueForCEF()),
-         base::NotFatalUntil::M162);
+   // TODO(crbug.com/587127122): CHECK-exclusion: Convert to a CHECK once we are
+   // confident it won't be triggered.
+-  DCHECK(incognito_profile_->IsPrimaryOTRProfileWithRegularParent());
++  DCHECK(incognito_profile_->IsPrimaryOTRProfileWithRegularParent() ||
++         (incognito_profile_->IsOffTheRecord() &&
++          incognito_profile_->GetOTRProfileID().IsUniqueForCEF()));
    SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
    SetShowCloseButton(true);
-diff --git chrome/browser/ui/views/incognito_clear_browsing_data_dialog_coordinator.cc chrome/browser/ui/views/incognito_clear_browsing_data_dialog_coordinator.cc
-index a25ab3f48090fa03837f18dc22d2914a43d300ae..32360fdadab30b6aa82ad3b979f6b994b041534d 100644
---- chrome/browser/ui/views/incognito_clear_browsing_data_dialog_coordinator.cc
-+++ chrome/browser/ui/views/incognito_clear_browsing_data_dialog_coordinator.cc
-@@ -23,6 +23,10 @@ IncognitoClearBrowsingDataDialogCoordinator::
- void IncognitoClearBrowsingDataDialogCoordinator::Show(
-     IncognitoClearBrowsingDataDialog::Type type,
-     views::BubbleAnchor anchor) {
-+  // The full toolbar may not be visible.
-+  if (anchor.IsNull())
-+    return;
-+
-   if (bubble_tracker_.view() && bubble_tracker_.view()->GetWidget()) {
-     // Ensure the previous bubble is closed before creating and showing the new
-     // one.
+ 
 diff --git chrome/browser/ui/views/profiles/incognito_menu_view.cc chrome/browser/ui/views/profiles/incognito_menu_view.cc
 index 5e34acec16e1f581d7842e4210f00fd9b107ad70..bbe3cd63f1a921d0e62ad91a60af4ee009837fb9 100644
 --- chrome/browser/ui/views/profiles/incognito_menu_view.cc
@@ -66,17 +50,16 @@ index 5e34acec16e1f581d7842e4210f00fd9b107ad70..bbe3cd63f1a921d0e62ad91a60af4ee0
                                   ax::mojom::NameFrom::kAttribute);
  
 diff --git chrome/browser/ui/views/profiles/profile_menu_coordinator.cc chrome/browser/ui/views/profiles/profile_menu_coordinator.cc
-index 8f3d9b2cb76366808ee64587aaa943af00e323f0..e1c6ae829bb969013a4743566e7d3e2b3036959c 100644
+index dc2cda836c39fda46f4584e618388c93a6064811..e54975e0b69bdf368a1659398ec43af935f01473 100644
 --- chrome/browser/ui/views/profiles/profile_menu_coordinator.cc
 +++ chrome/browser/ui/views/profiles/profile_menu_coordinator.cc
-@@ -105,7 +105,9 @@ void ProfileMenuCoordinator::ShowWithPromoResults(
-   auto avatar_toolbar_button = GetAvatarToolbarButton();
+@@ -163,7 +163,8 @@ void ProfileMenuCoordinator::ShowBubble(
+ 
    std::unique_ptr<ProfileMenuViewBase> bubble;
    const bool is_incognito = GetProfile()->IsIncognitoProfile();
 -  if (is_incognito) {
-+  if (is_incognito ||
-+         (GetProfile()->IsOffTheRecord() &&
-+          GetProfile()->GetOTRProfileID().IsUniqueForCEF())) {
-     bubble = std::make_unique<IncognitoMenuView>(avatar_toolbar_button,
-                                                  &browser_.get());
++  if (is_incognito || (GetProfile()->IsOffTheRecord() &&
++                       GetProfile()->GetOTRProfileID().IsUniqueForCEF())) {
+     bubble = std::make_unique<IncognitoMenuView>(anchor, &browser_.get());
    } else if (GetProfile()->IsEnterpriseIsolatedModeProfile()) {
+     bubble = std::make_unique<IsolatedModeMenuView>(anchor, &browser_.get());

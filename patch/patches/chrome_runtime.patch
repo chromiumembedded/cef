@@ -1,8 +1,8 @@
 diff --git chrome/app/chrome_main_delegate.cc chrome/app/chrome_main_delegate.cc
-index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca51b64a60 100644
+index ca52815ca277e192e29cd1b90f7480ea09439ed4..5271956320a5ec411da33d12b565e5abc80958a7 100644
 --- chrome/app/chrome_main_delegate.cc
 +++ chrome/app/chrome_main_delegate.cc
-@@ -40,6 +40,7 @@
+@@ -41,6 +41,7 @@
  #include "base/time/time.h"
  #include "base/timer/timer.h"
  #include "build/build_config.h"
@@ -10,15 +10,15 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
  #include "chrome/common/buildflags.h"
  #include "chrome/common/channel_info.h"
  #include "chrome/common/chrome_constants.h"
-@@ -651,6 +652,7 @@ struct MainFunction {
- };
+@@ -658,6 +659,7 @@ void RemoveDisableWebSecuritySwitch() {
+       switches::kDisableWebSecurity);
+ }
  
- #if !defined(BUILDING_CHROME_RENDERER)
 +#if !BUILDFLAG(ENABLE_CEF)
  // Initializes the user data dir. Must be called before InitializeLocalState().
  void InitializeUserDataDir(base::CommandLine* command_line) {
  #if BUILDFLAG(IS_WIN)
-@@ -796,6 +798,7 @@ void RecordMainStartupMetrics(const StartupTimestamps& timestamps) {
+@@ -831,6 +833,7 @@ void RecordMainStartupMetrics(const StartupTimestamps& timestamps) {
  
    startup_metric_utils::GetCommon().RecordChromeMainEntryTime(now);
  }
@@ -26,7 +26,7 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
  
  #if BUILDFLAG(IS_WIN) && !defined(BUILDING_CHROME_RENDERER)
  constexpr wchar_t kOnResourceExhaustedMessage[] =
-@@ -874,6 +877,10 @@ ChromeMainDelegate::~ChromeMainDelegate() {
+@@ -917,6 +920,10 @@ ChromeMainDelegate::~ChromeMainDelegate() {
  ChromeMainDelegate::~ChromeMainDelegate() = default;
  #endif  // !BUILDFLAG(IS_ANDROID)
  
@@ -37,7 +37,7 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
  std::optional<int> ChromeMainDelegate::PostEarlyInitialization(
      InvokedIn invoked_in) {
    DUMP_WILL_BE_CHECK(base::ThreadPoolInstance::Get());
-@@ -900,7 +907,7 @@ std::optional<int> ChromeMainDelegate::PostEarlyInitialization(
+@@ -943,7 +950,7 @@ std::optional<int> ChromeMainDelegate::PostEarlyInitialization(
      // future session's metrics.
      DeferBrowserMetrics(user_data_dir);
  
@@ -46,7 +46,7 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
      // In the case the process is not the singleton process, the uninstall tasks
      // need to be executed here. A window will be displayed asking to close all
      // running instances.
-@@ -984,8 +991,9 @@ std::optional<int> ChromeMainDelegate::PostEarlyInitialization(
+@@ -1033,8 +1040,9 @@ std::optional<int> ChromeMainDelegate::PostEarlyInitialization(
    CommonEarlyInitialization();
  
    // Initializes the resource bundle and determines the locale.
@@ -58,7 +58,7 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
    chrome_feature_list_creator->SetApplicationLocale(actual_locale);
  
  #if BUILDFLAG(CHROME_FOR_TESTING)
-@@ -1008,6 +1016,8 @@ std::optional<int> ChromeMainDelegate::PostEarlyInitialization(
+@@ -1057,6 +1065,8 @@ std::optional<int> ChromeMainDelegate::PostEarlyInitialization(
        new net::NetworkChangeNotifierFactoryAndroid());
  #endif
  
@@ -67,7 +67,7 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
    bool record = true;
  #if BUILDFLAG(IS_ANDROID)
    record =
-@@ -1016,6 +1026,7 @@ std::optional<int> ChromeMainDelegate::PostEarlyInitialization(
+@@ -1065,6 +1075,7 @@ std::optional<int> ChromeMainDelegate::PostEarlyInitialization(
    if (record) {
      chrome_content_browser_client_->startup_data()->RecordCoreSystemProfile();
    }
@@ -75,7 +75,7 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
  
  #if BUILDFLAG(IS_ANDROID)
    UmaSessionStats::OnStartup();
-@@ -1086,8 +1097,8 @@ void ChromeMainDelegate::CreateThreadPool(std::string_view name) {
+@@ -1132,8 +1143,8 @@ void ChromeMainDelegate::CreateThreadPool(std::string_view name) {
        std::make_unique<ChromeThreadProfilerClient>());
  
  // `ChromeMainDelegateAndroid::PreSandboxStartup` creates the profiler a little
@@ -86,7 +86,7 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
    // Start the sampling profiler as early as possible - namely, once the thread
    // pool has been created.
    sampling_profiler_ = std::make_unique<MainThreadStackSamplingProfiler>();
-@@ -1192,7 +1203,9 @@ void ChromeMainDelegate::SetupTracing() {
+@@ -1238,7 +1249,9 @@ void ChromeMainDelegate::SetupTracing() {
  }
  
  std::optional<int> ChromeMainDelegate::BasicStartupComplete() {
@@ -96,24 +96,25 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
  
  #if BUILDFLAG(IS_CHROMEOS)
    ash::BootTimesRecorder::Get()->SaveChromeMainStats();
-@@ -1579,23 +1592,29 @@ void ChromeMainDelegate::PreSandboxStartup() {
-   }
- #endif
+@@ -1619,11 +1632,12 @@ void ChromeMainDelegate::PreSandboxStartup() {
+   std::string process_type =
+       command_line.GetSwitchValueASCII(switches::kProcessType);
  
-+#if !BUILDFLAG(ENABLE_CEF)
- #if BUILDFLAG(IS_POSIX)
+-#if BUILDFLAG(IS_POSIX)
++#if BUILDFLAG(IS_POSIX) && !BUILDFLAG(ENABLE_CEF)
    ChromeCrashReporterClient::Create();
  #endif
-+#endif  // !BUILDFLAG(ENABLE_CEF)
  
  #if !defined(BUILDING_CHROME_RENDERER)
 +#if !BUILDFLAG(ENABLE_CEF)
    // Initialize the user data dir for any process type that needs it.
    if (chrome::ProcessNeedsProfileDir(process_type)) {
      InitializeUserDataDir(base::CommandLine::ForCurrentProcess());
+@@ -1641,13 +1655,16 @@ void ChromeMainDelegate::PreSandboxStartup() {
+     }
    }
-+#endif  // !BUILDFLAG(ENABLE_CEF)
  
++#endif  // !BUILDFLAG(ENABLE_CEF)
    // Register component_updater PathProvider after DIR_USER_DATA overridden by
    // command line flags. Maybe move the chrome PathProvider down here also?
    component_updater::RegisterPathProvider(chrome::DIR_COMPONENTS,
@@ -126,7 +127,7 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
  #endif  // !defined(BUILDING_CHROME_RENDERER)
  
  #if BUILDFLAG(IS_MAC)
-@@ -1603,9 +1622,11 @@ void ChromeMainDelegate::PreSandboxStartup() {
+@@ -1655,9 +1672,11 @@ void ChromeMainDelegate::PreSandboxStartup() {
    // resolves chrome::DIR_USER_DATA via GetCrashMetricsLocation() and
    // GetCollectStatsConsent(), and SetUpInstallerPreferences() may also update
    // upload consent in chrome::DIR_USER_DATA.
@@ -138,7 +139,7 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
  
  #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_WIN)
    // Android does InitLogging when library is loaded. Skip here.
-@@ -1702,7 +1723,8 @@ void ChromeMainDelegate::PreSandboxStartup() {
+@@ -1747,7 +1766,8 @@ void ChromeMainDelegate::PreSandboxStartup() {
  #else
      const std::string loaded_locale =
          ui::ResourceBundle::InitSharedInstanceWithLocale(
@@ -148,7 +149,7 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
  
      base::FilePath resources_pack_path;
      base::PathService::Get(chrome::FILE_RESOURCES_PACK, &resources_pack_path);
-@@ -1724,6 +1746,7 @@ void ChromeMainDelegate::PreSandboxStartup() {
+@@ -1769,6 +1789,7 @@ void ChromeMainDelegate::PreSandboxStartup() {
      CHECK(!loaded_locale.empty()) << "Locale could not be found for " << locale;
    }
  
@@ -156,7 +157,7 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
  #if BUILDFLAG(IS_POSIX) && !BUILDFLAG(IS_MAC)
    // Zygote needs to call InitCrashReporter() in RunZygote().
    if (process_type != switches::kZygoteProcess &&
-@@ -1760,6 +1783,7 @@ void ChromeMainDelegate::PreSandboxStartup() {
+@@ -1805,6 +1826,7 @@ void ChromeMainDelegate::PreSandboxStartup() {
    // After all the platform Breakpads have been initialized, store the command
    // line for crash reporting.
    crash_keys::SetCrashKeysFromCommandLine(command_line);
@@ -164,7 +165,7 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
  
  #if BUILDFLAG(ENABLE_PDF) && !defined(BUILDING_CHROME_RENDERER)
    MaybePatchGdiGetFontData();
-@@ -1892,6 +1916,7 @@ void ChromeMainDelegate::ZygoteForked() {
+@@ -1937,6 +1959,7 @@ void ChromeMainDelegate::ZygoteForked() {
    }
  #endif  // !defined(BUILDING_CHROME_RENDERER)
  
@@ -172,7 +173,7 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
    // Needs to be called after we have chrome::DIR_USER_DATA.  BrowserMain sets
    // this up for the browser process in a different manner.
    const base::CommandLine* command_line =
-@@ -1904,6 +1929,7 @@ void ChromeMainDelegate::ZygoteForked() {
+@@ -1949,6 +1972,7 @@ void ChromeMainDelegate::ZygoteForked() {
  
    // Reset the command line for the newly spawned process.
    crash_keys::SetCrashKeysFromCommandLine(*command_line);
@@ -180,15 +181,15 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
  }
  
  #endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
-@@ -2030,6 +2056,7 @@ void ChromeMainDelegate::InitializeMemorySystem() {
+@@ -2075,6 +2099,7 @@ void ChromeMainDelegate::InitializeMemorySystem() {
                               : memory_system::DispatcherParameters::
                                     AllocationTraceRecorderInclusion::kIgnore;
  
 +  memory_system_ = std::make_unique<memory_system::MemorySystem>();
-   memory_system::Initializer()
-       .SetGwpAsanParameters(gwp_asan_boost_sampling, process_type)
-       .SetProfilingClientParameters(chrome::GetChannel(),
-@@ -2037,7 +2064,7 @@ void ChromeMainDelegate::InitializeMemorySystem() {
+   memory_system::Initializer initializer;
+   if (EXPENSIVE_TEST_LOGIC_IS_ON() ||
+       !command_line->HasSwitch(switches::kTestType)) {
+@@ -2086,7 +2111,7 @@ void ChromeMainDelegate::InitializeMemorySystem() {
        .SetDispatcherParameters(memory_system::DispatcherParameters::
                                     PoissonAllocationSamplerInclusion::kEnforce,
                                 allocation_recorder_inclusion, process_type)
@@ -196,9 +197,9 @@ index 33a3b3844ad4839eb87c15c7aef0c956abd9f98e..520030cd938032061e5638e9875e52ca
 +      .Initialize(*memory_system_);
  }
  
- bool ChromeMainDelegate::IsInitFeatureListEarly() {
+ bool ChromeMainDelegate::DidPerformEarlyInitialization() {
 diff --git chrome/app/chrome_main_delegate.h chrome/app/chrome_main_delegate.h
-index 5fc1e70bb354e7cdf871c7f32f6fde51c80d57c7..c1cc079099f8c061f38230d395de0c327edac775 100644
+index 3eaad2e794f6f4aba61cbd3badf2510d0961ed29..0048c6f6cab90c0e6d27f8b3cb28685f1669ff40 100644
 --- chrome/app/chrome_main_delegate.h
 +++ chrome/app/chrome_main_delegate.h
 @@ -17,6 +17,7 @@
@@ -209,7 +210,7 @@ index 5fc1e70bb354e7cdf871c7f32f6fde51c80d57c7..c1cc079099f8c061f38230d395de0c32
  
  namespace base {
  class CommandLine;
-@@ -54,6 +55,8 @@ class ChromeMainDelegate : public content::ContentMainDelegate {
+@@ -56,6 +57,8 @@ class ChromeMainDelegate : public content::ContentMainDelegate {
  
    ~ChromeMainDelegate() override;
  
@@ -218,9 +219,9 @@ index 5fc1e70bb354e7cdf871c7f32f6fde51c80d57c7..c1cc079099f8c061f38230d395de0c32
   protected:
  #if !BUILDFLAG(IS_ANDROID)
    // Does not record startup metrics; for use in tests where
-@@ -108,6 +111,10 @@ class ChromeMainDelegate : public content::ContentMainDelegate {
+@@ -110,6 +113,10 @@ class ChromeMainDelegate : public content::ContentMainDelegate {
  
-   bool IsInitFeatureListEarly() override;
+   bool DidPerformEarlyInitialization() override;
  
 +  virtual ui::ResourceBundle::Delegate* GetResourceBundleDelegate() {
 +    return nullptr;
@@ -229,7 +230,7 @@ index 5fc1e70bb354e7cdf871c7f32f6fde51c80d57c7..c1cc079099f8c061f38230d395de0c32
  #if !defined(BUILDING_CHROME_RENDERER)
    std::unique_ptr<ChromeContentBrowserClient> chrome_content_browser_client_;
    std::unique_ptr<ChromeContentUtilityClient> chrome_content_utility_client_;
-@@ -116,7 +123,7 @@ class ChromeMainDelegate : public content::ContentMainDelegate {
+@@ -123,7 +130,7 @@ class ChromeMainDelegate : public content::ContentMainDelegate {
  
    ChromeContentClient chrome_content_client_;
  
@@ -239,7 +240,7 @@ index 5fc1e70bb354e7cdf871c7f32f6fde51c80d57c7..c1cc079099f8c061f38230d395de0c32
  #if !BUILDFLAG(IS_ANDROID)
    // The sampling profiler exists until the `ChromeContentBrowserClient` is
 diff --git chrome/app_shim/BUILD.gn chrome/app_shim/BUILD.gn
-index 56439cc88e064f5ba5a4f216cbf25f22e18cc7e8..4ba27900777f24a56446abea3e4c6c0b3754e2dd 100644
+index f01ba7fe5d82f513c4fdfed9e5da6cffb8a2f9e3..e6e24de6450607560eb5533bdfe657704bb075b8 100644
 --- chrome/app_shim/BUILD.gn
 +++ chrome/app_shim/BUILD.gn
 @@ -28,6 +28,7 @@ source_set("app_shim") {
@@ -248,8 +249,8 @@ index 56439cc88e064f5ba5a4f216cbf25f22e18cc7e8..4ba27900777f24a56446abea3e4c6c0b
      "//build:chromeos_buildflags",
 +    "//cef/libcef/features:buildflags",
      "//chrome:strings",
+     "//chrome/app:chrome_crash_user_streams",
      "//chrome/app:command_ids",
-     "//chrome/browser/renderer_host:history_swiper",
 diff --git chrome/app_shim/app_shim_main_delegate.mm chrome/app_shim/app_shim_main_delegate.mm
 index 35bfc1d162edcdc4548b2c78e879d753196a47a9..7482421c8b3915ea807681ffca8a214b867c1dd4 100644
 --- chrome/app_shim/app_shim_main_delegate.mm
@@ -273,10 +274,10 @@ index 35bfc1d162edcdc4548b2c78e879d753196a47a9..7482421c8b3915ea807681ffca8a214b
  
    // Initialize features and field trials, either from command line or from
 diff --git chrome/browser/chrome_browser_main.cc chrome/browser/chrome_browser_main.cc
-index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff71b393844 100644
+index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09b1a68802 100644
 --- chrome/browser/chrome_browser_main.cc
 +++ chrome/browser/chrome_browser_main.cc
-@@ -29,6 +29,7 @@
+@@ -30,6 +30,7 @@
  #include "base/values.h"
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
@@ -284,7 +285,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
  #include "chrome/browser/active_use_util.h"
  #include "chrome/browser/after_startup_task_utils.h"
  #include "chrome/browser/browser_features.h"
-@@ -546,7 +547,7 @@ void ProcessSingletonNotificationCallbackImpl(
+@@ -548,7 +549,7 @@ void ProcessSingletonNotificationCallbackImpl(
      return;
    }
  
@@ -293,16 +294,16 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
    // The uninstall command-line switch is handled by the origin process; see
    // ChromeMainDelegate::PostEarlyInitialization(...). The other process won't
    // be able to become the singleton process and will display a window asking
-@@ -1178,7 +1179,7 @@ int ChromeBrowserMainParts::OnLocalStateLoaded(
-       browser_process_->local_state());
-   platform_management_service->RefreshCache(base::NullCallback());
+@@ -1179,7 +1180,7 @@ int ChromeBrowserMainParts::OnLocalStateLoaded(
+   browser_process_->browser_policy_connector()->RefreshManagementServiceCache(
+       platform_management_service);
  
 -#if BUILDFLAG(IS_WIN)
 +#if BUILDFLAG(IS_WIN) && !BUILDFLAG(ENABLE_CEF)
    if (first_run::IsChromeFirstRun()) {
      bool stats_default;
      if (GoogleUpdateSettings::GetCollectStatsConsentDefault(&stats_default)) {
-@@ -1222,6 +1223,7 @@ int ChromeBrowserMainParts::ApplyFirstRunPrefs() {
+@@ -1223,6 +1224,7 @@ int ChromeBrowserMainParts::ApplyFirstRunPrefs() {
  #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)
    master_prefs_ = std::make_unique<first_run::MasterPrefs>();
  
@@ -310,7 +311,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
    std::unique_ptr<installer::InitialPreferences> installer_initial_prefs =
        startup_data_->chrome_feature_list_creator()->TakeInitialPrefs();
    if (!installer_initial_prefs) {
-@@ -1257,6 +1259,7 @@ int ChromeBrowserMainParts::ApplyFirstRunPrefs() {
+@@ -1258,6 +1260,7 @@ int ChromeBrowserMainParts::ApplyFirstRunPrefs() {
                              master_prefs_->confirm_to_quit);
    }
  #endif
@@ -318,7 +319,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
  #endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)
    return content::RESULT_CODE_NORMAL_EXIT;
  }
-@@ -1334,6 +1337,7 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
+@@ -1335,6 +1338,7 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
  
    browser_process_->browser_policy_connector()->OnResourceBundleCreated();
  
@@ -326,7 +327,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
  // Android does first run in Java instead of native.
  // Chrome OS has its own out-of-box-experience code.
  #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)
-@@ -1344,6 +1348,7 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
+@@ -1345,6 +1349,7 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
      }
    }
  #endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)
@@ -334,7 +335,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
  
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE) &&                                   \
      (BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || \
-@@ -1782,7 +1787,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -1787,7 +1792,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
  #endif
  
    // Should be done before starting metrics recording.
@@ -343,7 +344,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
    // On Linux, the EULA dialog requires Views, so it is shown here rather than
    // when applying the first-run prefs.
    if (first_run::IsChromeFirstRun() && master_prefs_->eula_required &&
-@@ -1799,6 +1804,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -1804,6 +1809,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
    browser_process_->PreMainMessageLoopRun();
  
  #if BUILDFLAG(IS_WIN)
@@ -351,7 +352,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
    // If the command line specifies 'uninstall' then we need to work here
    // unless we detect another chrome browser running.
    if (base::CommandLine::ForCurrentProcess()->HasSwitch(switches::kUninstall)) {
-@@ -1810,6 +1816,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -1815,6 +1821,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
      return ChromeBrowserMainPartsWin::HandleIconsCommands(
          *base::CommandLine::ForCurrentProcess());
    }
@@ -359,7 +360,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
  
    ui::SelectFileDialog::SetFactory(
        std::make_unique<ChromeSelectFileDialogFactory>());
-@@ -1832,6 +1839,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -1837,6 +1844,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
    }
  #endif
  
@@ -367,7 +368,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
    if (base::CommandLine::ForCurrentProcess()->HasSwitch(
            switches::kMakeDefaultBrowser)) {
      bool is_managed = g_browser_process->local_state()->IsManagedPreference(
-@@ -1845,6 +1853,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -1850,6 +1858,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
                 ? static_cast<int>(content::RESULT_CODE_NORMAL_EXIT)
                 : static_cast<int>(CHROME_RESULT_CODE_SHELL_INTEGRATION_FAILED);
    }
@@ -375,7 +376,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
  
  #if defined(USE_AURA)
    // Make sure aura::Env has been initialized.
-@@ -1891,7 +1900,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -1896,7 +1905,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
    }
  #endif
  
@@ -384,7 +385,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
    // Check if there is any machine level Chrome installed on the current
    // machine. If yes and the current Chrome process is user level, we do not
    // allow the user level Chrome to run. So we notify the user and uninstall
-@@ -1968,7 +1977,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -1983,7 +1992,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
    // Call `PostProfileInit()`and set it up for profiles created later.
    profile_init_manager_ = std::make_unique<ProfileInitManager>(this, profile);
  
@@ -393,7 +394,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
    // Execute first run specific code after the PrefService has been initialized
    // and preferences have been registered since some of the import code depends
    // on preferences.
-@@ -2009,7 +2018,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -2024,7 +2033,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
    }
  #endif
  
@@ -402,7 +403,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
    // Registers Chrome with the Windows Restart Manager, which will restore the
    // Chrome session when the computer is restarted after a system update.
    // This could be run as late as WM_QUERYENDSESSION for system update reboots,
-@@ -2123,6 +2132,10 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -2132,6 +2141,10 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
    }
  #endif
  
@@ -413,7 +414,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
    // This step is costly.
    if (browser_creator_->Start(*base::CommandLine::ForCurrentProcess(),
                                base::FilePath(), profile_info,
-@@ -2155,6 +2168,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -2164,6 +2177,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
      browser_process_->SetQuitClosure(
          GetMainRunLoopInstance()->QuitWhenIdleClosure());
    }
@@ -422,7 +423,7 @@ index 9aa6f338c73e80ee878c068db1811230ee3e6339..af95a5f52ab869b83f3444eb47601ff7
  #endif  // BUILDFLAG(IS_ANDROID)
  
 diff --git chrome/browser/chrome_browser_main_mac.mm chrome/browser/chrome_browser_main_mac.mm
-index b269f1610a55d31aa58beab694fa7cbb214b58d1..d313c11d63e73b061cd4d66949fc8e8103f35f49 100644
+index f36fd4cbb121f6d836ea134069af1d2c5c38887d..b0a1b81323960f2616b753497f667b89a68feead 100644
 --- chrome/browser/chrome_browser_main_mac.mm
 +++ chrome/browser/chrome_browser_main_mac.mm
 @@ -21,6 +21,7 @@
@@ -433,15 +434,15 @@ index b269f1610a55d31aa58beab694fa7cbb214b58d1..d313c11d63e73b061cd4d66949fc8e81
  #import "chrome/browser/app_controller_mac.h"
  #include "chrome/browser/apps/app_shim/app_shim_listener.h"
  #include "chrome/browser/browser_process.h"
-@@ -154,6 +155,7 @@ int ChromeBrowserMainPartsMac::PreCreateThreads() {
-     return ret;
-   }
+@@ -159,6 +160,7 @@ int ChromeBrowserMainPartsMac::PreCreateThreads() {
+   // setting.
+   NSWindow.allowsAutomaticWindowTabbing = NO;
  
 +#if !BUILDFLAG(ENABLE_CEF)
    // Create the app delegate by requesting the shared AppController.
    CHECK_EQ(nil, NSApp.delegate);
    AppController* app_controller = AppController.sharedController;
-@@ -164,6 +166,7 @@ int ChromeBrowserMainPartsMac::PreCreateThreads() {
+@@ -169,6 +171,7 @@ int ChromeBrowserMainPartsMac::PreCreateThreads() {
                          /*is_pwa=*/false,
                          /*is_rtl=*/base::i18n::IsRTL());
    [app_controller mainMenuCreated];
@@ -449,7 +450,7 @@ index b269f1610a55d31aa58beab694fa7cbb214b58d1..d313c11d63e73b061cd4d66949fc8e81
  
    return content::RESULT_CODE_NORMAL_EXIT;
  }
-@@ -182,5 +185,7 @@ void ChromeBrowserMainPartsMac::PostProfileInit(Profile* profile,
+@@ -187,5 +190,7 @@ void ChromeBrowserMainPartsMac::PostProfileInit(Profile* profile,
  }
  
  void ChromeBrowserMainPartsMac::DidEndMainMessageLoop() {
@@ -458,7 +459,7 @@ index b269f1610a55d31aa58beab694fa7cbb214b58d1..d313c11d63e73b061cd4d66949fc8e81
 +#endif
  }
 diff --git chrome/browser/chrome_browser_main_win.cc chrome/browser/chrome_browser_main_win.cc
-index 77844751fad6de3fec9e1103176e29a994d1b24c..b29dcca44766a858148b7b3f2399eb5bf2261286 100644
+index 8d24e9a11854f0f964a779c029e87d6bafc8e508..380d4ee026b9b815f3c144972600106b84cce067 100644
 --- chrome/browser/chrome_browser_main_win.cc
 +++ chrome/browser/chrome_browser_main_win.cc
 @@ -54,6 +54,7 @@
@@ -469,7 +470,7 @@ index 77844751fad6de3fec9e1103176e29a994d1b24c..b29dcca44766a858148b7b3f2399eb5b
  #include "chrome/browser/about_flags.h"
  #include "chrome/browser/active_use_util.h"
  #include "chrome/browser/browser_features.h"
-@@ -380,6 +381,7 @@ void UpdatePwaLaunchersForProfile(const base::FilePath& profile_dir) {
+@@ -373,6 +374,7 @@ void UpdatePwaLaunchersForProfile(const base::FilePath& profile_dir) {
  }
  
  void MigratePinnedTaskBarShortcutsIfNeeded() {
@@ -477,7 +478,7 @@ index 77844751fad6de3fec9e1103176e29a994d1b24c..b29dcca44766a858148b7b3f2399eb5b
    PrefService* local_state = g_browser_process->local_state();
    if (!local_state) {
      return;
-@@ -427,6 +429,7 @@ void MigratePinnedTaskBarShortcutsIfNeeded() {
+@@ -420,6 +422,7 @@ void MigratePinnedTaskBarShortcutsIfNeeded() {
          },
          base::Unretained(local_state)));
    }
@@ -485,7 +486,7 @@ index 77844751fad6de3fec9e1103176e29a994d1b24c..b29dcca44766a858148b7b3f2399eb5b
  }
  
  void MaybeBlockDynamicCodeForBrowserProcess() {
-@@ -717,6 +720,7 @@ int ChromeBrowserMainPartsWin::PreCreateThreads() {
+@@ -702,6 +705,7 @@ int ChromeBrowserMainPartsWin::PreCreateThreads() {
  }
  
  int ChromeBrowserMainPartsWin::PostCreateThreads() {
@@ -493,7 +494,7 @@ index 77844751fad6de3fec9e1103176e29a994d1b24c..b29dcca44766a858148b7b3f2399eb5b
    const base::CommandLine& command_line =
        *base::CommandLine::ForCurrentProcess();
  
-@@ -731,6 +735,7 @@ int ChromeBrowserMainPartsWin::PostCreateThreads() {
+@@ -716,6 +720,7 @@ int ChromeBrowserMainPartsWin::PostCreateThreads() {
    if (upgrade_util::DoUpgradeTasks(command_line)) {
      return CHROME_RESULT_CODE_NORMAL_EXIT_UPGRADE_RELAUNCHED;
    }
@@ -501,16 +502,16 @@ index 77844751fad6de3fec9e1103176e29a994d1b24c..b29dcca44766a858148b7b3f2399eb5b
  
    performance_manager::InitializeDllPrereadPolicy();
  
-@@ -1112,4 +1117,3 @@ void ChromeBrowserMainPartsWin::SetupModuleDatabase(
+@@ -1097,4 +1102,3 @@ void ChromeBrowserMainPartsWin::SetupModuleDatabase(
    *module_watcher = ModuleWatcher::Create(base::BindRepeating(
        &ChromeBrowserMainPartsWin::OnModuleEvent, base::Unretained(this)));
  }
 -
 diff --git chrome/browser/chrome_content_browser_client.cc chrome/browser/chrome_content_browser_client.cc
-index 03111c8cb7cd0786314a448d01c358ae1b06a858..54dfcd769073ab32836a5cc39b5b7d3150d7216f 100644
+index 9ff173ab0f66f7e97a24b485dae3bd868f6cf781..083db90cdebd6a813393a2cdbc79c776fcbaa103 100644
 --- chrome/browser/chrome_content_browser_client.cc
 +++ chrome/browser/chrome_content_browser_client.cc
-@@ -57,6 +57,7 @@
+@@ -59,6 +59,7 @@
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
  #include "build/config/chromebox_for_meetings/buildflags.h"  // PLATFORM_CFM
@@ -518,7 +519,7 @@ index 03111c8cb7cd0786314a448d01c358ae1b06a858..54dfcd769073ab32836a5cc39b5b7d31
  #include "chrome/browser/accessibility/caption_settings_dialog.h"
  #include "chrome/browser/accessibility/page_colors_controller.h"
  #include "chrome/browser/actor/actor_commit_deferring_condition.h"
-@@ -1577,6 +1578,8 @@ ChromeContentBrowserClient::GetPopupNavigationDelegateFactoryForTesting() {
+@@ -1658,6 +1659,8 @@ ChromeContentBrowserClient::GetPopupNavigationDelegateFactoryForTesting() {
  }
  
  ChromeContentBrowserClient::ChromeContentBrowserClient() {
@@ -527,7 +528,7 @@ index 03111c8cb7cd0786314a448d01c358ae1b06a858..54dfcd769073ab32836a5cc39b5b7d31
  #if BUILDFLAG(ENABLE_PLUGINS)
    extra_parts_.push_back(
        std::make_unique<ChromeContentBrowserClientPluginsPart>());
-@@ -1617,6 +1620,11 @@ ChromeContentBrowserClient::~ChromeContentBrowserClient() {
+@@ -1698,6 +1701,11 @@ ChromeContentBrowserClient::~ChromeContentBrowserClient() {
    }
  }
  
@@ -539,7 +540,7 @@ index 03111c8cb7cd0786314a448d01c358ae1b06a858..54dfcd769073ab32836a5cc39b5b7d31
  // static
  void ChromeContentBrowserClient::RegisterLocalStatePrefs(
      PrefRegistrySimple* registry) {
-@@ -5254,9 +5262,11 @@ void ChromeContentBrowserClient::BrowserURLHandlerCreated(
+@@ -5322,9 +5330,11 @@ void ChromeContentBrowserClient::BrowserURLHandlerCreated(
                            &search::HandleNewTabURLReverseRewrite);
  #endif  // BUILDFLAG(IS_ANDROID)
  
@@ -551,7 +552,7 @@ index 03111c8cb7cd0786314a448d01c358ae1b06a858..54dfcd769073ab32836a5cc39b5b7d31
  }
  
  base::FilePath ChromeContentBrowserClient::GetDefaultDownloadDirectory() {
-@@ -7239,7 +7249,7 @@ void ChromeContentBrowserClient::OnNetworkServiceCreated(
+@@ -7322,7 +7332,7 @@ void ChromeContentBrowserClient::OnNetworkServiceCreated(
                                                         local_state);
  }
  
@@ -560,16 +561,16 @@ index 03111c8cb7cd0786314a448d01c358ae1b06a858..54dfcd769073ab32836a5cc39b5b7d31
      content::BrowserContext* context,
      bool in_memory,
      const base::FilePath& relative_partition_path,
-@@ -7257,6 +7267,8 @@ void ChromeContentBrowserClient::ConfigureNetworkContextParams(
-     network_context_params->user_agent = GetUserAgent();
-     network_context_params->accept_language = GetApplicationLocale();
+@@ -7341,6 +7351,8 @@ void ChromeContentBrowserClient::ConfigureNetworkContextParams(
+     network_context_params->accept_language =
+         std::string(GetApplicationLocale().tag_string());
    }
 +
 +  return true;
  }
  
  std::vector<base::FilePath>
-@@ -8627,12 +8639,12 @@ void ChromeContentBrowserClient::OnKeepaliveRequestStarted(
+@@ -8811,12 +8823,12 @@ void ChromeContentBrowserClient::OnKeepaliveRequestStarted(
    const auto now = base::TimeTicks::Now();
    const auto timeout = GetKeepaliveTimerTimeout(context);
    keepalive_deadline_ = std::max(keepalive_deadline_, now + timeout);
@@ -584,7 +585,7 @@ index 03111c8cb7cd0786314a448d01c358ae1b06a858..54dfcd769073ab32836a5cc39b5b7d31
            FROM_HERE, keepalive_deadline_ - now,
            base::BindOnce(
                &ChromeContentBrowserClient::OnKeepaliveTimerFired,
-@@ -8654,7 +8666,9 @@ void ChromeContentBrowserClient::OnKeepaliveRequestFinished() {
+@@ -8838,7 +8850,9 @@ void ChromeContentBrowserClient::OnKeepaliveRequestFinished() {
    --num_keepalive_requests_;
    if (num_keepalive_requests_ == 0) {
      DVLOG(1) << "Stopping the keepalive timer";
@@ -595,7 +596,7 @@ index 03111c8cb7cd0786314a448d01c358ae1b06a858..54dfcd769073ab32836a5cc39b5b7d31
      // This deletes the keep alive handle attached to the timer function and
      // unblock the shutdown sequence.
    }
-@@ -8876,7 +8890,7 @@ void ChromeContentBrowserClient::OnKeepaliveTimerFired(
+@@ -9065,7 +9079,7 @@ void ChromeContentBrowserClient::OnKeepaliveTimerFired(
    const auto now = base::TimeTicks::Now();
    const auto then = keepalive_deadline_;
    if (now < then) {
@@ -605,10 +606,10 @@ index 03111c8cb7cd0786314a448d01c358ae1b06a858..54dfcd769073ab32836a5cc39b5b7d31
          base::BindOnce(&ChromeContentBrowserClient::OnKeepaliveTimerFired,
                         weak_factory_.GetWeakPtr(),
 diff --git chrome/browser/chrome_content_browser_client.h chrome/browser/chrome_content_browser_client.h
-index 1c5f713e20fc6623cf705a42d1f85c67687c25a6..90d1a6e5539cfb61321c69d82fcea2fa60b0a604 100644
+index 0c6a70de8c3056585cf4cdff9c9dec0c57714930..a8d10e19853b6c511511639b43daf8eab8913e9a 100644
 --- chrome/browser/chrome_content_browser_client.h
 +++ chrome/browser/chrome_content_browser_client.h
-@@ -176,6 +176,8 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
+@@ -187,6 +187,8 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
  
    ~ChromeContentBrowserClient() override;
  
@@ -617,7 +618,7 @@ index 1c5f713e20fc6623cf705a42d1f85c67687c25a6..90d1a6e5539cfb61321c69d82fcea2fa
    // TODO(crbug.com/41356866): This file is about calls from content/ out
    // to chrome/ to get values or notify about events, but both of these
    // functions are from chrome/ to chrome/ and don't involve content/ at all.
-@@ -776,7 +778,7 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
+@@ -788,7 +790,7 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
        override;
    void OnNetworkServiceCreated(
        network::mojom::NetworkService* network_service) override;
@@ -626,7 +627,7 @@ index 1c5f713e20fc6623cf705a42d1f85c67687c25a6..90d1a6e5539cfb61321c69d82fcea2fa
        content::BrowserContext* context,
        bool in_memory,
        const base::FilePath& relative_partition_path,
-@@ -1034,7 +1036,7 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
+@@ -1051,7 +1053,7 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
    static base::TimeDelta GetKeepaliveTimerTimeout(
        content::BrowserContext* context);
    bool IsKeepaliveTimerRunningForTesting() const {
@@ -635,7 +636,7 @@ index 1c5f713e20fc6623cf705a42d1f85c67687c25a6..90d1a6e5539cfb61321c69d82fcea2fa
    }
  #endif  // !BUILDFLAG(IS_ANDROID)
  
-@@ -1447,7 +1449,7 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
+@@ -1465,7 +1467,7 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
  
  #if !BUILDFLAG(IS_ANDROID)
    uint64_t num_keepalive_requests_ = 0;
@@ -666,10 +667,10 @@ index 98bacca1a1816ff6044dd795e8bb8fe21197c5c3..5682ed86954b6d7bb6d6b938236b6240
  #endif
          return true;
 diff --git chrome/browser/prefs/browser_prefs.cc chrome/browser/prefs/browser_prefs.cc
-index fdd05fad32252be538eef299e830625a6a3c96ba..627fbfb383190fe3cbbe8184d4f7e481b474c8f1 100644
+index 9a3e612b5203b112d7aa874489940a4b32c2bce7..6aa5cee1d7d9acd22a4b656e0a44ada5d4d5deb5 100644
 --- chrome/browser/prefs/browser_prefs.cc
 +++ chrome/browser/prefs/browser_prefs.cc
-@@ -18,6 +18,7 @@
+@@ -20,6 +20,7 @@
  #include "build/android_buildflags.h"
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
@@ -677,7 +678,7 @@ index fdd05fad32252be538eef299e830625a6a3c96ba..627fbfb383190fe3cbbe8184d4f7e481
  #include "chrome/browser/about_flags.h"
  #include "chrome/browser/accessibility/accessibility_labels_service.h"
  #include "chrome/browser/accessibility/invert_bubble_prefs.h"
-@@ -268,6 +269,10 @@
+@@ -270,6 +271,10 @@
  #include "extensions/browser/pref_names.h"
  #endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
  
@@ -688,7 +689,7 @@ index fdd05fad32252be538eef299e830625a6a3c96ba..627fbfb383190fe3cbbe8184d4f7e481
  #if BUILDFLAG(ENABLE_EXTENSIONS)
  #include "chrome/browser/accessibility/animation_policy_prefs.h"
  #if BUILDFLAG(IS_CHROMEOS)
-@@ -2043,6 +2048,11 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -2145,6 +2150,11 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
  
    // This is intentionally last.
    RegisterLocalStatePrefsForMigration(registry);

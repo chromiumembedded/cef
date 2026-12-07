@@ -1,5 +1,5 @@
 diff --git chrome/common/features.gni chrome/common/features.gni
-index 7c9f12727c07f399c8303c3b4cfc504eb9dc061a..c117e3ddedf23d34790178368e14045b2dbc4cc7 100644
+index 586c16444c38c32f4fe8a4707b5b6ebb8404999e..49eecadca793a1c16c1c1706078db3354e848357 100644
 --- chrome/common/features.gni
 +++ chrome/common/features.gni
 @@ -6,6 +6,7 @@ import("//build/config/chrome_build.gni")
@@ -10,7 +10,7 @@ index 7c9f12727c07f399c8303c3b4cfc504eb9dc061a..c117e3ddedf23d34790178368e14045b
  import("//components/compose/features.gni")
  import("//components/safe_browsing/buildflags.gni")
  import("//components/signin/features.gni")
-@@ -33,7 +34,7 @@ assert(use_blink, "Chromium without blink shouldn't use anything in //chrome")
+@@ -34,7 +35,7 @@ assert(use_blink, "Chromium without blink shouldn't use anything in //chrome")
  declare_args() {
    # Enables the build to have logging enabled by default.
    # This is intended for use only in developer builds.
@@ -19,7 +19,7 @@ index 7c9f12727c07f399c8303c3b4cfc504eb9dc061a..c117e3ddedf23d34790178368e14045b
  
    # Platforms for which Chrome supports a certificate management UI that
    # shows the Chrome Root Store. This is specific to the v2 UI that is
-@@ -74,11 +75,13 @@ declare_args() {
+@@ -75,11 +76,13 @@ declare_args() {
    # optimize_webui was moved to ui/base/ui_features.gni
  }
  

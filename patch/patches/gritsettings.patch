@@ -1,8 +1,8 @@
 diff --git tools/gritsettings/resource_ids.spec tools/gritsettings/resource_ids.spec
-index 3d8a3243322e2160ef29f062a6072ef0ce7094db..91876e9bdf421f05d6d32dcfc148b63781cd5bc5 100644
+index babc605a472a3c141af803d0d23dd67e1a35a7e2..6b02e1654b4bbb5a36680673f701b1d8b7057b84 100644
 --- tools/gritsettings/resource_ids.spec
 +++ tools/gritsettings/resource_ids.spec
-@@ -1811,6 +1811,13 @@
+@@ -1826,6 +1826,13 @@
    # END "everything else" section.
    # Everything but chrome/, components/, content/, and ios/
  

@@ -8,6 +8,7 @@
 
 #include "base/memory/raw_ptr.h"
 #include "cef/include/internal/cef_ptr.h"
+#include "ui/base/window_open_disposition.h"
 #include "ui/views/widget/native_widget_mac.h"
 
 class BrowserView;

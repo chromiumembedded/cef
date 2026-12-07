@@ -1,5 +1,5 @@
 diff --git net/cookies/cookie_monster.cc net/cookies/cookie_monster.cc
-index 5496af44be90bc7f04361be2c2752c33fd06adb0..a69b8a3de0d68409af6b729cc9d21391edf1d329 100644
+index 6e6a65160e67e9bcc381b13c123adeb3b20f9d75..3af9ba3a8e5d35ab3e17dd9a81edf01223c067f6 100644
 --- net/cookies/cookie_monster.cc
 +++ net/cookies/cookie_monster.cc
 @@ -55,6 +55,7 @@
@@ -10,7 +10,7 @@ index 5496af44be90bc7f04361be2c2752c33fd06adb0..a69b8a3de0d68409af6b729cc9d21391
  #include <utility>
  #include <vector>
  
-@@ -710,6 +711,50 @@ void CookieMonster::SetCookieableSchemes(
+@@ -711,6 +712,50 @@ void CookieMonster::SetCookieableSchemes(
    MaybeRunCookieCallback(std::move(callback), true);
  }
  
@@ -99,10 +99,10 @@ index 97ef5928c9ceee112f3f3ab3b47eeaaa95114268..43697f0ef88f38e53cd00652f5443141
    // reset to null.
    const CookieAccessDelegate* cookie_access_delegate() const {
 diff --git services/network/cookie_manager.cc services/network/cookie_manager.cc
-index b980d4df597a77ac915369a9543a74189156dc2a..0cbaca555dfe12d8a80c737d3da626fa281440df 100644
+index c5ae457a6a61b1e3f602f8d7275bf98ebf1c9d2b..2f0a9ef209f3cdb15d1d75155863bcf86bdf19d6 100644
 --- services/network/cookie_manager.cc
 +++ services/network/cookie_manager.cc
-@@ -344,13 +344,13 @@ void CookieManager::AllowFileSchemeCookies(
+@@ -355,13 +355,13 @@ void CookieManager::AllowFileSchemeCookies(
      AllowFileSchemeCookiesCallback callback) {
    OnSettingsWillChange();
  
@@ -122,10 +122,10 @@ index b980d4df597a77ac915369a9543a74189156dc2a..0cbaca555dfe12d8a80c737d3da626fa
  
  void CookieManager::SetForceKeepSessionState() {
 diff --git services/network/network_context.cc services/network/network_context.cc
-index 68d93ae1a6be2dc681d0ff51f7a3946dbb6d8269..05c6e42d11ac44eaeae8169cedde8e7f6e7f4f1f 100644
+index 3912eefea361c15ae401f42da1b2c3fec0930ce4..cbce2c8f3bd4374cc89a4b60370f6214ab0726bb 100644
 --- services/network/network_context.cc
 +++ services/network/network_context.cc
-@@ -3175,22 +3175,26 @@ URLRequestContextOwner NetworkContext::MakeURLRequestContext(
+@@ -3681,22 +3681,26 @@ URLRequestContextOwner NetworkContext::MakeURLRequestContext(
              pref_service.get(), network_service_->network_quality_estimator());
    }
  
@@ -169,10 +169,10 @@ index 68d93ae1a6be2dc681d0ff51f7a3946dbb6d8269..05c6e42d11ac44eaeae8169cedde8e7f
    base::FilePath transport_security_persister_file_name;
    if (GetFullDataFilePath(params_->file_paths,
 diff --git services/network/public/mojom/network_context.mojom services/network/public/mojom/network_context.mojom
-index 858f61f3879b8b5a00b1e950f7b0bf883ab74bd1..8053119e00ae21eea62b49d4444195cbbf24e81a 100644
+index 625bb57ad303ee26bebbb8c50fef6ad86420fafa..94e37a42bbd2fddee36d99421ef2ce55385875b0 100644
 --- services/network/public/mojom/network_context.mojom
 +++ services/network/public/mojom/network_context.mojom
-@@ -404,6 +404,9 @@ struct NetworkContextParams {
+@@ -409,6 +409,9 @@ struct NetworkContextParams {
    // cookies. Otherwise it should be false.
    bool persist_session_cookies = false;
  

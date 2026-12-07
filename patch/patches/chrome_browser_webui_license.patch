@@ -1,8 +1,8 @@
 diff --git chrome/browser/ui/webui/about/about_ui.cc chrome/browser/ui/webui/about/about_ui.cc
-index afa948345741532853368244eb544830f811bf21..28ef29d3d46f2385e14774ed0465ace1fc0aa26f 100644
+index 500285d1654264a210cdc76b15cb3425194e5e19..b38832e77b36575af5d20d379a60d0e8a141168f 100644
 --- chrome/browser/ui/webui/about/about_ui.cc
 +++ chrome/browser/ui/webui/about/about_ui.cc
-@@ -84,6 +84,10 @@
+@@ -87,6 +87,10 @@
  #include "third_party/zlib/google/compression_utils.h"
  #endif
  
@@ -13,7 +13,7 @@ index afa948345741532853368244eb544830f811bf21..28ef29d3d46f2385e14774ed0465ace1
  using content::BrowserThread;
  
  namespace {
-@@ -431,6 +435,11 @@ AboutUIConfigBase::AboutUIConfigBase(std::string_view host)
+@@ -436,6 +440,11 @@ AboutUIConfigBase::AboutUIConfigBase(std::string_view host)
  CreditsUIConfig::CreditsUIConfig()
      : AboutUIConfigBase(chrome::kChromeUICreditsHost) {}
  
@@ -25,7 +25,7 @@ index afa948345741532853368244eb544830f811bf21..28ef29d3d46f2385e14774ed0465ace1
  #if !BUILDFLAG(IS_ANDROID)
  TermsUIConfig::TermsUIConfig()
      : AboutUIConfigBase(chrome::kChromeUITermsHost) {}
-@@ -523,6 +532,16 @@ void AboutUIHTMLSource::StartDataRequest(
+@@ -528,6 +537,16 @@ void AboutUIHTMLSource::StartDataRequest(
              IDS_TERMS_HTML);
  #endif
    }
@@ -69,7 +69,7 @@ index cc7393a05800d80a7dc6a6bc571e77cf5ddda50d..bf5e8e1547f87f72cb18221ab2184fd0
  // chrome://terms
  class TermsUIConfig : public AboutUIConfigBase {
 diff --git chrome/browser/ui/webui/chrome_web_ui_configs.cc chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 105d9e9726a92518871a049ff44d8c8e0f488656..baf93498d76e479437c6c7629372f952b1352480 100644
+index 85d248f624c1b85a8b153a50911fa3b46752b014..4230ed8e39b8fcf6ef2f128efe1462388fcda650 100644
 --- chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ chrome/browser/ui/webui/chrome_web_ui_configs.cc
 @@ -7,6 +7,7 @@
@@ -80,7 +80,7 @@ index 105d9e9726a92518871a049ff44d8c8e0f488656..baf93498d76e479437c6c7629372f952
  #include "chrome/browser/browser_actuator/internals/browser_actuator_internals_ui.h"
  #include "chrome/browser/contextual_tasks/contextual_tasks_ui.h"
  #include "chrome/browser/glic/experimental_opt_in/glic_experimental_opt_in_ui.h"
-@@ -276,6 +277,9 @@ void RegisterChromeWebUIConfigs() {
+@@ -271,6 +272,9 @@ void RegisterChromeWebUIConfigs() {
    map.AddWebUIConfig(
        std::make_unique<browser_actuator::BrowserActuatorInternalsUIConfig>());
    map.AddWebUIConfig(std::make_unique<chrome_urls::ChromeUrlsUIConfig>());
@@ -91,10 +91,10 @@ index 105d9e9726a92518871a049ff44d8c8e0f488656..baf93498d76e479437c6c7629372f952
    map.AddWebUIConfig(std::make_unique<CrashesUIConfig>());
    map.AddWebUIConfig(std::make_unique<commerce::CommerceInternalsUIConfig>());
 diff --git chrome/common/webui_url_constants.cc chrome/common/webui_url_constants.cc
-index 6c6f8ffdf781850cb15b038d2e780147527392a9..e91f95abc1e2e3ec1e9dcba794fe68ac93364a78 100644
+index 9a196abd0adea59380ea0ef52146a146410fc829..9c6ac053f06f8952e6054afde2b8a00c9397956e 100644
 --- chrome/common/webui_url_constants.cc
 +++ chrome/common/webui_url_constants.cc
-@@ -148,6 +148,9 @@ base::span<const base::cstring_view> ChromeURLHosts() {
+@@ -111,6 +111,9 @@ base::span<const base::cstring_view> ChromeURLHosts() {
        kChromeUIHistoryHost,
        history_clusters_internals::kChromeUIHistoryClustersInternalsHost,
        kChromeUIInterstitialHost,
@@ -105,10 +105,10 @@ index 6c6f8ffdf781850cb15b038d2e780147527392a9..e91f95abc1e2e3ec1e9dcba794fe68ac
        kChromeUIIwaDevHost,
  #endif
 diff --git chrome/common/webui_url_constants.h chrome/common/webui_url_constants.h
-index 889032faeef0b4a8c6d92b4f4e085505dbffc127..9f631a68dfaef99059bc5005c4331f301a463125 100644
+index 110a53af00344d9086d5ae2110fa02b07c94dd26..317fcf7ee77657aafb2c7b0aa995e1f23581b9b6 100644
 --- chrome/common/webui_url_constants.h
 +++ chrome/common/webui_url_constants.h
-@@ -18,6 +18,7 @@
+@@ -16,6 +16,7 @@
  #include "build/android_buildflags.h"
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
@@ -116,7 +116,7 @@ index 889032faeef0b4a8c6d92b4f4e085505dbffc127..9f631a68dfaef99059bc5005c4331f30
  #include "chrome/common/buildflags.h"
  #include "components/enterprise/buildflags/buildflags.h"
  #include "components/signin/public/base/signin_buildflags.h"
-@@ -206,6 +207,10 @@ inline constexpr char kChromeUIInternalsHost[] = "internals";
+@@ -211,6 +212,10 @@ inline constexpr char kChromeUIInternalsHost[] = "internals";
  inline constexpr char kChromeUIInterstitialHost[] = "interstitials";
  inline constexpr char kChromeUIInterstitialURL[] = "chrome://interstitials/";
  inline constexpr char kChromeUIIwaDevHost[] = "iwa-dev";

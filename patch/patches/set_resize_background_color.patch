@@ -1,5 +1,5 @@
 diff --git ui/views/controls/webview/webview.cc ui/views/controls/webview/webview.cc
-index 77c7d909232cd5fe4425821b0643215a380eae12..46b8daf066a8df5efc279cd9602146bc3c02738e 100644
+index 285126beba8f2a28b3d9be0b31605ae92ef7ce8e..4f22b7dc258866bc7469bdbea8820113290922f1 100644
 --- ui/views/controls/webview/webview.cc
 +++ ui/views/controls/webview/webview.cc
 @@ -223,6 +223,10 @@ const gfx::Size& WebView::AutoResizeMaxSize() const {
@@ -14,7 +14,7 @@ index 77c7d909232cd5fe4425821b0643215a380eae12..46b8daf066a8df5efc279cd9602146bc
      std::unique_ptr<View> crashed_overlay_view,
      ReturnCrashOverlayToOwnerCallback return_to_owner) {
 diff --git ui/views/controls/webview/webview.h ui/views/controls/webview/webview.h
-index a10b9494504512e6744e6f42a4a6273aeebaaa8e..ba783ac32eb91f6aab517f0e41f258c0f15ef796 100644
+index 05a4ceed1d34d4f836675fd901d8b74655ce9f23..bb274f40cd7cd02979353bf3817a3a8ff633f1f6 100644
 --- ui/views/controls/webview/webview.h
 +++ ui/views/controls/webview/webview.h
 @@ -137,6 +137,10 @@ class WEBVIEW_EXPORT WebView : public View,

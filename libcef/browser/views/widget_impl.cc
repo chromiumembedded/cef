@@ -4,11 +4,13 @@
 
 #include "cef/libcef/browser/views/widget_impl.h"
 
+#include "base/feature_list.h"
 #include "cef/libcef/browser/thread_util.h"
 #include "cef/libcef/browser/views/window_view.h"
 #include "chrome/browser/themes/custom_theme_supplier.h"
 #include "chrome/browser/themes/theme_service.h"
 #include "chrome/browser/themes/theme_service_factory.h"
+#include "ui/views/views_features.h"
 
 #if BUILDFLAG(IS_LINUX)
 #include "ui/linux/linux_ui.h"
@@ -24,6 +26,8 @@ CefWidgetImpl::~CefWidgetImpl() {
 void CefWidgetImpl::Initialized() {
   initialized_ = true;
 
+  const auto* old_theme = GetNativeTheme();
+
   // Based on BrowserWidget::InitBrowserFrame.
   // This is the first call that will trigger theme-related client callbacks.
 #if BUILDFLAG(IS_LINUX)
@@ -33,6 +37,14 @@ void CefWidgetImpl::Initialized() {
   // Calls ThemeChanged().
   SetNativeTheme(ui::NativeTheme::GetInstanceForNativeUi());
 #endif
+
+  // CEF suppresses theme callbacks during Widget::Init(). Deliver the initial
+  // notification if SetNativeTheme skipped it because the theme is unchanged.
+  if (base::FeatureList::IsEnabled(
+          views::features::kSkipRedundantSetNativeThemeUpdate) &&
+      old_theme == GetNativeTheme()) {
+    ThemeChanged();
+  }
 }
 
 void CefWidgetImpl::AddAssociatedProfile(Profile* profile) {

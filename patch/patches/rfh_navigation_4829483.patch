@@ -1,29 +1,29 @@
 diff --git content/browser/renderer_host/render_frame_host_impl.cc content/browser/renderer_host/render_frame_host_impl.cc
-index 13ce537faeae2621ea89150af6a4584cf30c1d9d..f4a5f280c8b60d09656757b27dd135c3808b1079 100644
+index 64ed3ef82b6cdc50093aae196473aaa04f1da034..e530269317cd9ef548ea0973f7b78ac165cd0673 100644
 --- content/browser/renderer_host/render_frame_host_impl.cc
 +++ content/browser/renderer_host/render_frame_host_impl.cc
-@@ -10913,6 +10913,16 @@ void RenderFrameHostImpl::CreateNewWindow(
+@@ -11012,6 +11012,16 @@ void RenderFrameHostImpl::CreateNewWindow(
      return;
    }
  
 +  callback = base::BindOnce(
-+      [](RenderFrameHostImpl* self,
-+         CreateNewWindowCallback callback,
++      [](RenderFrameHostImpl* self, CreateNewWindowCallback callback,
 +         mojom::CreateNewWindowStatus status,
 +         mojom::CreateNewWindowReplyPtr reply) {
 +        GetContentClient()->browser()->CreateWindowResult(
 +            self, status == mojom::CreateNewWindowStatus::kSuccess);
 +        std::move(callback).Run(status, std::move(reply));
-+      }, base::Unretained(this), std::move(callback));
++      },
++      base::Unretained(this), std::move(callback));
 +
    // Otherwise, consume user activation before we proceed. In particular, it is
    // important to do this before we return from the |opener_suppressed| case
    // below.
-@@ -13131,6 +13141,7 @@ void RenderFrameHostImpl::CommitNavigation(
+@@ -13205,6 +13215,7 @@ void RenderFrameHostImpl::CommitNavigation(
        ProcessLock::FromSiteInfo(GetSiteInstance()->GetSiteInfo());
    auto browser_calc_origin_to_commit = navigation_request->GetOriginToCommit();
    if (!process_lock.is_error_page() && !is_mhtml_subframe &&
 +      common_params->url.IsStandard() &&
-       !policy->CanAccessOrigin(
-           GetProcess()->GetDeprecatedID(),
-           browser_calc_origin_to_commit.value(),
+       !policy->CanCommitNewOrigin(GetProcess()->GetID(),
+                                   browser_calc_origin_to_commit.value())) {
+     SCOPED_CRASH_KEY_STRING64("CommitNavigation", "lock_url",
