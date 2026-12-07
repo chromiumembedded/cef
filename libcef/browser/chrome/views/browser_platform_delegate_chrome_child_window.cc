@@ -6,6 +6,7 @@
 
 #include "cef/include/views/cef_browser_view.h"
 #include "cef/libcef/browser/chrome/views/chrome_child_window.h"
+#include "ui/views/widget/widget.h"
 
 #if defined(USE_AURA)
 #include "cef/libcef/browser/native/browser_platform_delegate_native_aura.h"
@@ -41,5 +42,14 @@ void CefBrowserPlatformDelegateChromeChildWindow::SetFocus(bool focus) {
 #if BUILDFLAG(IS_WIN) || (BUILDFLAG(IS_POSIX) && !BUILDFLAG(IS_MAC))
 void CefBrowserPlatformDelegateChromeChildWindow::NotifyMoveOrResizeStarted() {
   native_delegate_->NotifyMoveOrResizeStarted();
+}
+#endif
+
+#if BUILDFLAG(IS_LINUX)
+void CefBrowserPlatformDelegateChromeChildWindow::SetWindowBounds(
+    const gfx::Rect& bounds) {
+  if (auto* widget = GetWindowWidget()) {
+    widget->SetBounds(bounds);
+  }
 }
 #endif

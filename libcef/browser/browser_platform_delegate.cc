@@ -422,6 +422,10 @@ void CefBrowserPlatformDelegate::NotifyMoveOrResizeStarted() {}
 void CefBrowserPlatformDelegate::SizeTo(int width, int height) {}
 #endif
 
+#if BUILDFLAG(IS_LINUX)
+void CefBrowserPlatformDelegate::SetWindowBounds(const gfx::Rect& bounds) {}
+#endif
+
 gfx::Point CefBrowserPlatformDelegate::GetScreenPoint(
     const gfx::Point& view,
     bool want_dip_coords) const {

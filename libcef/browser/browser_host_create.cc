@@ -10,6 +10,10 @@
 #include "cef/libcef/browser/context.h"
 #include "cef/libcef/browser/thread_util.h"
 
+#if BUILDFLAG(IS_LINUX)
+#include "cef/libcef/browser/native/wayland_util_linux.h"
+#endif
+
 namespace {
 
 class CreateBrowserHelper {
@@ -268,6 +272,14 @@ void CefBrowserCreateParams::MaybeSetWindowInfo(
 // static
 CefRefPtr<CefBrowserHostBase> CefBrowserHostBase::Create(
     CefBrowserCreateParams& create_params) {
+#if BUILDFLAG(IS_LINUX) && CEF_API_ADDED(CEF_NEXT)
+  if (create_params.window_info && !create_params.IsWindowless() &&
+      !create_params.browser_view &&
+      !cef_wayland::HasUsableParent(*create_params.window_info)) {
+    return nullptr;
+  }
+#endif
+
   if (create_params.IsChromeStyle()) {
     if (auto browser =
             chrome_child_window::MaybeCreateChildBrowser(create_params)) {
