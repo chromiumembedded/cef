@@ -154,10 +154,8 @@ int RunMain(int argc, char* argv[]) {
     }
     settings.wayland_display = gdk_wayland_display_get_wl_display(display);
 
-    // GTK opened this connection before CefExecuteProcess spawned the
-    // zygote. Without CLOEXEC the socket fd leaks into forked child
-    // processes, which then race the browser process for responses on the
-    // same connection.
+    // GTK opens this connection before Chromium starts its subprocesses.
+    // Close it across exec so those processes do not inherit the socket.
     wl_display* wl = static_cast<wl_display*>(settings.wayland_display);
     const int wl_fd = wl_display_get_fd(wl);
     int flags = fcntl(wl_fd, F_GETFD);
