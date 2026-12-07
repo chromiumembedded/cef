@@ -1,5 +1,5 @@
 diff --git ui/ozone/platform/wayland/BUILD.gn ui/ozone/platform/wayland/BUILD.gn
-index aeb3e45..23191a2 100644
+index aeb3e4591055cae2e0e767dc7e71c2973fdd599a..23191a2984547590a779593f3b7eea18158253d2 100644
 --- ui/ozone/platform/wayland/BUILD.gn
 +++ ui/ozone/platform/wayland/BUILD.gn
 @@ -121,6 +121,8 @@ source_set("wayland") {
@@ -30,7 +30,7 @@ index aeb3e45..23191a2 100644
      "host/wayland_event_watcher_unittest.cc",
      "host/wayland_exchange_data_provider_unittest.cc",
 diff --git ui/ozone/platform/wayland/common/wayland_util.cc ui/ozone/platform/wayland/common/wayland_util.cc
-index 193888c..fe422bf 100644
+index 193888cefc1846d2b3a22fbab9d76c5907c3a24b..fe422bf026d91fd373e5b9f5c89b4c0cdf47a2c2 100644
 --- ui/ozone/platform/wayland/common/wayland_util.cc
 +++ ui/ozone/platform/wayland/common/wayland_util.cc
 @@ -270,8 +270,26 @@ gfx::SizeF ApplyWaylandTransform(const gfx::SizeF& size,
@@ -62,7 +62,7 @@ index 193888c..fe422bf 100644
    auto* wayland_surface = static_cast<ui::WaylandSurface*>(
        wl_proxy_get_user_data(reinterpret_cast<wl_proxy*>(surface)));
 diff --git ui/ozone/platform/wayland/common/wayland_util.h ui/ozone/platform/wayland/common/wayland_util.h
-index a91aa52..f7040d8 100644
+index a91aa52f38f7349f034210c16e0a2997da2827e1..f7040d8dff9db057deb1eff0e6a2e6a435215ad3 100644
 --- ui/ozone/platform/wayland/common/wayland_util.h
 +++ ui/ozone/platform/wayland/common/wayland_util.h
 @@ -94,7 +94,14 @@ gfx::RectF ApplyWaylandTransform(const gfx::RectF& rect,
@@ -82,7 +82,7 @@ index a91aa52..f7040d8 100644
  
  // Returns bounds of the given window, adjusted to its subsurface. We need to
 diff --git ui/ozone/platform/wayland/host/wayland_connection.cc ui/ozone/platform/wayland/host/wayland_connection.cc
-index 7e3c92a..90b761c 100644
+index 7e3c92a47b61b018a2aa48f8507ee932711f9491..90b761c319a56787a4f7dba4a153664071dd111e 100644
 --- ui/ozone/platform/wayland/host/wayland_connection.cc
 +++ ui/ozone/platform/wayland/host/wayland_connection.cc
 @@ -10,6 +10,7 @@
@@ -149,7 +149,7 @@ index 7e3c92a..90b761c 100644
    if (!registry_) {
      LOG(ERROR) << "Failed to get Wayland registry";
 diff --git ui/ozone/platform/wayland/host/wayland_connection.h ui/ozone/platform/wayland/host/wayland_connection.h
-index 3df2c14..4c3bc86 100644
+index 3df2c14baf155a7735b0396b8819fa8acc175761..4c3bc86acce0a04415d0fa753d4b06b9917069d1 100644
 --- ui/ozone/platform/wayland/host/wayland_connection.h
 +++ ui/ozone/platform/wayland/host/wayland_connection.h
 @@ -79,6 +79,8 @@ class WaylandConnection {
@@ -173,17 +173,21 @@ index 3df2c14..4c3bc86 100644
    // queue being destroyed while the proxy is still attached.
 diff --git ui/ozone/platform/wayland/host/wayland_embedded_window.cc ui/ozone/platform/wayland/host/wayland_embedded_window.cc
 new file mode 100644
-index 0000000..70d32c8
+index 0000000000000000000000000000000000000000..4e50ae387eeddf52d07b04165aa2aba94ac2ab6d
 --- /dev/null
 +++ ui/ozone/platform/wayland/host/wayland_embedded_window.cc
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,309 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
 +
 +#include "ui/ozone/platform/wayland/host/wayland_embedded_window.h"
 +
++#include "base/functional/bind.h"
++#include "base/task/single_thread_task_runner.h"
 +#include "ui/display/display.h"
++#include "ui/events/event.h"
++#include "ui/events/types/event_type.h"
 +#include "ui/gfx/geometry/rect.h"
 +#include "ui/ozone/platform/wayland/host/wayland_connection.h"
 +#include "ui/ozone/platform/wayland/host/wayland_output_manager.h"
@@ -193,6 +197,158 @@ index 0000000..70d32c8
 +#include "ui/platform_window/platform_window_init_properties.h"
 +
 +namespace ui {
++
++bool WaylandEmbeddedWindow::IsActive() const {
++  return active_;
++}
++
++void WaylandEmbeddedWindow::UpdateActivationState() {
++  auto* manager = connection()->window_manager();
++  const bool active = manager->GetCurrentKeyboardFocusedWindow() == this ||
++                      manager->GetCurrentTextInputFocusedWindow() == this;
++  if (active_ == active) {
++    return;
++  }
++  active_ = active;
++  delegate()->OnActivationChanged(active);
++}
++
++void WaylandEmbeddedWindow::Activate() {
++  embedder_requested_active_ = true;
++
++  // May dismiss an active bubble, notifying its delegate and then ours;
++  // either call may destroy this window.
++  auto weak_this = AsWeakPtr();
++  WaylandWindow::Activate();
++  if (!weak_this) {
++    return;
++  }
++
++  // Deferred rather than resolved here: Widget::Show() calls Activate() on
++  // every browser it shows, and TakeFocusIfAvailable() moving the keyboard
++  // focus of an unrelated sibling out from under it, inline, would be a
++  // surprising side effect of simply constructing a hidden widget.
++  if (activation_request_pending_) {
++    return;
++  }
++  activation_request_pending_ = true;
++  base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
++      FROM_HERE, base::BindOnce(&WaylandEmbeddedWindow::TakeFocusIfAvailable,
++                                weak_ptr_factory_.GetWeakPtr()));
++}
++
++void WaylandEmbeddedWindow::Deactivate() {
++  embedder_requested_active_ = false;
++  auto* manager = connection()->window_manager();
++  auto weak_this = AsWeakPtr();
++  if (manager->GetCurrentKeyboardFocusedWindow() == this) {
++    manager->SetKeyboardFocusedWindow(nullptr);
++    if (!weak_this) {
++      return;
++    }
++  }
++  if (manager->GetCurrentTextInputFocusedWindow() == this) {
++    manager->SetTextInputFocusedWindow(nullptr);
++    if (!weak_this) {
++      return;
++    }
++  }
++  WaylandWindow::Deactivate();
++  if (!weak_this) {
++    return;
++  }
++  UpdateActivationState();
++}
++
++void WaylandEmbeddedWindow::TakeFocusIfAvailable() {
++  activation_request_pending_ = false;
++
++  // The request can be withdrawn between posting and running: a host that
++  // deactivates or hides this window in the same turn of the loop must not
++  // see it hand focus back to itself a moment later.
++  if (!embedder_requested_active_) {
++    return;
++  }
++
++  auto* manager = connection()->window_manager();
++
++  // A wl_subsurface receives no wl_keyboard.enter or zwp_text_input_v3.enter
++  // of its own: the compositor only ever names the embedder's surface. The
++  // only evidence that this embedder currently holds either focus is the
++  // last enter recorded against the foreign surfaces it owns (see
++  // wayland_window_manager.h).
++  const bool embedder_has_keyboard =
++      manager->keyboard_focused_foreign_surface() == parent_surface_;
++  const bool embedder_has_text_input =
++      manager->text_input_focused_foreign_surface() == parent_surface_;
++  if (!embedder_has_keyboard && !embedder_has_text_input) {
++    return;
++  }
++
++  // Refuse to steal focus from a Chromium toplevel of this process (a Views
++  // window the embedder opened itself) or from a browser embedded in a
++  // different foreign surface; take it from nothing, or from a sibling
++  // sharing this surface.
++  auto* holder = manager->GetCurrentKeyboardFocusedWindow();
++  if (!holder) {
++    holder = manager->GetCurrentTextInputFocusedWindow();
++  }
++  auto* sibling = holder ? holder->AsWaylandEmbeddedWindow() : nullptr;
++  if (holder && holder != this &&
++      !(sibling && sibling->parent_surface() == parent_surface_)) {
++    return;
++  }
++
++  auto weak_this = AsWeakPtr();
++  if (embedder_has_keyboard) {
++    manager->SetKeyboardFocusedWindow(this);
++    if (!weak_this) {
++      return;
++    }
++  }
++  if (embedder_has_text_input &&
++      manager->GetCurrentTextInputFocusedWindow() != this) {
++    manager->SetTextInputFocusedWindow(this);
++    if (!weak_this) {
++      return;
++    }
++  }
++
++  // Usually a no-op: SetKeyboardFocusedWindow() above already routed through
++  // WaylandWindowManager's UpdateToplevelActivation(), which calls this for
++  // both sides of the transition. Reached directly for the one case that
++  // produces no transition at all: the focus is already here.
++  UpdateActivationState();
++}
++
++uint32_t WaylandEmbeddedWindow::DispatchEvent(
++    const PlatformEvent& native_event) {
++  // Compositors hand keyboard focus to whatever toplevel the user clicks. An
++  // embedded window is invisible to that policy: it has no toplevel of its
++  // own and never receives wl_keyboard.enter, so clicking one would leave the
++  // keys going wherever they went before. Reproduce click-to-focus here,
++  // otherwise every embedder would have to call CefBrowserHost::SetFocus()
++  // from its own click handler just to make typing follow the pointer.
++  const auto type = static_cast<Event*>(native_event)->type();
++  if (type == EventType::kMousePressed || type == EventType::kTouchPressed) {
++    // Resolved here rather than through Activate(), which defers: one
++    // dispatch of the Wayland queue drains every pending event, so a key
++    // queued behind this click would otherwise be delivered to whichever
++    // browser held focus before it, since the posted task would not have run
++    // yet.
++    embedder_requested_active_ = true;
++    auto weak_this = AsWeakPtr();
++    WaylandWindow::Activate();
++    if (!weak_this) {
++      return POST_DISPATCH_STOP_PROPAGATION;
++    }
++    TakeFocusIfAvailable();
++    if (!weak_this) {
++      return POST_DISPATCH_STOP_PROPAGATION;
++    }
++  }
++  return WaylandWindow::DispatchEvent(native_event);
++}
 +
 +WaylandEmbeddedWindow::WaylandEmbeddedWindow(PlatformWindowDelegate* delegate,
 +                                             WaylandConnection* connection,
@@ -229,6 +385,16 @@ index 0000000..70d32c8
 +  }
 +
 +  WaylandWindow::Hide();
++  // Deactivating reaches the views delegate, which may close the widget from
++  // there and destroy this window before the teardown below runs. Resolved
++  // immediately rather than through Activate()'s deferred path: a hidden
++  // window has to stop being active right away, and this is not reached from
++  // Widget::Show().
++  auto weak_this = AsWeakPtr();
++  Deactivate();
++  if (!weak_this) {
++    return;
++  }
 +  subsurface_.reset();
 +  connection()->Flush();
 +}
@@ -322,10 +488,10 @@ index 0000000..70d32c8
 +}  // namespace ui
 diff --git ui/ozone/platform/wayland/host/wayland_embedded_window.h ui/ozone/platform/wayland/host/wayland_embedded_window.h
 new file mode 100644
-index 0000000..02a71cc
+index 0000000000000000000000000000000000000000..6c92319c4bf32779c8895368b00b047c3633372c
 --- /dev/null
 +++ ui/ozone/platform/wayland/host/wayland_embedded_window.h
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,87 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -362,9 +528,14 @@ index 0000000..02a71cc
 +  void Show(bool inactive) override;
 +  void Hide() override;
 +  bool IsVisible() const override;
++  bool IsActive() const override;
 +  void SetBoundsInDIP(const gfx::Rect& bounds) override;
++  void Activate() override;
++  void Deactivate() override;
++  uint32_t DispatchEvent(const PlatformEvent& native_event) override;
 +
 +  // WaylandWindow overrides:
++  void UpdateActivationState();
 +  void OnSequencePoint(int64_t seq) override;
 +  void AckConfigure(uint32_t serial) override {}
 +  base::WeakPtr<WaylandWindow> AsWeakPtr() override;
@@ -379,10 +550,28 @@ index 0000000..02a71cc
 +
 +  void SetSubsurfacePosition();
 +
++  // A wl_subsurface receives no wl_keyboard or zwp_text_input_v3 focus of its
++  // own: the compositor only ever names the embedder's surface. Posted from
++  // Activate() and run once the Wayland queue has drained, so a key event
++  // queued behind the same batch is not delivered to whichever window held
++  // focus before this request. See wayland_window_manager.h.
++  void TakeFocusIfAvailable();
++
 +  // Owned by the embedding application.
 +  const raw_ptr<wl_surface> parent_surface_;
 +
 +  wl::Object<wl_subsurface> subsurface_;
++
++  bool active_ = false;
++
++  // Whether the embedder last asked this window to be active, through
++  // Activate() or a click. Consulted when the deferred TakeFocusIfAvailable()
++  // task runs, so a request withdrawn before then is not carried out.
++  bool embedder_requested_active_ = false;
++
++  // Set while a TakeFocusIfAvailable() task is queued, so a second Activate()
++  // before it runs does not queue a duplicate.
++  bool activation_request_pending_ = false;
 +
 +  base::WeakPtrFactory<WaylandEmbeddedWindow> weak_ptr_factory_{this};
 +};
@@ -392,10 +581,10 @@ index 0000000..02a71cc
 +#endif  // UI_OZONE_PLATFORM_WAYLAND_HOST_WAYLAND_EMBEDDED_WINDOW_H_
 diff --git ui/ozone/platform/wayland/host/wayland_embedded_window_unittest.cc ui/ozone/platform/wayland/host/wayland_embedded_window_unittest.cc
 new file mode 100644
-index 0000000..5a9be09
+index 0000000000000000000000000000000000000000..f34495dbf0f3e5eadb200948855397224cd80a8c
 --- /dev/null
 +++ ui/ozone/platform/wayland/host/wayland_embedded_window_unittest.cc
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,364 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -405,6 +594,8 @@ index 0000000..5a9be09
 +#include "base/functional/bind.h"
 +#include "base/memory/raw_ptr.h"
 +#include "testing/gtest/include/gtest/gtest.h"
++#include "ui/events/event.h"
++#include "ui/events/types/event_type.h"
 +#include "ui/ozone/platform/wayland/host/wayland_surface.h"
 +#include "ui/ozone/platform/wayland/host/wayland_window_manager.h"
 +#include "ui/ozone/platform/wayland/test/mock_surface.h"
@@ -580,6 +771,179 @@ index 0000000..5a9be09
 +  EXPECT_EQ(second->applied_state().window_scale, kScale);
 +}
 +
++TEST_P(WaylandEmbeddedWindowTest, KeyboardFocusActivatesEmbeddedWindow) {
++  MockWaylandPlatformWindowDelegate delegate(connection_.get());
++  auto window = CreateEmbedded(&delegate);
++  ASSERT_TRUE(window);
++
++  auto* manager = connection_->window_manager();
++  EXPECT_CALL(delegate, OnActivationChanged(true)).Times(1);
++  manager->SetKeyboardFocusedWindow(window.get());
++  EXPECT_TRUE(window->IsActive());
++  EXPECT_CALL(delegate, OnActivationChanged(false)).Times(1);
++  manager->SetKeyboardFocusedWindow(nullptr);
++  EXPECT_FALSE(window->IsActive());
++}
++
++// Activate() defers to a posted task (see TakeFocusIfAvailable()), so it only
++// takes the keyboard focus once the queue has drained.
++TEST_P(WaylandEmbeddedWindowTest, ActivateTakesFocusOnceTheTaskRuns) {
++  MockWaylandPlatformWindowDelegate delegate(connection_.get());
++  auto window = CreateEmbedded(&delegate);
++  ASSERT_TRUE(window);
++  auto* manager = connection_->window_manager();
++  manager->SetKeyboardFocusedForeignSurface(parent_surface_);
++
++  window->Activate();
++  EXPECT_FALSE(window->IsActive());
++
++  EXPECT_CALL(delegate, OnActivationChanged(true)).Times(1);
++  task_environment_.RunUntilIdle();
++  EXPECT_TRUE(window->IsActive());
++  EXPECT_EQ(manager->GetCurrentKeyboardFocusedWindow(), window.get());
++}
++
++// Widget::Show() calls Activate() on every browser it shows. Without a
++// wl_keyboard.enter naming the embedder's own surface, the request cannot be
++// honoured, and claiming it anyway would tell views a browser is focused
++// while the keys go to another application.
++TEST_P(WaylandEmbeddedWindowTest, ActivationIsNotClaimedWithoutKeyboardFocus) {
++  MockWaylandPlatformWindowDelegate delegate(connection_.get());
++  auto window = CreateEmbedded(&delegate);
++  ASSERT_TRUE(window);
++
++  EXPECT_CALL(delegate, OnActivationChanged(::testing::_)).Times(0);
++  window->Activate();
++  task_environment_.RunUntilIdle();
++  EXPECT_FALSE(window->IsActive());
++}
++
++// Nor may it steal the keyboard from a Chromium toplevel of this same
++// process, such as a Views window the embedder opened itself.
++TEST_P(WaylandEmbeddedWindowTest, RefusingToStealDoesNotReportActivation) {
++  MockWaylandPlatformWindowDelegate delegate(connection_.get());
++  auto embedded = CreateEmbedded(&delegate);
++  ASSERT_TRUE(embedded);
++  auto* manager = connection_->window_manager();
++  manager->SetKeyboardFocusedForeignSurface(parent_surface_);
++  manager->SetKeyboardFocusedWindow(window_.get());
++
++  EXPECT_CALL(delegate, OnActivationChanged(::testing::_)).Times(0);
++  embedded->Activate();
++  task_environment_.RunUntilIdle();
++  EXPECT_FALSE(embedded->IsActive());
++  EXPECT_EQ(manager->GetCurrentKeyboardFocusedWindow(), window_.get());
++}
++
++// A request withdrawn before the posted task runs must not be carried out.
++// Otherwise a host that deactivates or hides the browser in the same turn of
++// the loop would see it hand focus back to itself a moment later.
++TEST_P(WaylandEmbeddedWindowTest, DeactivatingBeforeTheTaskRunsWins) {
++  MockWaylandPlatformWindowDelegate delegate(connection_.get());
++  auto window = CreateEmbedded(&delegate);
++  ASSERT_TRUE(window);
++  connection_->window_manager()->SetKeyboardFocusedForeignSurface(
++      parent_surface_);
++
++  // No RunUntilIdle() between the two calls: that is the whole point.
++  window->Activate();
++  window->Deactivate();
++
++  EXPECT_CALL(delegate, OnActivationChanged(true)).Times(0);
++  task_environment_.RunUntilIdle();
++  EXPECT_FALSE(window->IsActive());
++  EXPECT_EQ(connection_->window_manager()->GetCurrentKeyboardFocusedWindow(),
++            nullptr);
++}
++
++// A click has to move the focus before the events queued behind it are
++// dispatched, so it cannot go through the deferred Activate() path.
++TEST_P(WaylandEmbeddedWindowTest, ClickMovesFocusWithoutWaitingForATask) {
++  MockWaylandPlatformWindowDelegate delegate_a(connection_.get());
++  MockWaylandPlatformWindowDelegate delegate_b(connection_.get());
++  auto first = CreateEmbedded(&delegate_a);
++  auto second = CreateEmbedded(&delegate_b);
++  ASSERT_TRUE(first);
++  ASSERT_TRUE(second);
++  auto* manager = connection_->window_manager();
++  manager->SetKeyboardFocusedForeignSurface(parent_surface_);
++  manager->SetKeyboardFocusedWindow(first.get());
++  ASSERT_EQ(manager->GetCurrentKeyboardFocusedWindow(), first.get());
++
++  MouseEvent press(EventType::kMousePressed, gfx::Point(1, 1),
++                   gfx::Point(1, 1), base::TimeTicks::Now(),
++                   EF_LEFT_MOUSE_BUTTON, EF_LEFT_MOUSE_BUTTON);
++  second->DispatchEvent(&press);
++
++  // No RunUntilIdle(): a key in the same batch would be dispatched here.
++  EXPECT_EQ(manager->GetCurrentKeyboardFocusedWindow(), second.get());
++}
++
++// Hiding deactivates on the way down, releasing the keyboard immediately
++// rather than through the deferred path.
++TEST_P(WaylandEmbeddedWindowTest, HidingReleasesKeyboardFocus) {
++  MockWaylandPlatformWindowDelegate delegate(connection_.get());
++  auto window = CreateEmbedded(&delegate);
++  ASSERT_TRUE(window);
++  auto* manager = connection_->window_manager();
++  manager->SetKeyboardFocusedForeignSurface(parent_surface_);
++  window->Show(/*inactive=*/false);
++  window->Activate();
++  task_environment_.RunUntilIdle();
++  ASSERT_TRUE(window->IsActive());
++
++  window->Hide();
++  EXPECT_FALSE(window->IsActive());
++  EXPECT_EQ(manager->GetCurrentKeyboardFocusedWindow(), nullptr);
++}
++
++// Activating a sibling embedded in the same foreign surface has to deactivate
++// the one that held focus before it, even though nothing calls Deactivate()
++// on that one directly: SetKeyboardFocusedWindow() delivers
++// OnKeyboardFocusChanged() without touching activation by itself.
++TEST_P(WaylandEmbeddedWindowTest, ActivatingASiblingDeactivatesTheOther) {
++  MockWaylandPlatformWindowDelegate delegate_a(connection_.get());
++  MockWaylandPlatformWindowDelegate delegate_b(connection_.get());
++  auto first = CreateEmbedded(&delegate_a);
++  auto second = CreateEmbedded(&delegate_b);
++  ASSERT_TRUE(first);
++  ASSERT_TRUE(second);
++  auto* manager = connection_->window_manager();
++  manager->SetKeyboardFocusedForeignSurface(parent_surface_);
++
++  first->Activate();
++  task_environment_.RunUntilIdle();
++  ASSERT_TRUE(first->IsActive());
++
++  EXPECT_CALL(delegate_a, OnActivationChanged(false)).Times(1);
++  EXPECT_CALL(delegate_b, OnActivationChanged(true)).Times(1);
++  second->Activate();
++  task_environment_.RunUntilIdle();
++
++  EXPECT_FALSE(first->IsActive());
++  EXPECT_TRUE(second->IsActive());
++  EXPECT_EQ(manager->GetCurrentKeyboardFocusedWindow(), second.get());
++}
++
++// Redundant calls must not produce spurious notifications: views treats each
++// one as a real activation change and restores focus on the back of it.
++TEST_P(WaylandEmbeddedWindowTest, RepeatedActivationIsNotReported) {
++  MockWaylandPlatformWindowDelegate delegate(connection_.get());
++  auto window = CreateEmbedded(&delegate);
++  ASSERT_TRUE(window);
++  connection_->window_manager()->SetKeyboardFocusedForeignSurface(
++      parent_surface_);
++
++  EXPECT_CALL(delegate, OnActivationChanged(true)).Times(1);
++  window->Activate();
++  task_environment_.RunUntilIdle();
++  window->Activate();
++  task_environment_.RunUntilIdle();
++  window->Activate();
++  task_environment_.RunUntilIdle();
++  ::testing::Mock::VerifyAndClearExpectations(&delegate);
++}
++
 +INSTANTIATE_TEST_SUITE_P(XdgVersionStableTest,
 +                         WaylandEmbeddedWindowTest,
 +                         Values(wl::ServerConfig{}));
@@ -587,7 +951,7 @@ index 0000000..5a9be09
 +}  // namespace ui
 diff --git ui/ozone/platform/wayland/host/wayland_embedder_unittest.cc ui/ozone/platform/wayland/host/wayland_embedder_unittest.cc
 new file mode 100644
-index 0000000..a2f387e
+index 0000000000000000000000000000000000000000..a2f387efac7c8aa8bd4d27cce2e5c0d9b0e479b4
 --- /dev/null
 +++ ui/ozone/platform/wayland/host/wayland_embedder_unittest.cc
 @@ -0,0 +1,67 @@
@@ -658,8 +1022,53 @@ index 0000000..a2f387e
 +                         Values(wl::ServerConfig{}));
 +
 +}  // namespace ui
+diff --git ui/ozone/platform/wayland/host/wayland_keyboard.cc ui/ozone/platform/wayland/host/wayland_keyboard.cc
+index e091a743368dbc797c1b0ead7879384397cc49bd..f48d34e54ee1efaa1bfb472d2dafbd809f984eae 100644
+--- ui/ozone/platform/wayland/host/wayland_keyboard.cc
++++ ui/ozone/platform/wayland/host/wayland_keyboard.cc
+@@ -34,6 +34,7 @@
+ #include "ui/ozone/platform/wayland/host/wayland_seat.h"
+ #include "ui/ozone/platform/wayland/host/wayland_serial_tracker.h"
+ #include "ui/ozone/platform/wayland/host/wayland_window.h"
++#include "ui/ozone/platform/wayland/host/wayland_window_manager.h"
+ #include "ui/ozone/public/platform_keyboard_hook.h"
+ 
+ #if BUILDFLAG(USE_XKBCOMMON)
+@@ -273,9 +274,20 @@ void WaylandKeyboard::OnEnter(void* data,
+                               uint32_t serial,
+                               wl_surface* surface,
+                               wl_array* keys) {
++  auto* self = static_cast<WaylandKeyboard*>(data);
++
++  // Record the surface itself, not just the window it resolves to. Where it
++  // belongs to an embedding application this is the only event that names it,
++  // and a WaylandEmbeddedWindow created or activated afterwards has no other
++  // way to tell that its embedder currently holds the seat's keyboard focus.
++  // See WaylandWindowManager::SetKeyboardFocusedForeignSurface().
++  if (surface && !wl::IsChromiumSurface(surface)) {
++    self->connection_->window_manager()->SetKeyboardFocusedForeignSurface(
++        surface);
++  }
++
+   // wl_surface might have been destroyed by this time.
+   if (auto* window = wl::RootWindowFromWlSurface(surface)) {
+-    auto* self = static_cast<WaylandKeyboard*>(data);
+     self->delegate_->OnKeyboardFocusChanged(window, /*focused=*/true);
+   }
+ }
+@@ -287,6 +299,10 @@ void WaylandKeyboard::OnLeave(void* data,
+                               wl_surface* surface) {
+   // wl_surface might have been destroyed by this time.
+   auto* self = static_cast<WaylandKeyboard*>(data);
++  auto* manager = self->connection_->window_manager();
++  if (surface && manager->keyboard_focused_foreign_surface() == surface) {
++    manager->SetKeyboardFocusedForeignSurface(nullptr);
++  }
+   if (auto* window = wl::RootWindowFromWlSurface(surface))
+     self->delegate_->OnKeyboardFocusChanged(window, /*focused=*/false);
+ 
 diff --git ui/ozone/platform/wayland/host/wayland_surface.cc ui/ozone/platform/wayland/host/wayland_surface.cc
-index dd4734d..16c23c8 100644
+index dd4734d4464da41bcb74e0600a0d15c8af20a039..16c23c88e210b070f6680c9f31779cb5a5870565 100644
 --- ui/ozone/platform/wayland/host/wayland_surface.cc
 +++ ui/ozone/platform/wayland/host/wayland_surface.cc
 @@ -129,6 +129,7 @@ bool WaylandSurface::Initialize() {
@@ -690,7 +1099,7 @@ index dd4734d..16c23c8 100644
  }
  
 diff --git ui/ozone/platform/wayland/host/wayland_surface.h ui/ozone/platform/wayland/host/wayland_surface.h
-index 3c49265..3e5b87c 100644
+index 3c49265ef24a01d03eb2dce4a9505e3c97a69c94..3e5b87c85feb5b09bc4f6016e8b099cc099b1483 100644
 --- ui/ozone/platform/wayland/host/wayland_surface.h
 +++ ui/ozone/platform/wayland/host/wayland_surface.h
 @@ -188,6 +188,7 @@ class WaylandSurface {
@@ -702,7 +1111,7 @@ index 3c49265..3e5b87c 100644
    // When display is removed, the WaylandOutput from `entered_outputs_` should
    // be removed.
 diff --git ui/ozone/platform/wayland/host/wayland_window.cc ui/ozone/platform/wayland/host/wayland_window.cc
-index 55347cf..1443950 100644
+index 55347cf96ebcf517e8e719ab9dd71689dde6f86f..14439500262dc2b609d21679b81c2ad515450bd7 100644
 --- ui/ozone/platform/wayland/host/wayland_window.cc
 +++ ui/ozone/platform/wayland/host/wayland_window.cc
 @@ -1139,6 +1139,10 @@ WaylandBubble* WaylandWindow::AsWaylandBubble() {
@@ -717,7 +1126,7 @@ index 55347cf..1443950 100644
    return nullptr;
  }
 diff --git ui/ozone/platform/wayland/host/wayland_window.h ui/ozone/platform/wayland/host/wayland_window.h
-index e2a0407..699eb5a 100644
+index e2a04074524329d736ecec84052aa839cdec3c4b..699eb5a3743e37d34fe647016ca73f16c638f9bd 100644
 --- ui/ozone/platform/wayland/host/wayland_window.h
 +++ ui/ozone/platform/wayland/host/wayland_window.h
 @@ -52,6 +52,7 @@ class BitmapCursor;
@@ -745,7 +1154,7 @@ index e2a0407..699eb5a 100644
  
    FRIEND_TEST_ALL_PREFIXES(WaylandScreenTest, SetWindowScale);
 diff --git ui/ozone/platform/wayland/host/wayland_window_factory.cc ui/ozone/platform/wayland/host/wayland_window_factory.cc
-index 333b59f..42d5640 100644
+index 333b59ff323502c3f5823398c2ac6a871c017d53..42d564041c89d35758820093a38aad2805f88e80 100644
 --- ui/ozone/platform/wayland/host/wayland_window_factory.cc
 +++ ui/ozone/platform/wayland/host/wayland_window_factory.cc
 @@ -7,19 +7,51 @@
@@ -819,10 +1228,61 @@ index 333b59f..42d5640 100644
          DLOG(WARNING) << "Failed to determine parent for menu/tooltip window.";
          window = std::make_unique<WaylandToplevelWindow>(delegate, connection);
 diff --git ui/ozone/platform/wayland/host/wayland_window_manager.cc ui/ozone/platform/wayland/host/wayland_window_manager.cc
-index 82bf076..806deb0 100644
+index 82bf07642c644414445a972310ac96e730349080..a4bc7583a1a5f209c85a0a4e6a93bb91b723955b 100644
 --- ui/ozone/platform/wayland/host/wayland_window_manager.cc
 +++ ui/ozone/platform/wayland/host/wayland_window_manager.cc
-@@ -317,6 +317,25 @@ gfx::AcceleratedWidget WaylandWindowManager::AllocateAcceleratedWidget() {
+@@ -11,6 +11,7 @@
+ #include "ui/base/dragdrop/mojom/drag_drop_types.mojom.h"
+ #include "ui/display/display.h"
+ #include "ui/ozone/platform/wayland/host/wayland_connection.h"
++#include "ui/ozone/platform/wayland/host/wayland_embedded_window.h"
+ #include "ui/ozone/platform/wayland/host/wayland_window.h"
+ #include "ui/ozone/platform/wayland/host/wayland_window_drag_controller.h"
+ #include "ui/ozone/platform/wayland/host/wayland_window_observer.h"
+@@ -21,6 +22,8 @@ namespace {
+ 
+ void UpdateToplevelActivation(WaylandWindow* old_focused_window,
+                               WaylandWindow* new_focused_window) {
++  auto old_weak = old_focused_window ? old_focused_window->AsWeakPtr() : nullptr;
++  auto new_weak = new_focused_window ? new_focused_window->AsWeakPtr() : nullptr;
+   auto* old_focused_toplevel_window =
+       old_focused_window
+           ? old_focused_window->GetRootParentWindow()->AsWaylandToplevelWindow()
+@@ -37,6 +40,16 @@ void UpdateToplevelActivation(WaylandWindow* old_focused_window,
+       focused_toplevel_window->UpdateActivationState();
+     }
+   }
++  if (old_weak) {
++    if (auto* embedded = old_weak->AsWaylandEmbeddedWindow()) {
++      embedded->UpdateActivationState();
++    }
++  }
++  if (new_weak) {
++    if (auto* embedded = new_weak->AsWaylandEmbeddedWindow()) {
++      embedded->UpdateActivationState();
++    }
++  }
+ }
+ 
+ void UpdateParentToplevelAcivationOnRemoval(WaylandWindow* window) {
+@@ -237,6 +250,16 @@ void WaylandWindowManager::SetKeyboardFocusedWindow(WaylandWindow* window) {
+   UpdateToplevelActivation(old_focused_window, window);
+ }
+ 
++void WaylandWindowManager::SetKeyboardFocusedForeignSurface(
++    wl_surface* surface) {
++  keyboard_focused_foreign_surface_ = surface;
++}
++
++void WaylandWindowManager::SetTextInputFocusedForeignSurface(
++    wl_surface* surface) {
++  text_input_focused_foreign_surface_ = surface;
++}
++
+ void WaylandWindowManager::SetTextInputFocusedWindow(WaylandWindow* window) {
+   auto* old_focused_window = GetCurrentTextInputFocusedWindow();
+   if (window == old_focused_window) {
+@@ -317,6 +340,38 @@ gfx::AcceleratedWidget WaylandWindowManager::AllocateAcceleratedWidget() {
    return ++last_accelerated_widget_;
  }
  
@@ -836,6 +1296,19 @@ index 82bf076..806deb0 100644
 +
 +void WaylandWindowManager::RemoveForeignSurface(
 +    gfx::AcceleratedWidget widget) {
++  auto it = foreign_surfaces_.find(widget);
++  if (it != foreign_surfaces_.end()) {
++    // The embedder is not required to send a wl_keyboard/zwp_text_input_v3
++    // leave before destroying its surface, so these have to be released here
++    // too, or they would dangle once it does.
++    wl_surface* surface = it->second.get();
++    if (keyboard_focused_foreign_surface_ == surface) {
++      keyboard_focused_foreign_surface_ = nullptr;
++    }
++    if (text_input_focused_foreign_surface_ == surface) {
++      text_input_focused_foreign_surface_ = nullptr;
++    }
++  }
 +  foreign_surfaces_.erase(widget);
 +}
 +
@@ -849,7 +1322,7 @@ index 82bf076..806deb0 100644
    int i = 0;
    out << "WaylandWindowManager:" << std::endl;
 diff --git ui/ozone/platform/wayland/host/wayland_window_manager.h ui/ozone/platform/wayland/host/wayland_window_manager.h
-index 5568396..b0bd24b 100644
+index 5568396d2d0a06edfd142f292dc6883415e14b8b..749cabb8cd0e2ea107b0ffd09993370f4a178130 100644
 --- ui/ozone/platform/wayland/host/wayland_window_manager.h
 +++ ui/ozone/platform/wayland/host/wayland_window_manager.h
 @@ -17,6 +17,8 @@
@@ -861,7 +1334,31 @@ index 5568396..b0bd24b 100644
  namespace ui {
  
  class WaylandWindow;
-@@ -135,6 +137,13 @@ class WaylandWindowManager {
+@@ -113,6 +115,23 @@ class WaylandWindowManager {
+   // Text input focus usually follows keyboard focus.
+   void SetTextInputFocusedWindow(WaylandWindow* window);
+ 
++  // Names the foreign surface a wl_keyboard.enter/leave last named, so a
++  // WaylandEmbeddedWindow created afterwards can tell whether its embedder
++  // currently holds the seat's keyboard focus. The event is not repeated
++  // while focus stays on that surface, so this is the only record of it once
++  // the embedded window exists. Null when no foreign surface holds it.
++  void SetKeyboardFocusedForeignSurface(wl_surface* surface);
++  wl_surface* keyboard_focused_foreign_surface() const {
++    return keyboard_focused_foreign_surface_;
++  }
++
++  // Same as above, for zwp_text_input_v3.enter/leave. A seat with no keyboard
++  // still routes text through text-input, so this is tracked independently.
++  void SetTextInputFocusedForeignSurface(wl_surface* surface);
++  wl_surface* text_input_focused_foreign_surface() const {
++    return text_input_focused_foreign_surface_;
++  }
++
+   // Returns all stored windows.
+   std::vector<WaylandWindow*> GetAllWindows() const;
+ 
+@@ -135,6 +154,13 @@ class WaylandWindowManager {
    // Creates a new unique gfx::AcceleratedWidget.
    gfx::AcceleratedWidget AllocateAcceleratedWidget();
  
@@ -875,7 +1372,16 @@ index 5568396..b0bd24b 100644
    // Returns the current value that to be used as windows' UI scale. If UI
    // scaling feature is disabled or unavailable (eg: per-surface scaling
    // unsupported), 1 is returned. If present, the value passed in through the
-@@ -161,6 +170,9 @@ class WaylandWindowManager {
+@@ -152,6 +178,8 @@ class WaylandWindowManager {
+   raw_ptr<WaylandWindow> pointer_focused_window_ = nullptr;
+   raw_ptr<WaylandWindow> keyboard_focused_window_ = nullptr;
+   raw_ptr<WaylandWindow> text_input_focused_window_ = nullptr;
++  raw_ptr<wl_surface> keyboard_focused_foreign_surface_ = nullptr;
++  raw_ptr<wl_surface> text_input_focused_foreign_surface_ = nullptr;
+ 
+   const raw_ptr<WaylandConnection> connection_;
+ 
+@@ -161,6 +189,9 @@ class WaylandWindowManager {
                   raw_ptr<WaylandWindow, CtnExperimental>>
        window_map_;
  
@@ -885,8 +1391,52 @@ index 5568396..b0bd24b 100644
    // The cache of |primary_subsurface_| of the last closed WaylandWindow. This
    // will be destroyed lazily to make sure the window closing animation works
    // well. See crbug.com/1324548.
+diff --git ui/ozone/platform/wayland/host/zwp_text_input_v3.cc ui/ozone/platform/wayland/host/zwp_text_input_v3.cc
+index 9a8ee918012bc5da57cc8c237e7103b1c3af4ce7..e93885759a633a94ceb1f8174059fd8b542fc3d5 100644
+--- ui/ozone/platform/wayland/host/zwp_text_input_v3.cc
++++ ui/ozone/platform/wayland/host/zwp_text_input_v3.cc
+@@ -18,6 +18,7 @@
+ #include "ui/ozone/platform/wayland/host/wayland_connection.h"
+ #include "ui/ozone/platform/wayland/host/wayland_seat.h"
+ #include "ui/ozone/platform/wayland/host/wayland_window.h"
++#include "ui/ozone/platform/wayland/host/wayland_window_manager.h"
+ 
+ namespace ui {
+ 
+@@ -391,6 +392,18 @@ void ZwpTextInputV3Impl::OnEnter(void* data,
+                                  struct zwp_text_input_v3* text_input,
+                                  struct wl_surface* surface) {
+   auto* self = static_cast<ZwpTextInputV3Impl*>(data);
++
++  // Record the surface itself, as WaylandKeyboard::OnEnter does. Where it
++  // belongs to an embedding application this is the only event that names it,
++  // and it is not repeated while focus stays there: a browser created
++  // afterwards would otherwise have no way to know the input method is
++  // pointed at its embedder, which matters most on a seat with no keyboard,
++  // where there is no other signal to fall back on.
++  if (surface && !wl::IsChromiumSurface(surface)) {
++    self->connection_->window_manager()->SetTextInputFocusedForeignSurface(
++        surface);
++  }
++
+   if (auto* window = wl::RootWindowFromWlSurface(surface)) {
+     self->connection_->window_manager()->SetTextInputFocusedWindow(window);
+   }
+@@ -400,7 +413,11 @@ void ZwpTextInputV3Impl::OnLeave(void* data,
+                                  struct zwp_text_input_v3* text_input,
+                                  struct wl_surface* surface) {
+   auto* self = static_cast<ZwpTextInputV3Impl*>(data);
+-  self->connection_->window_manager()->SetTextInputFocusedWindow(nullptr);
++  auto* manager = self->connection_->window_manager();
++  if (surface && manager->text_input_focused_foreign_surface() == surface) {
++    manager->SetTextInputFocusedForeignSurface(nullptr);
++  }
++  manager->SetTextInputFocusedWindow(nullptr);
+ }
+ 
+ void ZwpTextInputV3Impl::OnPreeditString(void* data,
 diff --git ui/ozone/platform/wayland/test/wayland_connection_test_api.h ui/ozone/platform/wayland/test/wayland_connection_test_api.h
-index 1b3f02b..bfef0bd 100644
+index 1b3f02bd736af3468103d52650cbfa823d0282d6..bfef0bded56648bc6ea42723da89524224654ee9 100644
 --- ui/ozone/platform/wayland/test/wayland_connection_test_api.h
 +++ ui/ozone/platform/wayland/test/wayland_connection_test_api.h
 @@ -28,6 +28,8 @@ class WaylandConnectionTestApi {
@@ -900,7 +1450,7 @@ index 1b3f02b..bfef0bd 100644
    // is used as a barrier to ensure all previous requests and the resulting
 diff --git ui/ozone/platform/wayland/wayland_embedder.cc ui/ozone/platform/wayland/wayland_embedder.cc
 new file mode 100644
-index 0000000..a84a560
+index 0000000000000000000000000000000000000000..a84a5606a66ddbf04215c2e575b81942ad745e1d
 --- /dev/null
 +++ ui/ozone/platform/wayland/wayland_embedder.cc
 @@ -0,0 +1,57 @@
@@ -963,7 +1513,7 @@ index 0000000..a84a560
 +}  // namespace ui
 diff --git ui/ozone/platform/wayland/wayland_embedder.h ui/ozone/platform/wayland/wayland_embedder.h
 new file mode 100644
-index 0000000..b1dbbd9
+index 0000000000000000000000000000000000000000..b1dbbd9d9e98029bf12d05d733339adca10bb294
 --- /dev/null
 +++ ui/ozone/platform/wayland/wayland_embedder.h
 @@ -0,0 +1,57 @@
