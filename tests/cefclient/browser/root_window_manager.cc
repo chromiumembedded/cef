@@ -17,6 +17,10 @@
 #include "tests/shared/browser/resource_util.h"
 #include "tests/shared/common/client_switches.h"
 
+#if defined(OS_LINUX)
+#include "tests/shared/browser/util_linux.h"
+#endif
+
 namespace client {
 
 namespace {
@@ -137,7 +141,18 @@ scoped_refptr<RootWindow> RootWindowManager::CreateRootWindowAsPopup(
     CefBrowserSettings& settings) {
   CEF_REQUIRE_UI_THREAD();
 
-  if (MainContext::Get()->UseDefaultPopup() || (is_devtools && !use_views)) {
+  bool use_default_popup =
+      MainContext::Get()->UseDefaultPopup() || (is_devtools && !use_views);
+#if defined(OS_LINUX)
+  // A Wayland subsurface cannot be moved to another parent, so the popup
+  // browser cannot be created before the window that will host it.
+  use_default_popup =
+      use_default_popup ||
+      (!use_views && !with_osr &&
+       IsRunningOnWayland(CefCommandLine::GetGlobalCommandLine()));
+#endif
+
+  if (use_default_popup) {
     // Use default window creation for the popup. A new |client| instance is
     // required by cefclient architecture if the type is not already
     // DefaultClientHandler.

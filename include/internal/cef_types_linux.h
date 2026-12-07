@@ -37,6 +37,7 @@
 
 #if defined(OS_LINUX)
 
+#include "include/cef_api_hash.h"
 #include "include/internal/cef_export.h"
 #include "include/internal/cef_string.h"
 #include "include/internal/cef_types_color.h"
@@ -66,12 +67,34 @@ typedef void* cef_event_handle_t;
 
 typedef unsigned long cef_window_handle_t;
 
+#if CEF_API_ADDED(CEF_NEXT)
+///
+/// Handle type for a Wayland connection (struct wl_display*).
+///
+typedef void* cef_wayland_display_handle_t;
+
+///
+/// Handle type for a Wayland surface (struct wl_surface*).
+///
+typedef void* cef_wayland_surface_handle_t;
+#endif
+
 ///
 /// Return the singleton X11 display shared with Chromium. The display is not
 /// thread-safe and must only be accessed on the browser process UI thread.
 ///
 #if defined(CEF_X11)
 CEF_EXPORT XDisplay* cef_get_xdisplay(void);
+#endif
+
+#if CEF_API_ADDED(CEF_NEXT)
+///
+/// Return the Wayland connection used by Chromium, or NULL if the active Ozone
+/// platform is not Wayland. If the client provided a connection with
+/// cef_settings_t.wayland_display then that same connection is returned. Must
+/// only be accessed on the browser process UI thread.
+///
+CEF_EXPORT cef_wayland_display_handle_t cef_get_wayland_display(void);
 #endif
 
 ///
@@ -107,7 +130,8 @@ typedef struct _cef_window_info_t {
   cef_rect_t bounds;
 
   ///
-  /// Pointer for the parent window.
+  /// Pointer for the parent window. Only used when the active Ozone platform is
+  /// X11. See |parent_wayland_surface| for Wayland.
   ///
   cef_window_handle_t parent_window;
 
@@ -140,6 +164,7 @@ typedef struct _cef_window_info_t {
 
   ///
   /// Pointer for the new browser window. Only used with windowed rendering.
+  /// Not set when the active Ozone platform is Wayland.
   ///
   cef_window_handle_t window;
 
@@ -149,6 +174,21 @@ typedef struct _cef_window_info_t {
   /// documentation for details.
   ///
   cef_runtime_style_t runtime_style;
+
+#if CEF_API_ADDED(CEF_NEXT)
+  ///
+  /// The client's surface (struct wl_surface*) that a windowed browser will be
+  /// created inside of when the active Ozone platform is Wayland. Required on
+  /// Wayland, where |parent_window| is not used. The surface must belong to the
+  /// connection passed via cef_settings_t.wayland_display and must remain valid
+  /// until the browser has been destroyed. |bounds| are relative to this
+  /// surface, in density-independent pixels.
+  ///
+  /// The browser does not track the size or position of the parent surface.
+  /// Use CefBrowserHost::SetWindowBounds() to move or resize the browser.
+  ///
+  cef_wayland_surface_handle_t parent_wayland_surface;
+#endif
 } cef_window_info_t;
 
 ///

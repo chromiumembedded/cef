@@ -466,6 +466,14 @@ test("libcef_static_unittests") {
     "libcef/browser/osr/external_begin_frame_request_state_unittest.cc",
   ]
 
+  if (is_linux) {
+    sources += [
+      "libcef/browser/native/settings_linux_unittest.cc",
+      "libcef/browser/native/window_info_linux_unittest.cc",
+      "libcef/common/string_types_impl.cc",
+    ]
+  }
+
   deps = [
     ":libcef_static_unittested",
     "//base/test:run_all_unittests",
@@ -476,6 +484,10 @@ test("libcef_static_unittests") {
     "//ui/events",
     "//ui/events/blink",
   ]
+
+  if (is_linux) {
+    deps += [ "//base:i18n" ]
+  }
 
   configs += [
     "libcef/features:config",
@@ -1103,6 +1115,10 @@ source_set("libcef_static") {
       "libcef/browser/input_event_utils_linux.cc",
       "libcef/browser/native/browser_platform_delegate_native_linux.cc",
       "libcef/browser/native/browser_platform_delegate_native_linux.h",
+      "libcef/browser/native/ozone_util_linux.cc",
+      "libcef/browser/native/ozone_util_linux.h",
+      "libcef/browser/native/wayland_util_linux.cc",
+      "libcef/browser/native/wayland_util_linux.h",
       "libcef/browser/osr/browser_platform_delegate_osr_linux.cc",
       "libcef/browser/osr/browser_platform_delegate_osr_linux.h",
       "libcef/browser/printing/print_dialog_linux.cc",
@@ -2569,6 +2585,13 @@ if (is_mac) {
       ]
       if (cef_use_x11) {
         packages += [ "xi" ]
+      }
+      if (ozone_platform_wayland) {
+        # cefclient adopts GTK's Wayland connection for the native parent
+        # window path and must call into libwayland-client directly to mark
+        # that connection's socket fd CLOEXEC before CefInitialize forks the
+        # zygote process.
+        packages += [ "wayland-client" ]
       }
     }
   }

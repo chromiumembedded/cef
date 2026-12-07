@@ -454,6 +454,9 @@ struct CefSettingsTraits {
     cef_string_clear(&s->keychain_service_name);
     cef_string_clear(&s->keychain_account_name);
 #endif
+#if defined(OS_LINUX) && CEF_API_ADDED(CEF_NEXT)
+    s->wayland_display = nullptr;
+#endif
   }
 
   static inline void set(const struct_type* src,
@@ -533,6 +536,12 @@ struct CefSettingsTraits {
       cef_string_set(src->keychain_account_name.str,
                      src->keychain_account_name.length,
                      &target->keychain_account_name, copy);
+    }
+#endif
+
+#if defined(OS_LINUX) && CEF_API_ADDED(CEF_NEXT)
+    if (CEF_MEMBER_EXISTS(src, wayland_display)) {
+      target->wayland_display = src->wayland_display;
     }
 #endif
   }

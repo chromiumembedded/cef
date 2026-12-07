@@ -4,14 +4,19 @@
 
 #include "tests/cefclient/browser/browser_window_std_gtk.h"
 
-#if defined(CEF_TESTS_USE_X11)
-
-#include <X11/Xlib.h>
 #include <gdk/gdk.h>
-#include <gdk/gdkx.h>
 #include <gtk/gtk.h>
+
+#if defined(GDK_WINDOWING_WAYLAND)
+#include <gdk/gdkwayland.h>
+#endif
+
+#if defined(CEF_TESTS_USE_X11)
+#include <X11/Xlib.h>
+#include <gdk/gdkx.h>
 #undef Success     // Definition conflicts with cef_message_router.h
 #undef RootWindow  // Definition conflicts with root_window.h
+#endif
 
 #include "include/base/cef_logging.h"
 #include "tests/cefclient/browser/client_handler_std.h"
@@ -22,6 +27,21 @@ namespace client {
 
 namespace {
 
+#if defined(GDK_WINDOWING_WAYLAND) && CEF_API_ADDED(CEF_NEXT)
+// Returns the wl_surface of |widget|'s window, or nullptr if GDK is not using
+// Wayland.
+wl_surface* GetWaylandSurfaceForWidget(GtkWidget* widget) {
+  ScopedGdkThreadsEnter scoped_gdk_threads;
+
+  GdkWindow* window = gtk_widget_get_window(widget);
+  if (!window || !GDK_IS_WAYLAND_WINDOW(window)) {
+    return nullptr;
+  }
+  return gdk_wayland_window_get_wl_surface(window);
+}
+#endif
+
+#if defined(CEF_TESTS_USE_X11)
 ::Window GetXWindowForWidget(GtkWidget* widget) {
   ScopedGdkThreadsEnter scoped_gdk_threads;
 
@@ -80,21 +100,24 @@ void SetXWindowBounds(XDisplay* xdisplay,
   changes.height = static_cast<int>(height);
   XConfigureWindow(xdisplay, xwindow, CWX | CWY | CWHeight | CWWidth, &changes);
 }
+#endif  // defined(CEF_TESTS_USE_X11)
 
 }  // namespace
 
 BrowserWindowStdGtk::BrowserWindowStdGtk(Delegate* delegate,
                                          bool with_controls,
                                          const std::string& startup_url)
-    : BrowserWindow(delegate), xdisplay_(nullptr) {
+    : BrowserWindow(delegate) {
   client_handler_ = new ClientHandlerStd(this, with_controls, startup_url);
 }
 
+#if defined(CEF_TESTS_USE_X11)
 void BrowserWindowStdGtk::set_xdisplay(XDisplay* xdisplay) {
   REQUIRE_MAIN_THREAD();
   DCHECK(!xdisplay_);
   xdisplay_ = xdisplay;
 }
+#endif
 
 void BrowserWindowStdGtk::CreateBrowser(
     ClientWindowHandle parent_handle,
@@ -105,7 +128,18 @@ void BrowserWindowStdGtk::CreateBrowser(
   REQUIRE_MAIN_THREAD();
 
   CefWindowInfo window_info;
-  window_info.SetAsChild(GetXWindowForWidget(parent_handle), rect);
+#if defined(GDK_WINDOWING_WAYLAND) && CEF_API_ADDED(CEF_NEXT)
+  if (wl_surface* surface = GetWaylandSurfaceForWidget(parent_handle)) {
+    window_info.parent_wayland_surface = surface;
+    window_info.bounds = rect;
+    is_wayland_ = true;
+  }
+#endif
+#if defined(CEF_TESTS_USE_X11)
+  if (!is_wayland_) {
+    window_info.SetAsChild(GetXWindowForWidget(parent_handle), rect);
+  }
+#endif
 
   if (delegate_->UseAlloyStyle()) {
     window_info.runtime_style = CEF_RUNTIME_STYLE_ALLOY;
@@ -139,6 +173,7 @@ void BrowserWindowStdGtk::ShowPopup(ClientWindowHandle parent_handle,
                                     size_t height) {
   REQUIRE_MAIN_THREAD();
 
+#if defined(CEF_TESTS_USE_X11)
   if (browser_) {
     ::Window parent_xwindow = GetXWindowForWidget(parent_handle);
     CHECK(xdisplay_ != 0);
@@ -150,36 +185,56 @@ void BrowserWindowStdGtk::ShowPopup(ClientWindowHandle parent_handle,
     SetXWindowBounds(xdisplay_, xwindow, x, y, width, height);
     SetXWindowVisible(xdisplay_, xwindow, true);
   }
+#else
+  // Popups use the default window on Wayland. See RootWindowManager.
+  NOTREACHED();
+#endif
 }
 
 void BrowserWindowStdGtk::Show() {
   REQUIRE_MAIN_THREAD();
 
-  if (browser_) {
+#if defined(CEF_TESTS_USE_X11)
+  if (browser_ && !is_wayland_) {
     ::Window xwindow = browser_->GetHost()->GetWindowHandle();
     DCHECK(xwindow);
     SetXWindowVisible(xdisplay_, xwindow, true);
   }
+#endif
 }
 
 void BrowserWindowStdGtk::Hide() {
   REQUIRE_MAIN_THREAD();
 
-  if (browser_) {
+#if defined(CEF_TESTS_USE_X11)
+  if (browser_ && !is_wayland_) {
     ::Window xwindow = browser_->GetHost()->GetWindowHandle();
     DCHECK(xwindow);
     SetXWindowVisible(xdisplay_, xwindow, false);
   }
+#endif
 }
 
 void BrowserWindowStdGtk::SetBounds(int x, int y, size_t width, size_t height) {
   REQUIRE_MAIN_THREAD();
 
+#if CEF_API_ADDED(CEF_NEXT)
+  if (is_wayland_) {
+    if (browser_) {
+      browser_->GetHost()->SetWindowBounds(CefRect(
+          x, y, static_cast<int>(width), static_cast<int>(height)));
+    }
+    return;
+  }
+#endif
+
+#if defined(CEF_TESTS_USE_X11)
   if (xdisplay_ && browser_) {
     ::Window xwindow = browser_->GetHost()->GetWindowHandle();
     DCHECK(xwindow);
     SetXWindowBounds(xdisplay_, xwindow, x, y, width, height);
   }
+#endif
 }
 
 void BrowserWindowStdGtk::SetFocus(bool focus) {
@@ -199,5 +254,3 @@ ClientWindowHandle BrowserWindowStdGtk::GetWindowHandle() const {
 }
 
 }  // namespace client
-
-#endif  // defined(CEF_TESTS_USE_X11)
