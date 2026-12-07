@@ -5,16 +5,21 @@
 #include "cef/libcef/browser/native/browser_platform_delegate_native_linux.h"
 
 #include "base/no_destructor.h"
+#include "cef/libcef/browser/alloy/alloy_browser_host_impl.h"
 #include "cef/libcef/browser/browser_host_base.h"
 #include "cef/libcef/browser/context.h"
 #include "cef/libcef/browser/key_event_util.h"
 #include "cef/libcef/browser/native/native_widget_delegate.h"
+#include "cef/libcef/browser/native/ozone_util_linux.h"
+#include "cef/libcef/browser/native/wayland_util_linux.h"
 #include "cef/libcef/browser/thread_util.h"
 #include "components/input/native_web_keyboard_event.h"
 #include "content/browser/renderer_host/render_widget_host_impl.h"
 #include "content/public/browser/render_view_host.h"
 #include "third_party/blink/public/mojom/renderer_preferences.mojom.h"
+#include "ui/display/screen.h"
 #include "ui/gfx/font_render_params.h"
+#include "ui/gfx/geometry/rect_conversions.h"
 #include "ui/views/widget/widget.h"
 
 #if BUILDFLAG(SUPPORTS_OZONE_X11)
@@ -50,6 +55,44 @@ bool CefBrowserPlatformDelegateNativeLinux::CreateHostWindow() {
   gfx::Rect rect(window_info_.bounds.x, window_info_.bounds.y,
                  window_info_.bounds.width, window_info_.bounds.height);
 
+#if CEF_API_ADDED(CEF_NEXT)
+  if (cef_ozone::IsWayland() || window_info_.parent_wayland_surface) {
+    if (!CreateWaylandHostWindow(rect)) {
+      return false;
+    }
+  } else
+#endif
+  {
+    CreateX11HostWindow(rect);
+  }
+
+  // As an additional requirement on Linux, we must set the colors for the
+  // render widgets in webkit.
+  auto prefs = web_contents_->GetMutableRendererPrefs();
+  prefs->focus_ring_color = SkColorSetARGB(255, 229, 151, 0);
+
+  prefs->active_selection_bg_color = SkColorSetRGB(30, 144, 255);
+  prefs->active_selection_fg_color = SK_ColorWHITE;
+  prefs->inactive_selection_bg_color = SkColorSetRGB(200, 200, 200);
+  prefs->inactive_selection_fg_color = SkColorSetRGB(50, 50, 50);
+
+  // Set font-related attributes.
+  static const gfx::FontRenderParams params(
+      gfx::GetFontRenderParams(gfx::FontRenderParamsQuery(), nullptr));
+  prefs->should_antialias_text = params.antialiasing;
+  prefs->use_subpixel_positioning = params.subpixel_positioning;
+  prefs->hinting = params.hinting;
+  prefs->use_autohinter = params.autohinter;
+  prefs->use_bitmaps = params.use_bitmaps;
+  prefs->subpixel_rendering = params.subpixel_rendering;
+
+  web_contents_->SyncRendererPrefs();
+
+  return true;
+}
+
+void CefBrowserPlatformDelegateNativeLinux::CreateX11HostWindow(
+    const gfx::Rect& rect) {
 #if BUILDFLAG(SUPPORTS_OZONE_X11)
   DCHECK(!window_x11_);
 
@@ -84,38 +127,60 @@ bool CefBrowserPlatformDelegateNativeLinux::CreateHostWindow() {
 
   window_x11_->Show();
 #endif  // BUILDFLAG(SUPPORTS_OZONE_X11)
+}
 
-  // As an additional requirement on Linux, we must set the colors for the
-  // render widgets in webkit.
-  auto prefs = web_contents_->GetMutableRendererPrefs();
-  prefs->focus_ring_color = SkColorSetARGB(255, 229, 151, 0);
+#if CEF_API_ADDED(CEF_NEXT)
+bool CefBrowserPlatformDelegateNativeLinux::CreateWaylandHostWindow(
+    const gfx::Rect& rect) {
+  if (!cef_wayland::HasUsableParent(window_info_)) {
+    return false;
+  }
 
-  prefs->active_selection_bg_color = SkColorSetRGB(30, 144, 255);
-  prefs->active_selection_fg_color = SK_ColorWHITE;
-  prefs->inactive_selection_bg_color = SkColorSetRGB(200, 200, 200);
-  prefs->inactive_selection_fg_color = SkColorSetRGB(50, 50, 50);
+  // Unlike CefWindowX11, nothing reports that the host window went away, so
+  // the widget's deletion completes the browser teardown.
+  auto* widget_delegate = new CefNativeWidgetDelegate(
+      GetBackgroundColor(), /*always_on_top=*/false, GetBoundsChangedCallback(),
+      base::BindOnce(&CefBrowserPlatformDelegateNativeLinux::OnWidgetDeleted,
+                     linux_weak_factory_.GetWeakPtr(),
+                     GetWidgetDeleteCallback()));
+  {
+    cef_wayland::ScopedParentSurface parent(
+        window_info_.parent_wayland_surface);
+    widget_delegate->Init(parent.widget(), web_contents_, rect);
+  }
+  window_widget_ = widget_delegate->GetWidget();
 
-  // Set font-related attributes.
-  static const gfx::FontRenderParams params(
-      gfx::GetFontRenderParams(gfx::FontRenderParamsQuery(), nullptr));
-  prefs->should_antialias_text = params.antialiasing;
-  prefs->use_subpixel_positioning = params.subpixel_positioning;
-  prefs->hinting = params.hinting;
-  prefs->use_autohinter = params.autohinter;
-  prefs->use_bitmaps = params.use_bitmaps;
-  prefs->subpixel_rendering = params.subpixel_rendering;
+  host_window_created_ = true;
 
-  web_contents_->SyncRendererPrefs();
+  // Add a reference that will be released in BrowserDestroyed().
+  browser_->AddRef();
 
+  window_widget_->Show();
   return true;
 }
+
+void CefBrowserPlatformDelegateNativeLinux::OnWidgetDeleted(
+    base::OnceClosure clear_widget) {
+  std::move(clear_widget).Run();
+  if (host_window_created_ && browser_) {
+    // Results in a call to BrowserDestroyed().
+    AlloyBrowserHostImpl::FromBaseChecked(browser_.get())->WindowDestroyed();
+  }
+}
+#endif  // CEF_API_ADDED(CEF_NEXT)
 
 void CefBrowserPlatformDelegateNativeLinux::CloseHostWindow() {
 #if BUILDFLAG(SUPPORTS_OZONE_X11)
   if (window_x11_) {
     window_x11_->Close();
+    return;
   }
 #endif
+
+  // A Wayland subsurface has no window manager close request to wait for.
+  if (window_widget_ && !window_widget_->IsClosed()) {
+    window_widget_->Close();
+  }
 }
 
 CefWindowHandle CefBrowserPlatformDelegateNativeLinux::GetHostWindowHandle()
@@ -189,6 +254,24 @@ void CefBrowserPlatformDelegateNativeLinux::SizeTo(int width, int height) {
         gfx::Rect(window_x11_->bounds().origin(), gfx::Size(width, height)));
   }
 #endif  // BUILDFLAG(SUPPORTS_OZONE_X11)
+}
+
+void CefBrowserPlatformDelegateNativeLinux::SetWindowBounds(
+    const gfx::Rect& bounds) {
+#if BUILDFLAG(SUPPORTS_OZONE_X11)
+  if (window_x11_) {
+    const float scale = display::Screen::Get()
+                            ->GetDisplayNearestWindow(
+                                window_widget_->GetNativeWindow())
+                            .device_scale_factor();
+    window_x11_->SetBounds(gfx::ScaleToEnclosingRect(bounds, scale));
+    return;
+  }
+#endif
+
+  if (window_widget_) {
+    window_widget_->SetBounds(bounds);
+  }
 }
 
 void CefBrowserPlatformDelegateNativeLinux::ViewText(const std::string& text) {

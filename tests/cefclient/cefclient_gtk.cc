@@ -7,11 +7,16 @@
 #include <gdk/gdkx.h>
 #endif
 #include <gtk/gtk.h>
+#if defined(GDK_WINDOWING_WAYLAND)
+#include <gdk/gdkwayland.h>
+#endif
 #undef Success     // Definition conflicts with cef_message_router.h
 #undef RootWindow  // Definition conflicts with root_window.h
 
+#include <fcntl.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <wayland-client.h>
 
 #include <memory>
 #include <string>
@@ -102,16 +107,12 @@ int RunMain(int argc, char* argv[]) {
   }
 #endif  // !defined(CEF_TESTS_USE_X11)
 
-  // Windowed browsers are parented to an X11 window, and CEF does not support
-  // parent windows with the Wayland Ozone platform.
-  if (!context->UseViewsGlobal() &&
+  // Windowed browsers on Wayland are created inside the GTK window's surface,
+  // which requires CEF to share GTK's Wayland connection.
+  const bool use_wayland_parent =
+      !context->UseViewsGlobal() &&
       !command_line->HasSwitch(switches::kOffScreenRenderingEnabled) &&
-      IsRunningOnWayland(command_line)) {
-    LOG(ERROR) << "Native parent windows are not supported with Wayland. Run "
-                  "with --ozone-platform=x11 (uses XWayland) or without "
-                  "--use-native.";
-    return 1;
-  }
+      IsRunningOnWayland(command_line);
 
   // Off-screen rendering draws with OpenGL via EGL, which is loaded at runtime.
   if (command_line->HasSwitch(switches::kOffScreenRenderingEnabled) &&
@@ -140,6 +141,36 @@ int RunMain(int argc, char* argv[]) {
   // Populate the settings based on command line arguments.
   context->PopulateSettings(&settings);
 
+  if (use_wayland_parent) {
+#if defined(GDK_WINDOWING_WAYLAND) && CEF_API_ADDED(CEF_NEXT)
+    // The connection must exist before CefInitialize, so GTK is initialized
+    // first in this mode.
+    gdk_set_allowed_backends("wayland");
+    gtk_init(&argc, &argv_copy);
+    GdkDisplay* display = gdk_display_get_default();
+    if (!display || !GDK_IS_WAYLAND_DISPLAY(display)) {
+      LOG(ERROR) << "Failed to open a Wayland display with GTK.";
+      return 1;
+    }
+    settings.wayland_display = gdk_wayland_display_get_wl_display(display);
+
+    // GTK opens this connection before Chromium starts its subprocesses.
+    // Close it across exec so those processes do not inherit the socket.
+    wl_display* wl = static_cast<wl_display*>(settings.wayland_display);
+    const int wl_fd = wl_display_get_fd(wl);
+    int flags = fcntl(wl_fd, F_GETFD);
+    if (flags == -1 || fcntl(wl_fd, F_SETFD, flags | FD_CLOEXEC) == -1) {
+      LOG(ERROR) << "Failed to set FD_CLOEXEC on the Wayland display fd.";
+      return 1;
+    }
+#else
+    LOG(ERROR) << "Native parent windows on Wayland are not supported by this "
+                  "build. Run with --ozone-platform=x11 (uses XWayland) or "
+                  "without --use-native.";
+    return 1;
+#endif
+  }
+
   // Create the main message loop object.
   std::unique_ptr<MainMessageLoop> message_loop;
   if (settings.multi_threaded_message_loop) {
@@ -161,13 +192,15 @@ int RunMain(int argc, char* argv[]) {
   // initializes GTK with the matching backend unless GtkUi is disabled (for
   // example, with multi-threaded message loop mode). The global command line
   // includes switches added during CEF initialization.
-  gdk_set_allowed_backends(
-      IsRunningOnWayland(CefCommandLine::GetGlobalCommandLine()) ? "wayland"
-                                                                 : "x11");
+  if (!use_wayland_parent) {
+    gdk_set_allowed_backends(
+        IsRunningOnWayland(CefCommandLine::GetGlobalCommandLine()) ? "wayland"
+                                                                   : "x11");
 
-  // The Chromium sandbox requires that there only be a single thread during
-  // initialization. Therefore initialize GTK after CEF.
-  gtk_init(&argc, &argv_copy);
+    // The Chromium sandbox requires that there only be a single thread during
+    // initialization. Therefore initialize GTK after CEF.
+    gtk_init(&argc, &argv_copy);
+  }
 
   // Install xlib error handlers so that the application won't be terminated
   // on non-fatal errors. Must be done after initializing GTK.

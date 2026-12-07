@@ -923,6 +923,23 @@ void CefBrowserHostBase::NotifyMoveOrResizeStarted() {
 #endif
 }
 
+#if CEF_API_ADDED(CEF_NEXT)
+void CefBrowserHostBase::SetWindowBounds(const CefRect& bounds) {
+#if BUILDFLAG(IS_LINUX)
+  if (!CEF_CURRENTLY_ON_UIT()) {
+    CEF_POST_TASK(CEF_UIT, base::BindOnce(&CefBrowserHostBase::SetWindowBounds,
+                                          this, bounds));
+    return;
+  }
+
+  if (platform_delegate_) {
+    platform_delegate_->SetWindowBounds(
+        gfx::Rect(bounds.x, bounds.y, bounds.width, bounds.height));
+  }
+#endif
+}
+#endif
+
 void CefBrowserHostBase::NotifyScreenInfoChanged() {
   if (!CEF_CURRENTLY_ON_UIT()) {
     CEF_POST_TASK(

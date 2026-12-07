@@ -26,6 +26,10 @@ class CefBrowserPlatformDelegateChromeChildWindow
   void NotifyMoveOrResizeStarted() override;
 #endif
 
+#if BUILDFLAG(IS_LINUX)
+  void SetWindowBounds(const gfx::Rect& bounds) override;
+#endif
+
   bool HasExternalParent() const override { return true; }
 };
 

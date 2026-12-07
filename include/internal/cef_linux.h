@@ -38,6 +38,9 @@
 #define CefCursorHandle cef_cursor_handle_t
 #define CefEventHandle cef_event_handle_t
 #define CefWindowHandle cef_window_handle_t
+#if CEF_API_ADDED(CEF_NEXT)
+#define CefWaylandSurfaceHandle cef_wayland_surface_handle_t
+#endif
 
 ///
 /// Class representing CefExecuteProcess arguments.
@@ -57,6 +60,9 @@ struct CefWindowInfoTraits {
 
   static inline void clear(struct_type* s) {
     cef_string_clear(&s->window_name);
+#if CEF_API_ADDED(CEF_NEXT)
+    s->parent_wayland_surface = nullptr;
+#endif
   }
 
   static inline void set(const struct_type* src,
@@ -71,6 +77,11 @@ struct CefWindowInfoTraits {
     target->external_begin_frame_enabled = src->external_begin_frame_enabled;
     target->window = src->window;
     target->runtime_style = src->runtime_style;
+#if CEF_API_ADDED(CEF_NEXT)
+    if (CEF_MEMBER_EXISTS(src, parent_wayland_surface)) {
+      target->parent_wayland_surface = src->parent_wayland_surface;
+    }
+#endif
   }
 };
 
