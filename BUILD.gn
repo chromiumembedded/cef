@@ -423,11 +423,9 @@ source_set("libcef_static_unittested") {
     "libcef/browser/keyboard_input_event_util.cc",
     "libcef/browser/mouse_gesture_input_event_util.cc",
     "libcef/browser/osr/external_begin_frame_request_state.h",
-    "libcef/common/string_types_impl.cc",
   ]
 
   deps = [
-    "//base:i18n",
     "//components/input",
     "//third_party/blink/public/common",
     "//ui/events",
@@ -469,7 +467,10 @@ test("libcef_static_unittests") {
   ]
 
   if (is_linux) {
-    sources += [ "libcef/browser/native/settings_linux_unittest.cc" ]
+    sources += [
+      "libcef/browser/native/settings_linux_unittest.cc",
+      "libcef/common/string_types_impl.cc",
+    ]
   }
 
   deps = [
@@ -482,6 +483,10 @@ test("libcef_static_unittests") {
     "//ui/events",
     "//ui/events/blink",
   ]
+
+  if (is_linux) {
+    deps += [ "//base:i18n" ]
+  }
 
   configs += [
     "libcef/features:config",
@@ -914,6 +919,7 @@ source_set("libcef_static") {
     "libcef/common/string_list_impl.cc",
     "libcef/common/string_map_impl.cc",
     "libcef/common/string_multimap_impl.cc",
+    "libcef/common/string_types_impl.cc",
     "libcef/common/string_util.cc",
     "libcef/common/string_util.h",
     "libcef/common/task_impl.cc",
