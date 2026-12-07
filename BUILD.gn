@@ -469,6 +469,7 @@ test("libcef_static_unittests") {
   if (is_linux) {
     sources += [
       "libcef/browser/native/settings_linux_unittest.cc",
+      "libcef/browser/native/window_info_linux_unittest.cc",
       "libcef/common/string_types_impl.cc",
     ]
   }
@@ -1114,6 +1115,8 @@ source_set("libcef_static") {
       "libcef/browser/input_event_utils_linux.cc",
       "libcef/browser/native/browser_platform_delegate_native_linux.cc",
       "libcef/browser/native/browser_platform_delegate_native_linux.h",
+      "libcef/browser/native/ozone_util_linux.cc",
+      "libcef/browser/native/ozone_util_linux.h",
       "libcef/browser/native/wayland_util_linux.cc",
       "libcef/browser/native/wayland_util_linux.h",
       "libcef/browser/osr/browser_platform_delegate_osr_linux.cc",

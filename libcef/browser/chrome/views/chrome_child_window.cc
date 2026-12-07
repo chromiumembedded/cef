@@ -20,6 +20,10 @@
 #include "cef/libcef/browser/native/browser_platform_delegate_native_aura.h"
 #endif
 
+#if BUILDFLAG(IS_LINUX)
+#include "cef/libcef/browser/native/wayland_util_linux.h"
+#endif
+
 namespace {
 
 gfx::AcceleratedWidget GetParentWidget(const CefWindowInfo& window_info) {
@@ -39,6 +43,14 @@ CefWindowHandle GetParentHandle(const CefWindowInfo& window_info) {
 #endif
 }
 
+bool HasWaylandParent(const CefWindowInfo& window_info) {
+#if BUILDFLAG(IS_LINUX) && CEF_API_ADDED(CEF_NEXT)
+  return !!window_info.parent_wayland_surface;
+#else
+  return false;
+#endif
+}
+
 class ChildWindowDelegate : public CefWindowDelegate {
  public:
   ChildWindowDelegate(const ChildWindowDelegate&) = delete;
@@ -47,6 +59,13 @@ class ChildWindowDelegate : public CefWindowDelegate {
   static void Create(CefRefPtr<CefBrowserView> browser_view,
                      const CefWindowInfo& window_info,
                      gfx::AcceleratedWidget parent_handle) {
+#if BUILDFLAG(IS_LINUX) && CEF_API_ADDED(CEF_NEXT)
+    std::optional<cef_wayland::ScopedParentSurface> wayland_parent;
+    if (HasWaylandParent(window_info)) {
+      wayland_parent.emplace(window_info.parent_wayland_surface);
+      parent_handle = wayland_parent->widget();
+    }
+#endif
     DCHECK(parent_handle != gfx::kNullAcceleratedWidget);
 
     // Create the Window. It will show itself after creation.
@@ -221,7 +240,8 @@ class ChildBrowserViewDelegate : public CefBrowserViewDelegate {
 namespace chrome_child_window {
 
 bool HasParentHandle(const CefWindowInfo& window_info) {
-  return GetParentHandle(window_info) != kNullWindowHandle;
+  return GetParentHandle(window_info) != kNullWindowHandle ||
+         HasWaylandParent(window_info);
 }
 
 CefRefPtr<CefBrowserHostBase> MaybeCreateChildBrowser(
@@ -237,7 +257,8 @@ CefRefPtr<CefBrowserHostBase> MaybeCreateChildBrowser(
   }
 
   const auto parent_handle = GetParentWidget(*create_params.window_info);
-  if (parent_handle == gfx::kNullAcceleratedWidget) {
+  if (parent_handle == gfx::kNullAcceleratedWidget &&
+      !HasWaylandParent(*create_params.window_info)) {
     return nullptr;
   }
 
