@@ -37,6 +37,7 @@
 
 #if defined(OS_LINUX)
 
+#include "include/cef_api_hash.h"
 #include "include/internal/cef_export.h"
 #include "include/internal/cef_string.h"
 #include "include/internal/cef_types_color.h"
@@ -66,12 +67,29 @@ typedef void* cef_event_handle_t;
 
 typedef unsigned long cef_window_handle_t;
 
+#if CEF_API_ADDED(CEF_NEXT)
+///
+/// Handle type for a Wayland connection (struct wl_display*).
+///
+typedef void* cef_wayland_display_handle_t;
+#endif
+
 ///
 /// Return the singleton X11 display shared with Chromium. The display is not
 /// thread-safe and must only be accessed on the browser process UI thread.
 ///
 #if defined(CEF_X11)
 CEF_EXPORT XDisplay* cef_get_xdisplay(void);
+#endif
+
+#if CEF_API_ADDED(CEF_NEXT)
+///
+/// Return the Wayland connection used by Chromium, or NULL if the active Ozone
+/// platform is not Wayland. If the client provided a connection with
+/// cef_settings_t.wayland_display then that same connection is returned. Must
+/// only be accessed on the browser process UI thread.
+///
+CEF_EXPORT cef_wayland_display_handle_t cef_get_wayland_display(void);
 #endif
 
 ///
