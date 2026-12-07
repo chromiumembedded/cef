@@ -8,8 +8,6 @@
 
 #include "tests/cefclient/browser/browser_window.h"
 
-#if defined(CEF_TESTS_USE_X11)
-
 namespace client {
 
 // Represents a native child window hosting a single windowed browser instance.
@@ -26,8 +24,10 @@ class BrowserWindowStdGtk : public BrowserWindow {
   BrowserWindowStdGtk(const BrowserWindowStdGtk&) = delete;
   BrowserWindowStdGtk& operator=(const BrowserWindowStdGtk&) = delete;
 
+#if defined(CEF_TESTS_USE_X11)
   // Called from RootWindowGtk::CreateRootWindow before CreateBrowser.
   void set_xdisplay(XDisplay* xdisplay);
+#endif
 
   // BrowserWindow methods.
   void CreateBrowser(ClientWindowHandle parent_handle,
@@ -51,11 +51,14 @@ class BrowserWindowStdGtk : public BrowserWindow {
   ClientWindowHandle GetWindowHandle() const override;
 
  private:
-  XDisplay* xdisplay_;
+#if defined(CEF_TESTS_USE_X11)
+  XDisplay* xdisplay_ = nullptr;
+#endif
+
+  // True if the browser is embedded in a Wayland surface.
+  bool is_wayland_ = false;
 };
 
 }  // namespace client
-
-#endif  // defined(CEF_TESTS_USE_X11)
 
 #endif  // CEF_TESTS_CEFCLIENT_BROWSER_BROWSER_WINDOW_STD_GTK_H_

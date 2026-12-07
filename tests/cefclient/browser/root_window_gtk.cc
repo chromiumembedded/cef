@@ -15,9 +15,7 @@
 #include "include/base/cef_callback.h"
 #include "include/cef_app.h"
 #include "tests/cefclient/browser/browser_window_osr_gtk.h"
-#if defined(CEF_TESTS_USE_X11)
 #include "tests/cefclient/browser/browser_window_std_gtk.h"
-#endif
 #include "tests/cefclient/browser/client_prefs.h"
 #include "tests/cefclient/browser/main_context.h"
 #include "tests/cefclient/browser/resource.h"
@@ -512,12 +510,8 @@ void RootWindowGtk::CreateBrowserWindow(const std::string& startup_url) {
     browser_window_.reset(new BrowserWindowOsrGtk(this, with_controls_,
                                                   startup_url, osr_settings_));
   } else {
-#if defined(CEF_TESTS_USE_X11)
     browser_window_.reset(
         new BrowserWindowStdGtk(this, with_controls_, startup_url));
-#else
-    LOG(FATAL) << "Native parent windows require cef_use_x11=true";
-#endif  // defined(CEF_TESTS_USE_X11)
   }
 }
 
@@ -655,7 +649,7 @@ void RootWindowGtk::CreateRootWindow(const CefBrowserSettings& settings,
   GtkWidget* parent = with_osr_ ? grid : window_;
 
 #if defined(CEF_TESTS_USE_X11)
-  if (!with_osr_) {
+  if (!with_osr_ && GDK_IS_X11_WINDOW(gtk_widget_get_window(window_))) {
     // Set the Display associated with the browser.
     ::Display* xdisplay = GDK_WINDOW_XDISPLAY(gtk_widget_get_window(window_));
     CHECK(xdisplay);

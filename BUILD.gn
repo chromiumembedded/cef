@@ -2586,6 +2586,13 @@ if (is_mac) {
       if (cef_use_x11) {
         packages += [ "xi" ]
       }
+      if (ozone_platform_wayland) {
+        # cefclient adopts GTK's Wayland connection for the native parent
+        # window path and must call into libwayland-client directly to mark
+        # that connection's socket fd CLOEXEC before CefInitialize forks the
+        # zygote process.
+        packages += [ "wayland-client" ]
+      }
     }
   }
 
