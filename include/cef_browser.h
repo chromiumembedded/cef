@@ -1214,6 +1214,18 @@ class CefBrowserHost : public virtual CefBaseRefCounted {
   /*--cef(added=15800)--*/
   virtual void SendWheelEvent(const CefWheelInputEvent& event) = 0;
 #endif  // CEF_API_ADDED(15800)
+
+#if CEF_API_ADDED(CEF_NEXT)
+  ///
+  /// Set the position and size of a windowed browser within its parent window,
+  /// in density-independent pixels relative to the parent. Use this when the
+  /// client's layout changes. This method is only used on Linux with windowed
+  /// rendering, and does nothing on other platforms or for windowless and Views
+  /// hosted browsers.
+  ///
+  /*--cef(added=next)--*/
+  virtual void SetWindowBounds(const CefRect& bounds) = 0;
+#endif
 };
 
 #endif  // CEF_INCLUDE_CEF_BROWSER_H_

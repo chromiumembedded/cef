@@ -263,6 +263,12 @@ class CefBrowserPlatformDelegate {
   virtual void SizeTo(int width, int height);
 #endif
 
+#if BUILDFLAG(IS_LINUX)
+  // Move and resize a windowed browser within its parent window. |bounds| are
+  // in DIP relative to the parent. Only used with windowed rendering on Linux.
+  virtual void SetWindowBounds(const gfx::Rect& bounds);
+#endif
+
   // Convert from view DIP coordinates to screen coordinates. If
   // |want_dip_coords| is true return DIP instead of device (pixel) coordinates
   // on Windows/Linux.
