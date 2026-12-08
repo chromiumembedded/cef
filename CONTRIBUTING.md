@@ -108,11 +108,14 @@ it is part of a series, previous behavior, and newly introduced
 differences, as appropriate.
 ```
 
-The imperative requirement applies only to the summary. Describe the changes
-made and checks performed by the implementing contributor. Report validation
-in past tense with actual outcomes. Keep checks not run, untested platforms,
-outstanding qualification and reviewer activity in validation or review reports,
-outside the commit message.
+The imperative requirement applies only to the summary. Use present tense
+in the body for the resulting behavior and test coverage, and past tense
+for previous behavior.
+
+Describe validation in past tense, reporting the checks actually performed
+by the implementing contributor and their outcomes. Keep checks not run,
+untested platforms, outstanding qualification and reviewer activity in
+validation or review reports, outside the commit message.
 
 Normally end the first line with `(fixes #x)` when the change resolves an issue
 or `(see #x)` for related context in the CEF issue tracker. Put incidental issue
