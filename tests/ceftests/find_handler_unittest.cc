@@ -2,6 +2,7 @@
 // reserved. Use of this source code is governed by a BSD-style license that
 // can be found in the LICENSE file.
 
+#include <string>
 #include <vector>
 
 #include "include/base/cef_callback.h"
@@ -12,6 +13,7 @@
 namespace {
 
 const char kFindUrl[] = "https://tests-find/find.html";
+const char kFindScrollUrl[] = "https://tests-find/find_scroll.html";
 
 class FindTestHandler : public TestHandler, public CefFindHandler {
  public:
@@ -324,6 +326,76 @@ class FindStopTestHandler : public FindTestHandler {
   IMPLEMENT_REFCOUNTING(FindStopTestHandler);
 };
 
+// Test that the active match is scrolled into view
+class FindScrollTestHandler : public FindTestHandler {
+ public:
+  FindScrollTestHandler() = default;
+
+  FindScrollTestHandler(const FindScrollTestHandler&) = delete;
+  FindScrollTestHandler& operator=(const FindScrollTestHandler&) = delete;
+
+  void RunTest() override {
+    // Place the only match far below the initial viewport.
+    const std::string html =
+        "<html>"
+        "<head><title>Find Scroll Test</title></head>"
+        "<body>"
+        "<div style=\"height:5000px\"></div>"
+        "<p>Needle</p>"
+        "</body>"
+        "</html>";
+
+    AddResource(kFindScrollUrl, html, "text/html");
+    CreateBrowser(kFindScrollUrl);
+    SetTestTimeout();
+  }
+
+  void PerformFind(CefRefPtr<CefBrowser> browser) override {
+    browser->GetHost()->Find("Needle", true, false, true);
+  }
+
+  void OnFindComplete(CefRefPtr<CefBrowser> browser) override {
+    EXPECT_GE(results_.size(), 1U);
+    if (!results_.empty()) {
+      EXPECT_EQ(1, results_.back().count);
+    }
+
+    // Report the scroll position once the page scrolls, or after 2 seconds.
+    browser->GetMainFrame()->ExecuteJavaScript(
+        "(() => { const start = performance.now();"
+        "  const check = () => {"
+        "    if (window.scrollY > 0 || performance.now() - start > 2000) {"
+        "      document.title = 'scrollY=' + Math.round(window.scrollY);"
+        "    } else { requestAnimationFrame(check); } };"
+        "  requestAnimationFrame(check); })();",
+        kFindScrollUrl, 0);
+  }
+
+  void OnTitleChange(CefRefPtr<CefBrowser> browser,
+                     const CefString& title) override {
+    const std::string value = title;
+    const std::string prefix = "scrollY=";
+    if (value.rfind(prefix, 0) != 0) {
+      return;
+    }
+
+    got_scroll_position_.yes();
+    EXPECT_GT(std::stoi(value.substr(prefix.size())), 0)
+        << "Find() did not scroll to the active match";
+    DestroyTest();
+  }
+
+  void DestroyTest() override {
+    EXPECT_TRUE(got_scroll_position_);
+    FindTestHandler::DestroyTest();
+  }
+
+ private:
+  TrackCallback got_scroll_position_;
+
+  IMPLEMENT_REFCOUNTING(FindScrollTestHandler);
+};
+
 }  // namespace
 
 TEST(FindHandlerTest, SingleMatch) {
@@ -362,6 +434,12 @@ TEST(FindHandlerTest, CaseInsensitive) {
 
 TEST(FindHandlerTest, StopFinding) {
   CefRefPtr<FindStopTestHandler> handler = new FindStopTestHandler();
+  handler->ExecuteTest();
+  ReleaseAndWaitForDestructor(handler);
+}
+
+TEST(FindHandlerTest, ScrollToMatch) {
+  CefRefPtr<FindScrollTestHandler> handler = new FindScrollTestHandler();
   handler->ExecuteTest();
   ReleaseAndWaitForDestructor(handler);
 }
