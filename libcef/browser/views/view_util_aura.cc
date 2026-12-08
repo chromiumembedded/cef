@@ -5,7 +5,9 @@
 #include "cef/libcef/browser/views/view_util.h"
 #include "ui/aura/window.h"
 #include "ui/aura/window_tree_host.h"
-#include "ui/views/view_constants_aura.h"
+#include "ui/base/class_property.h"
+#include "ui/compositor/layer.h"
+#include "ui/views/view_class_properties.h"
 #include "ui/views/widget/native_widget.h"
 #include "ui/views/widget/native_widget_delegate.h"
 #include "ui/views/widget/widget.h"
@@ -18,6 +20,13 @@
 #endif
 
 namespace view_util {
+
+namespace {
+
+// Associates an overlay Widget with its host View without taking ownership.
+DEFINE_UI_CLASS_PROPERTY_KEY(views::View*, kHostViewKey, nullptr)
+
+}  // namespace
 
 gfx::NativeWindow GetNativeWindow(views::Widget* widget) {
   if (widget) {
@@ -57,11 +66,34 @@ views::NativeWidget* CreateNativeWidget(
 }
 
 void SetHostView(views::Widget* widget, views::View* host_view) {
-  widget->GetNativeView()->SetProperty(views::kHostViewKey, host_view);
+  auto* native_view = widget->GetNativeView();
+  auto* old_host_view = native_view->GetProperty(kHostViewKey);
+  if (old_host_view == host_view) {
+    return;
+  }
+
+  const auto bounds = native_view->bounds();
+  if (old_host_view) {
+    // Detach the native layer before its host View can be destroyed.
+    native_view->SetLayerManagedByParent(true);
+  }
+  if (host_view) {
+    // WindowReorderer derives native window stacking from the View/layer tree.
+    // Match NativeViewHostAura without changing overlay Widget ownership.
+    host_view->SetPaintToLayer(ui::LAYER_NOT_DRAWN);
+    native_view->SetLayerManagedByParent(false);
+    host_view->layer()->Add(native_view->layer());
+  }
+
+  // Aura converts the bounds to the new layer parent's coordinate system.
+  native_view->SetBounds(bounds);
+  native_view->SetProperty(kHostViewKey, host_view);
+  auto* parent_widget = (host_view ? host_view : old_host_view)->GetWidget();
+  parent_widget->ReorderNativeViews();
 }
 
 views::View* GetHostView(const views::Widget* widget) {
-  return widget->GetNativeView()->GetProperty(views::kHostViewKey);
+  return widget->GetNativeView()->GetProperty(kHostViewKey);
 }
 
 void UpdateTitlebarTheme(views::Widget* widget) {

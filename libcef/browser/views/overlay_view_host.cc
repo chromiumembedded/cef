@@ -373,9 +373,14 @@ void CefOverlayViewHost::Cleanup() {
   }
 
   if (window_view_) {
-    window_view_->RemoveOverlayView(this, host_view_);
+    if (widget_ && widget_->GetNativeView()) {
+      view_util::SetHostView(widget_.get(), nullptr);
+    }
+    auto* window_view = window_view_.get();
+    auto* host_view = host_view_.get();
     window_view_ = nullptr;
     host_view_ = nullptr;
+    window_view->RemoveOverlayView(this, host_view);
   }
 }
 

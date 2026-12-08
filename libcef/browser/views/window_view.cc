@@ -948,7 +948,7 @@ CefRefPtr<CefOverlayController> CefWindowView::AddOverlayView(
 void CefWindowView::RemoveOverlayView(CefOverlayViewHost* host,
                                       views::View* host_view) {
   DCHECK_EQ(host_view->parent(), this);
-  RemoveChildView(host_view);
+  RemoveChildViewT(host_view);
 
   const auto it = std::ranges::find_if(
       overlay_hosts_,

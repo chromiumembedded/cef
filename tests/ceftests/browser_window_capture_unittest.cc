@@ -11,6 +11,7 @@
 #include "include/test/cef_test_helpers.h"
 #include "include/views/cef_browser_view.h"
 #include "include/views/cef_display.h"
+#include "include/views/cef_panel.h"
 #include "include/wrapper/cef_closure_task.h"
 #include "tests/ceftests/routing_test_handler.h"
 #include "tests/ceftests/test_util.h"
@@ -20,7 +21,9 @@
 namespace {
 
 constexpr char kUrl[] = "https://tests/window-capture.html";
-enum class Target { kVisible, kHidden, kNull, kOffscreen };
+constexpr int kPaintTimeoutMs = 3000;
+constexpr int kOverlayCaptureSteps = 7;
+enum class Target { kVisible, kHidden, kNull, kOffscreen, kOverlay };
 
 void VerifyMutableSnapshot(CefRefPtr<CefImage> image) {
   float scale = 0;
@@ -58,7 +61,10 @@ class CaptureTestHandler : public RoutingTestHandler,
       : alloy_(alloy), native_(native), target_(target) {}
 
   void RunTest() override {
-    SetTestTimeout(10000);
+    // Allow startup time in addition to every overlay stage's paint budget.
+    SetTestTimeout(10000 + (target_ == Target::kOverlay
+                                ? kOverlayCaptureSteps * kPaintTimeoutMs
+                                : 0));
     if (target_ == Target::kNull) {
       SetSignalTestCompletionCount(1);
       CefPostTask(TID_UI, base::BindOnce(&CaptureTestHandler::Capture, this,
@@ -83,7 +89,7 @@ class CaptureTestHandler : public RoutingTestHandler,
 
   void OnAfterCreated(CefRefPtr<CefBrowser> browser) override {
     RoutingTestHandler::OnAfterCreated(browser);
-    if (target_ == Target::kOffscreen) {
+    if (!stopping_ && target_ == Target::kOffscreen) {
       Capture(browser);
     }
   }
@@ -94,7 +100,7 @@ class CaptureTestHandler : public RoutingTestHandler,
                const CefString& request,
                bool persistent,
                CefRefPtr<Callback> callback) override {
-    if (started_ || target_ == Target::kOffscreen) {
+    if (stopping_ || started_ || target_ == Target::kOffscreen) {
       return false;
     }
     started_ = true;
@@ -113,8 +119,25 @@ class CaptureTestHandler : public RoutingTestHandler,
     if (target_ == Target::kHidden) {
       window->Hide();
     }
-    paint_deadline_ =
-        std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    if (target_ == Target::kOverlay) {
+      EXPECT_TRUE(view->GetParentView()->IsSame(window));
+      overlay_view_ = CefPanel::CreatePanel(nullptr);
+      CefPoint origin(view->GetSize().width / 4,
+                      view->GetSize().height * 3 / 4);
+      EXPECT_TRUE(view->ConvertPointToView(window, origin));
+      overlay_ = window->AddOverlayView(overlay_view_, CEF_DOCKING_MODE_CUSTOM,
+                                        /*can_activate=*/false);
+      // Black/white markers are independent of the display color profile.
+      overlay_view_->SetBackgroundColor(CefColorSetARGB(255, 255, 255, 255));
+      overlay_->SetBounds(CefRect(origin.x - 30, origin.y - 20, 60, 40));
+      overlay_->SetVisible(true);
+      sample_ = CefPoint(30, 20);
+      EXPECT_TRUE(overlay_view_->ConvertPointToScreen(sample_));
+      const auto client_bounds = window->GetClientAreaBoundsInScreen();
+      sample_.x -= client_bounds.x;
+      sample_.y -= client_bounds.y;
+    }
+    ResetPaintDeadline();
     Capture(browser);
     return true;
   }
@@ -123,6 +146,14 @@ class CaptureTestHandler : public RoutingTestHandler,
     EXPECT_TRUE(CefCurrentlyOn(TID_UI));
     EXPECT_FALSE(in_call_);
     EXPECT_EQ(requests_, ++callbacks_);
+    // An in-flight capture can succeed after timeout has closed its window.
+    if (stopping_) {
+      return;
+    }
+    if (target_ == Target::kOverlay) {
+      OnOverlayCapture(image);
+      return;
+    }
     EXPECT_EQ(target_ == Target::kVisible, image != nullptr);
     image_ = image;
     if (image) {
@@ -186,8 +217,104 @@ class CaptureTestHandler : public RoutingTestHandler,
   int requests() const { return requests_; }
   CefRefPtr<CefImage> image() const { return image_; }
 
+  void DestroyTest() override {
+    stopping_ = true;
+    RoutingTestHandler::DestroyTest();
+  }
+
  private:
+  void ResetPaintDeadline() {
+    const auto timeout = GetConfiguredTestTimeout(kPaintTimeoutMs);
+    paint_deadline_ = timeout ? std::chrono::steady_clock::now() +
+                                    std::chrono::milliseconds(*timeout)
+                              : std::chrono::steady_clock::time_point::max();
+  }
+
+  void OnOverlayCapture(CefRefPtr<CefImage> image) {
+    if (!image) {
+      ADD_FAILURE() << "Overlay capture failed";
+      DestroyTest();
+      return;
+    }
+    float scale = 0;
+    int width = 0, height = 0;
+    EXPECT_TRUE(image->GetRepresentationInfo(1, scale, width, height));
+    auto bitmap =
+        image->GetAsBitmap(scale, CEF_COLOR_TYPE_RGBA_8888,
+                           CEF_ALPHA_TYPE_PREMULTIPLIED, width, height);
+    const int x = std::lround(sample_.x * scale);
+    const int y = std::lround(sample_.y * scale);
+    if (!bitmap || x < 0 || x >= width || y < 0 || y >= height) {
+      ADD_FAILURE() << "Invalid overlay capture geometry";
+      DestroyTest();
+      return;
+    }
+    std::array<uint8_t, 4> pixel{};
+    EXPECT_EQ(pixel.size(),
+              bitmap->GetData(pixel.data(), pixel.size(),
+                              (static_cast<size_t>(y) * width + x) * 4));
+    const bool overlay_visible =
+        overlay_step_ != 1 && overlay_step_ != 3 && overlay_step_ != 6;
+    const std::array<uint8_t, 4> expected =
+        overlay_visible ? std::array<uint8_t, 4>{255, 255, 255, 255}
+                        : std::array<uint8_t, 4>{0, 0, 0, 255};
+    if (pixel != expected &&
+        std::chrono::steady_clock::now() < paint_deadline_) {
+      GetUIThreadHelper()->PostDelayedTask(
+          base::BindOnce(&CaptureTestHandler::Capture, this, GetBrowser()), 16);
+      return;
+    }
+    EXPECT_EQ(expected, pixel) << "Overlay ordering step " << overlay_step_;
+    if (pixel != expected || overlay_step_ == 6) {
+      DestroyTest();
+      return;
+    }
+    auto browser_view = CefBrowserView::GetForBrowser(GetBrowser());
+    auto window = browser_view->GetWindow();
+    switch (++overlay_step_) {
+      case 1:
+        // A later sibling native view must cover the overlay.
+        window->ReorderChildView(browser_view, -1);
+        break;
+      case 2:
+        window->ReorderChildView(browser_view, 0);
+        break;
+      case 3:
+        overlay_->SetVisible(false);
+        break;
+      case 4:
+        overlay_->SetVisible(true);
+        break;
+      case 5: {
+        auto bounds = overlay_->GetBounds();
+        bounds.x += 70;
+        bounds.y -= 20;
+        bounds.width = 80;
+        bounds.height = 60;
+        overlay_->SetBounds(bounds);
+        sample_ = CefPoint(40, 30);
+        EXPECT_TRUE(overlay_view_->ConvertPointToScreen(sample_));
+        const auto client_bounds = window->GetClientAreaBoundsInScreen();
+        sample_.x -= client_bounds.x;
+        sample_.y -= client_bounds.y;
+        break;
+      }
+      case 6:
+        overlay_->Destroy();
+        EXPECT_FALSE(overlay_->IsValid());
+        EXPECT_FALSE(overlay_view_->GetWindow());
+        overlay_ = nullptr;
+        overlay_view_ = nullptr;
+        break;
+    }
+    ResetPaintDeadline();
+    Capture(GetBrowser());
+  }
+
   void Capture(CefRefPtr<CefBrowser> browser) {
+    if (stopping_) {
+      return;
+    }
     ++requests_;
     in_call_ = true;
     CefCaptureBrowserWindowForTests(browser, native_, this);
@@ -215,6 +342,11 @@ class CaptureTestHandler : public RoutingTestHandler,
   std::chrono::steady_clock::time_point paint_deadline_;
   bool in_call_ = false;
   bool started_ = false;
+  bool stopping_ = false;
+  CefRefPtr<CefPanel> overlay_view_;
+  CefRefPtr<CefOverlayController> overlay_;
+  CefPoint sample_;
+  int overlay_step_ = 0;
   IMPLEMENT_REFCOUNTING(CaptureTestHandler);
 };
 
@@ -225,7 +357,7 @@ class BrowserWindowCaptureTest : public testing::TestWithParam<bool> {
         new CaptureTestHandler(alloy, GetParam(), target);
     handler->ExecuteTest();
     EXPECT_EQ(handler->requests(), handler->callbacks());
-    if (target != Target::kVisible) {
+    if (target != Target::kVisible && target != Target::kOverlay) {
       EXPECT_EQ(1, handler->requests());
     }
     // The image remains usable after the source browser/window have closed.
@@ -267,6 +399,20 @@ TEST_P(BrowserWindowCaptureTest, ChromeHidden) {
 TEST_P(BrowserWindowCaptureTest, AlloyHidden) {
   Run(true, Target::kHidden);
 }
+#if !defined(OS_MAC)
+TEST_P(BrowserWindowCaptureTest, ChromeOverlayOrdering) {
+  if (GetParam()) {
+    GTEST_SKIP() << "Layer ordering is checked using compositor capture";
+  }
+  Run(false, Target::kOverlay);
+}
+TEST_P(BrowserWindowCaptureTest, AlloyOverlayOrdering) {
+  if (GetParam()) {
+    GTEST_SKIP() << "Layer ordering is checked using compositor capture";
+  }
+  Run(true, Target::kOverlay);
+}
+#endif
 TEST_P(BrowserWindowCaptureTest, NullBrowser) {
   Run(false, Target::kNull);
 }
