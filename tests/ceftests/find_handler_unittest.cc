@@ -6,14 +6,14 @@
 
 #include "include/base/cef_callback.h"
 #include "include/wrapper/cef_closure_task.h"
-#include "tests/ceftests/test_handler.h"
+#include "tests/ceftests/routing_test_handler.h"
 #include "tests/gtest/include/gtest/gtest.h"
 
 namespace {
 
 const char kFindUrl[] = "https://tests-find/find.html";
 
-class FindTestHandler : public TestHandler, public CefFindHandler {
+class FindTestHandler : public RoutingTestHandler, public CefFindHandler {
  public:
   struct FindResult {
     int identifier = 0;
@@ -100,7 +100,7 @@ class FindTestHandler : public TestHandler, public CefFindHandler {
       GetBrowser()->GetHost()->StopFinding(true);
     }
 
-    TestHandler::DestroyTest();
+    RoutingTestHandler::DestroyTest();
   }
 
  protected:
@@ -324,7 +324,100 @@ class FindStopTestHandler : public FindTestHandler {
   IMPLEMENT_REFCOUNTING(FindStopTestHandler);
 };
 
+// Verify that activating an offscreen match scrolls it into view. The scroll
+// event and final find result can arrive in either order.
+class FindScrollTestHandler : public FindTestHandler {
+ public:
+  void RunTest() override {
+    AddResource(
+        kFindUrl,
+        "<html><body style='height:6000px'>"
+        "<p id='match' style='position:absolute;top:3000px'>"
+        "Offscreen needle</p><script>"
+        "addEventListener('scroll', () => {"
+        "const r = document.getElementById('match').getBoundingClientRect();"
+        "if (scrollY > 0 && r.top >= 0 && r.bottom <= innerHeight)"
+        "window.testQuery({request: 'find-match-visible'});"
+        "});</script></body></html>",
+        "text/html");
+    CreateBrowser(kFindUrl);
+    SetTestTimeout();
+  }
+
+  void OnDocumentAvailableInMainFrame(CefRefPtr<CefBrowser> browser) override {
+    got_document_available_.yes();
+  }
+
+  void OnLoadEnd(CefRefPtr<CefBrowser> browser,
+                 CefRefPtr<CefFrame> frame,
+                 int httpStatusCode) override {
+    if (frame->IsMain()) {
+      // Wait for layout and Chromium's load observers before starting find.
+      frame->ExecuteJavaScript(
+          "requestAnimationFrame(() => "
+          "window.testQuery({request: 'find-ready'}));",
+          kFindUrl, 0);
+    }
+  }
+
+  void PerformFind(CefRefPtr<CefBrowser> browser) override {
+    browser->GetHost()->Find("Offscreen needle", true, false, true);
+  }
+
+  void OnFindComplete(CefRefPtr<CefBrowser> browser) override {
+    EXPECT_EQ(1, results_.back().count);
+    EXPECT_EQ(1, results_.back().active_match_ordinal);
+    if (got_scroll_) {
+      DestroyTest();
+    }
+  }
+
+  bool OnQuery(CefRefPtr<CefBrowser> browser,
+               CefRefPtr<CefFrame> frame,
+               int64_t query_id,
+               const CefString& request,
+               bool persistent,
+               CefRefPtr<Callback> callback) override {
+    if (request != "find-ready" && request != "find-match-visible") {
+      return false;
+    }
+
+    EXPECT_TRUE(browser->IsSame(GetBrowser()));
+    EXPECT_TRUE(frame->IsMain());
+    EXPECT_FALSE(persistent);
+    callback->Success("");
+
+    if (request == "find-ready") {
+      PerformFind(browser);
+      return true;
+    }
+    if (got_scroll_) {
+      return true;
+    }
+    got_scroll_ = true;
+    if (got_final_update_) {
+      DestroyTest();
+    }
+    return true;
+  }
+
+  void DestroyTest() override {
+    EXPECT_TRUE(got_scroll_);
+    FindTestHandler::DestroyTest();
+  }
+
+ private:
+  bool got_scroll_ = false;
+  IMPLEMENT_REFCOUNTING(FindScrollTestHandler);
+};
+
 }  // namespace
+
+TEST(FindHandlerTest, ScrollToMatch) {
+  CefRefPtr<FindScrollTestHandler> handler = new FindScrollTestHandler();
+  handler->ExecuteTest();
+  ReleaseAndWaitForDestructor(handler);
+}
 
 TEST(FindHandlerTest, SingleMatch) {
   CefRefPtr<FindSingleMatchTestHandler> handler =

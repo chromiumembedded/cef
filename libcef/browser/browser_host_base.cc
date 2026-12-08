@@ -654,6 +654,7 @@ void CefBrowserHostBase::Find(const CefString& searchText,
 
   find_in_page::FindTabHelper::FromWebContents(web_contents)
       ->StartFinding(searchText.ToString16(), forward, matchCase, findNext,
+                     /*scroll_to_match=*/true,
                      /*run_synchronously_for_testing=*/false);
 }
 
