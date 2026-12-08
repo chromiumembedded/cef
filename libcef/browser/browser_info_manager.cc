@@ -26,6 +26,8 @@
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_controller.h"
 #include "content/public/common/url_constants.h"
+#include "extensions/browser/view_type_utils.h"
+#include "extensions/common/mojom/view_type.mojom.h"
 
 namespace {
 
@@ -639,6 +641,13 @@ bool CefBrowserInfoManager::IsExcludedFrameHost(content::RenderFrameHost* rfh) {
       web_ui->GetController()->GetDisplayDisposition() ==
           content::WebUIController::DisplayDisposition::kUIElement &&
       !CefBrowserHostBase::GetBrowserForHost(rfh)) {
+    return true;
+  }
+
+  if (extensions::GetViewType(web_contents) ==
+          extensions::mojom::ViewType::kExtensionPopup &&
+      !CefBrowserHostBase::GetBrowserForHost(rfh)) {
+    // Chrome owns extension action popups without creating a CefBrowser.
     return true;
   }
 
