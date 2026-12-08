@@ -539,3 +539,68 @@ TEST(PermissionPromptTest, WindowManagementResultIgnoreAsync) {
                test_setup.js_error_str.c_str());
   EXPECT_TRUE(test_setup.got_dismiss);
 }
+
+namespace {
+
+// Active FedCM tries to show its loading dialog before fetching IdP resources.
+// Alloy has a TabInterface but no BrowserWindowInterface to host that dialog.
+class AlloyFedCmTestHandler : public TestHandler {
+ public:
+  void RunTest() override {
+    SetUseAlloyStyle(true, true);
+    AddResource("https://fedcm-test.example/",
+                R"(<html><body><button style="width:100px;height:100px"
+                  onclick="navigator.credentials.get({identity: {
+                    providers: [{configURL: 'https://idp.example/config.json',
+                                 clientId: 'test'}], mode: 'active'
+                  }}).then(() => { location.href = '/unexpected'; })
+                     .catch(e => { location.href = '/' + e.name; });">
+                  Sign in</button></body></html>)",
+                "text/html");
+    CreateBrowser("https://fedcm-test.example/");
+    SetTestTimeout();
+  }
+
+  void OnLoadEnd(CefRefPtr<CefBrowser> browser,
+                 CefRefPtr<CefFrame> frame,
+                 int httpStatusCode) override {
+    if (frame->IsMain()) {
+      CefMouseEvent event;
+      event.x = 20;
+      event.y = 20;
+      SendJavaScriptClickEvent(browser, event);
+    }
+  }
+
+  bool OnBeforeBrowse(CefRefPtr<CefBrowser> browser,
+                      CefRefPtr<CefFrame> frame,
+                      CefRefPtr<CefRequest> request,
+                      bool user_gesture,
+                      bool is_redirect) override {
+    const std::string url = request->GetURL();
+    if (url == "https://fedcm-test.example/") {
+      return false;
+    }
+    EXPECT_EQ("https://fedcm-test.example/NetworkError", url);
+    got_result_ = true;
+    DestroyTest();
+    return true;
+  }
+
+  void DestroyTest() override {
+    EXPECT_TRUE(got_result_);
+    TestHandler::DestroyTest();
+  }
+
+ private:
+  bool got_result_ = false;
+  IMPLEMENT_REFCOUNTING(AlloyFedCmTestHandler);
+};
+
+}  // namespace
+
+TEST(PermissionPromptTest, AlloyFedCmWithoutBrowserWindow) {
+  CefRefPtr<AlloyFedCmTestHandler> handler = new AlloyFedCmTestHandler();
+  handler->ExecuteTest();
+  ReleaseAndWaitForDestructor(handler);
+}

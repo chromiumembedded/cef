@@ -97,3 +97,19 @@ index bc809130c3fc25e27a3e8e1cf50f9b7a0ffe6497..fcd8f16489e518999aeba6a1950f2077
  
  #if BUILDFLAG(ENABLE_CAPTIVE_PORTAL_DETECTION)
    captive_portal::CaptivePortalTabHelper::CreateForWebContents(
+diff --git chrome/browser/ui/webid/identity_dialog_controller.cc chrome/browser/ui/webid/identity_dialog_controller.cc
+index d8e83107a6d35ec642cc766544e30aee4816f679..b6d5f9a567565a88a9fab50be3767a6713fde97b 100644
+--- chrome/browser/ui/webid/identity_dialog_controller.cc
++++ chrome/browser/ui/webid/identity_dialog_controller.cc
+@@ -845,8 +845,9 @@ bool IdentityDialogController::TrySetAccountView() {
+   // FedCM is supported in general web content, but not in chrome UI. Of the
+   // BrowserWindow types, devtools show Chrome UI and the rest show general web
+   // content.
+-  if (!tab || tab->GetBrowserWindowInterface()->GetType() ==
+-                  BrowserWindowInterface::Type::TYPE_DEVTOOLS) {
++  if (!tab || !tab->GetBrowserWindowInterface() ||
++      tab->GetBrowserWindowInterface()->GetType() ==
++          BrowserWindowInterface::Type::TYPE_DEVTOOLS) {
+     return false;
+   }
+   account_view_ = std::make_unique<webid::FedCmAccountSelectionView>(this, tab);
