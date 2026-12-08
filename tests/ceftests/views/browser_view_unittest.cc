@@ -203,10 +203,12 @@ class SingleBrowserViewDelegate
                             CefRefPtr<CefWaitableEvent> event,
                             cef_runtime_style_t window_style,
                             cef_runtime_style_t browser_style,
-                            bool browser_as_child)
+                            bool browser_as_child,
+                            ChromeToolbarType toolbar_type = CEF_CTT_NONE)
       : BrowserViewDelegateBase(handler, event, window_style, 1),
         browser_style_(browser_style),
-        browser_as_child_(browser_as_child) {}
+        browser_as_child_(browser_as_child),
+        toolbar_type_(toolbar_type) {}
 
   SingleBrowserViewDelegate(const SingleBrowserViewDelegate&) = delete;
   SingleBrowserViewDelegate& operator=(const SingleBrowserViewDelegate&) =
@@ -225,6 +227,15 @@ class SingleBrowserViewDelegate
     if (browser_as_child_) {
       // Add as child view.
       window->AddChildView(browser_view_);
+      if (toolbar_type_ != CEF_CTT_NONE) {
+        // Destroy the externally hosted toolbar before the BrowserView, as
+        // happens when application controls are removed during window teardown.
+        auto toolbar = browser_view_->GetChromeToolbar();
+        EXPECT_TRUE(toolbar);
+        if (toolbar) {
+          window->AddChildViewAt(toolbar, 0);
+        }
+      }
     } else {
       // Add as overlay.
       overlay_controller_ = window->AddOverlayView(
@@ -285,6 +296,11 @@ class SingleBrowserViewDelegate
     return browser_style_;
   }
 
+  ChromeToolbarType GetChromeToolbarType(
+      CefRefPtr<CefBrowserView> browser_view) override {
+    return toolbar_type_;
+  }
+
   void OnBrowserDestroyed(CefRefPtr<CefBrowserView> browser_view,
                           CefRefPtr<CefBrowser> browser) override {
     // Call base class implementation.
@@ -310,21 +326,25 @@ class SingleBrowserViewDelegate
 
   const cef_runtime_style_t browser_style_;
   const bool browser_as_child_;
+  const ChromeToolbarType toolbar_type_;
 
   IMPLEMENT_REFCOUNTING(SingleBrowserViewDelegate);
 };
 
 // Common implementation for testing single BrowserView configurations.
-void SingleBrowserViewTestImpl(CefRefPtr<CefWaitableEvent> event,
-                               cef_runtime_style_t window_style,
-                               cef_runtime_style_t browser_style,
-                               bool browser_as_child) {
+void SingleBrowserViewTestImpl(
+    CefRefPtr<CefWaitableEvent> event,
+    cef_runtime_style_t window_style,
+    cef_runtime_style_t browser_style,
+    bool browser_as_child,
+    cef_chrome_toolbar_type_t toolbar_type = CEF_CTT_NONE) {
   CefRefPtr<SingleBrowserViewTestHandler> test_handler =
       new SingleBrowserViewTestHandler();
   test_handler->AddResources();
 
   CefRefPtr<SingleBrowserViewDelegate> delegate = new SingleBrowserViewDelegate(
-      test_handler, event, window_style, browser_style, browser_as_child);
+      test_handler, event, window_style, browser_style, browser_as_child,
+      toolbar_type);
 
   // Set up completion callback (called on success or timeout).
   test_handler->SetOnComplete(
@@ -344,6 +364,16 @@ void AlloyWindowOneBrowserViewImpl(CefRefPtr<CefWaitableEvent> event) {
 void ChromeWindowOneBrowserViewImpl(CefRefPtr<CefWaitableEvent> event) {
   SingleBrowserViewTestImpl(event, CEF_RUNTIME_STYLE_CHROME,
                             CEF_RUNTIME_STYLE_CHROME, true);
+}
+
+void ChromeWindowLocationToolbarImpl(CefRefPtr<CefWaitableEvent> event) {
+  SingleBrowserViewTestImpl(event, CEF_RUNTIME_STYLE_CHROME,
+                            CEF_RUNTIME_STYLE_CHROME, true, CEF_CTT_LOCATION);
+}
+
+void ChromeWindowNormalToolbarImpl(CefRefPtr<CefWaitableEvent> event) {
+  SingleBrowserViewTestImpl(event, CEF_RUNTIME_STYLE_CHROME,
+                            CEF_RUNTIME_STYLE_CHROME, true, CEF_CTT_NORMAL);
 }
 
 void AlloyWindowOneAlloyOverlayImpl(CefRefPtr<CefWaitableEvent> event) {
@@ -923,6 +953,8 @@ BROWSER_VIEW_TEST_ASYNC(AlloyWindowOneAlloyOverlay)
 // - Single Chrome child BrowserView
 // - Single Chrome window with Alloy overlay (no child)
 BROWSER_VIEW_TEST_ASYNC(ChromeWindowOneBrowserView)
+BROWSER_VIEW_TEST_ASYNC(ChromeWindowLocationToolbar)
+BROWSER_VIEW_TEST_ASYNC(ChromeWindowNormalToolbar)
 BROWSER_VIEW_TEST_ASYNC(ChromeWindowOneAlloyOverlay)
 
 // Test dynamic BrowserView movement between child and overlay.
