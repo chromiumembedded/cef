@@ -139,7 +139,7 @@ diff --git chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_men
 index 10829d1e5930ce9f1b9deb4027b9ba7361ecb358..e6462ceca3ab21bb4f83f94ccbdf205d29df9c13 100644
 --- chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_menu_mac_cocoa.mm
 +++ chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_menu_mac_cocoa.mm
-@@ -75,6 +75,10 @@
+@@ -75,6 +75,10 @@ RenderViewContextMenuMacCocoa::~RenderViewContextMenuMacCocoa() {
  }
  
  void RenderViewContextMenuMacCocoa::Show() {
@@ -150,7 +150,7 @@ index 10829d1e5930ce9f1b9deb4027b9ba7361ecb358..e6462ceca3ab21bb4f83f94ccbdf205d
    views::Widget* widget = views::Widget::GetTopLevelWidgetForNativeView(
        source_web_contents_->GetNativeView());
  
-@@ -100,6 +104,10 @@
+@@ -100,6 +104,10 @@ void RenderViewContextMenuMacCocoa::Show() {
                        views::ElementTrackerViews::GetContextForWidget(widget));
  }
  
@@ -177,7 +177,7 @@ diff --git chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_men
 index ec7a5fdef0fdf08dedb1c3932c78d485730a7a1a..ba772758fe13ebcff3935bfb53a9e97a88909225 100644
 --- chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_menu_mac_remote_cocoa.mm
 +++ chrome/browser/ui/cocoa/renderer_context_menu/render_view_context_menu_mac_remote_cocoa.mm
-@@ -48,6 +48,10 @@
+@@ -48,6 +48,10 @@ void RenderViewContextMenuMacRemoteCocoa::Show() {
        target_view_id_);
  }
  
@@ -280,7 +280,7 @@ diff --git chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegat
 index afd469eb01d47559167774b4bae4b650347736b0..dd925f779e07f6b984d75205005ec6f31726eb74 100644
 --- chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.mm
 +++ chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.mm
-@@ -235,6 +235,10 @@
+@@ -235,6 +235,10 @@ void ChromeWebContentsViewDelegateViewsMac::ShowMenu(
    context_menu_->Show();
  }
  

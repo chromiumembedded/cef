@@ -16,7 +16,7 @@ index 593a58f174e8a8fdefbb7b13d8aee7ba6f81375d..cb3ccdf59311305aff868ec89dffaff0
  // Private methods:
  @interface RenderWidgetHostViewCocoa ()
  
-@@ -947,6 +954,15 @@ - (AcceptMouseEvents)acceptsMouseEventsOption {
+@@ -947,6 +954,15 @@ static NSWindow* __weak _deferredResignKeyWindow;
  }
  
  - (BOOL)acceptsFirstMouse:(NSEvent*)theEvent {

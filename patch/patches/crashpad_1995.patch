@@ -295,7 +295,7 @@ index 011458218a5b3b6036690c77b3741643c5bc69db..341ad96404b2e969f2d53334efb89b4d
  #include "third_party/crashpad/crashpad/client/crash_report_database.h"
  #include "third_party/crashpad/crashpad/client/crashpad_client.h"
  #include "third_party/crashpad/crashpad/client/crashpad_info.h"
-@@ -43,15 +46,22 @@
+@@ -43,15 +46,22 @@ std::map<std::string, std::string> GetProcessSimpleAnnotations() {
      std::map<std::string, std::string> process_annotations;
      @autoreleasepool {
        NSBundle* outer_bundle = base::apple::OuterBundle();
@@ -324,7 +324,7 @@ index 011458218a5b3b6036690c77b3741643c5bc69db..341ad96404b2e969f2d53334efb89b4d
  
  #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
        // Empty means stable.
-@@ -82,12 +92,20 @@
+@@ -82,12 +92,20 @@ std::map<std::string, std::string> GetProcessSimpleAnnotations() {
          }
        }
  

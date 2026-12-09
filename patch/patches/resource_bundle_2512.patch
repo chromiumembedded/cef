@@ -1,5 +1,5 @@
 diff --git ui/base/resource/resource_bundle.cc ui/base/resource/resource_bundle.cc
-index 292fe5da6554381b8910132708e909f88d6082af..0dc10218ccf1562b4e5405a30ff8b780eadaeb54 100644
+index 5816bce0def50a30dc6712646242e35d2180b4b8..328c564f3f360966aee5afd51f933fb938636708 100644
 --- ui/base/resource/resource_bundle.cc
 +++ ui/base/resource/resource_bundle.cc
 @@ -1087,6 +1087,12 @@ ResourceBundle::ResourceBundle(Delegate* delegate)

@@ -287,7 +287,7 @@ diff --git ui/shell_dialogs/select_file_dialog_mac.mm ui/shell_dialogs/select_fi
 index a4e3ab4b83f19605495f2e7906ee5e877da0a352..d28e3eacf3f4b098a3e70984f1be947910bb23e5 100644
 --- ui/shell_dialogs/select_file_dialog_mac.mm
 +++ ui/shell_dialogs/select_file_dialog_mac.mm
-@@ -106,6 +106,10 @@
+@@ -106,6 +106,10 @@ void SelectFileDialogImpl::SelectFileImpl(
      mojo_window->CreateSelectFileDialog(std::move(receiver));
    } else {
      NSWindow* ns_window = gfx_window.GetNativeNSWindow();

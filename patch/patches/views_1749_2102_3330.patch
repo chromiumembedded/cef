@@ -674,7 +674,7 @@ diff --git ui/views/controls/menu/menu_runner_impl_cocoa.mm ui/views/controls/me
 index 2af906283796370a355212511865836964ce0103..e6981cef2267711df9f015c512102f47e473e4fb 100644
 --- ui/views/controls/menu/menu_runner_impl_cocoa.mm
 +++ ui/views/controls/menu/menu_runner_impl_cocoa.mm
-@@ -72,6 +72,7 @@
+@@ -72,6 +72,7 @@ void MenuRunnerImplCocoa::RunMenuAt(
      ui::mojom::MenuSourceType source_type,
      int32_t run_types,
      gfx::NativeView native_view_for_gestures,
@@ -723,7 +723,7 @@ diff --git ui/views/controls/menu/menu_runner_impl_mac.mm ui/views/controls/menu
 index 1b5d97c3f6b49dbd4daa6dff81e44b1e3d56e283..3da7b69d6f7d073d6a9a3812f829ee661762c7d7 100644
 --- ui/views/controls/menu/menu_runner_impl_mac.mm
 +++ ui/views/controls/menu/menu_runner_impl_mac.mm
-@@ -48,6 +48,7 @@
+@@ -48,6 +48,7 @@ void MenuRunnerImplMac::RunMenuAt(
      ui::mojom::MenuSourceType source_type,
      int32_t run_types,
      gfx::NativeView native_view_for_gestures,
@@ -731,7 +731,7 @@ index 1b5d97c3f6b49dbd4daa6dff81e44b1e3d56e283..3da7b69d6f7d073d6a9a3812f829ee66
      std::optional<gfx::RoundedCornersF> corners,
      std::optional<std::string> show_menu_host_duration_histogram) {
    if (!implementation_) {
-@@ -61,7 +62,8 @@
+@@ -61,7 +62,8 @@ void MenuRunnerImplMac::RunMenuAt(
    }
    implementation_->RunMenuAt(parent, button_controller, bounds, anchor,
                               source_type, run_types, native_view_for_gestures,
@@ -757,7 +757,7 @@ diff --git ui/views/controls/menu/menu_runner_impl_remote_cocoa.mm ui/views/cont
 index fa04c9c73bba6aa9d142856d9177ad91e3f05a05..49482a32c751e2c6ac4a28bd4b162cd27283e3f6 100644
 --- ui/views/controls/menu/menu_runner_impl_remote_cocoa.mm
 +++ ui/views/controls/menu/menu_runner_impl_remote_cocoa.mm
-@@ -75,6 +75,7 @@
+@@ -75,6 +75,7 @@ void MenuRunnerImplRemoteCocoa::RunMenuAt(
      ui::mojom::MenuSourceType source_type,
      int32_t run_types,
      gfx::NativeView native_view_for_gestures,

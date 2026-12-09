@@ -19,7 +19,7 @@ diff --git components/remote_cocoa/app_shim/native_widget_mac_nswindow.mm compon
 index e309a32483dbd394f255e57d9221107d372d222d..8aefc898b28011df9a6f515ddc290322930ba017 100644
 --- components/remote_cocoa/app_shim/native_widget_mac_nswindow.mm
 +++ components/remote_cocoa/app_shim/native_widget_mac_nswindow.mm
-@@ -843,6 +843,12 @@ - (void)sendEvent:(NSEvent*)event {
+@@ -843,6 +843,12 @@ struct NSEdgeAndCornerThicknesses {
      // window, swallow the event to prevent the web contents from processing it
      // (and potentially triggering new dialogs).
      if (is_blocked_by_modal && child_modal_window) {
@@ -51,7 +51,7 @@ diff --git components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm co
 index e8ae750358dfc4e18b2b2644eb1e7df7d1f1d79a..4451ee634b5e586695552277823447f68cab3e6c 100644
 --- components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm
 +++ components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm
-@@ -1542,7 +1542,52 @@ NSUInteger CountBridgedWindows(NSArray* child_windows) {
+@@ -1542,7 +1542,52 @@ void NativeWidgetNSWindowBridge::OnWindowWillStartLiveResize() {
  }
  
  void NativeWidgetNSWindowBridge::OnWindowDidEndLiveResize() {
