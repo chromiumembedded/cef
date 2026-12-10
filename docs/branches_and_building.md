@@ -82,7 +82,7 @@ The [Spotify automated builder](https://cef-builds.spotifycdn.com/index.html) pr
 
 | Channel |Release Branch | Version | Branch Date | Last Refresh  | Windows Build Requirements | macOS Build Requirements | Linux Build Requirements |
 |:--------|:--------------|:--------|:------------|:--------------|:---------------------------|:----------------------------|:-------------------------|
-| Beta     | [8127](https://github.com/chromiumembedded/cef/tree/8127) | 158              | Nov 2026    | Dec 7, 2026  | Win 10+ deployment, Win 10+ build system w/ VS2022 17.13.4, Win 10.0.28000.2270 SDK, Ninja | macOS 13.0+ deployment, 26.6+ build system w/ 27.0 base SDK (Xcode 27.0), Ninja, 64-bit only | Ubuntu 20.04+, Debian 10+, Ninja |
+| Beta     | [8195](https://github.com/chromiumembedded/cef/tree/8195) | 160              | Dec 2026    | Sep 1, 2027  | Win 10+ deployment, Win 10+ build system w/ VS2022 17.13.4, Win 10.0.28000.2270 SDK, Ninja | macOS 13.0+ deployment, 26.6+ build system w/ 27.0 base SDK (Xcode 27.0), Ninja, 64-bit only | Ubuntu 20.04+, Debian 10+, Ninja |
 | Extended | [8078](https://github.com/chromiumembedded/cef/tree/8078) | 156              | Oct 2026    | Jan 4, 2027  | Win 10+ deployment, Win 10+ build system w/ VS2022 17.13.4, Win 10.0.28000.2270 SDK, Ninja | macOS 13.0+ deployment, 26.6+ build system w/ 27.0 base SDK (Xcode 27.0), Ninja, 64-bit only | Ubuntu 20.04+, Debian 10+, Ninja |
 | LTS      | [7871](https://github.com/chromiumembedded/cef/tree/7871) | 150              | Jun 2026    | Apr 13, 2027 | Win 10+ deployment, Win 10+ build system w/ VS2022 17.13.4, Win 10.0.26100.7705 SDK, Ninja | macOS 12.0+ deployment, 15.6+ build system w/ 26.0 base SDK (Xcode 26.0), Ninja, 64-bit only | Ubuntu 20.04+, Debian 10+, Ninja |
 
@@ -96,6 +96,7 @@ Legacy CEF builds are available from the [Spotify automated builder](https://cef
 
 | Release Branch | Version | Branch Date | Windows Build Requirements | macOS Build Requirements | Linux Build Requirements |
 |:---------------|:--------|:------------|:---------------------------|:----------------------------|:-------------------------|
+| [8127](https://github.com/chromiumembedded/cef/tree/8127) | 158 | Nov 2026 | Win 10+ deployment, Win 10+ build system w/ VS2022 17.13.4, Win 10.0.28000.2270 SDK, Ninja | macOS 13.0+ deployment, 26.6+ build system w/ 27.0 base SDK (Xcode 27.0), Ninja, 64-bit only | Ubuntu 20.04+, Debian 10+, Ninja |
 | [8037](https://github.com/chromiumembedded/cef/tree/8037) | 154 | Sep 2026 | Win 10+ deployment, Win 10+ build system w/ VS2022 17.13.4, Win 10.0.28000.2270 SDK, Ninja | macOS 13.0+ deployment, 15.6+ build system w/ 26.0 base SDK (Xcode 26.0), Ninja, 64-bit only | Ubuntu 20.04+, Debian 10+, Ninja |
 | [7977](https://github.com/chromiumembedded/cef/tree/7977) | 152 | Aug 2026 | Win 10+ deployment, Win 10+ build system w/ VS2022 17.13.4, Win 10.0.26100.7705 SDK, Ninja | macOS 13.0+ deployment, 15.6+ build system w/ 26.0 base SDK (Xcode 26.0), Ninja, 64-bit only | Ubuntu 20.04+, Debian 10+, Ninja |
 | [7922](https://github.com/chromiumembedded/cef/tree/7922) | 151 | Jul 2026 | Win 10+ deployment, Win 10+ build system w/ VS2022 17.13.4, Win 10.0.26100.7705 SDK, Ninja | macOS 12.0+ deployment, 15.6+ build system w/ 26.0 base SDK (Xcode 26.0), Ninja, 64-bit only | Ubuntu 20.04+, Debian 10+, Ninja |
