@@ -2467,6 +2467,15 @@ class SubresourceResponseTest : public RoutingTestHandler {
       EXPECT_STREQ(frame_id_.c_str(), frame->GetIdentifier().ToString().c_str())
           << callback;
     } else {
+      // Snapshot the current main frame before checking whether the previous
+      // frame is detached. UI can replace the main frame between these reads;
+      // checking validity first could reject a frame that was still current.
+      // Use the callback's browser because OnBeforeClose clears the test's
+      // UI-owned reference. Report unexpected closure instead of crashing.
+      ASSERT_TRUE(browser) << callback;
+      const auto main_frame = browser->GetMainFrame();
+      ASSERT_TRUE(main_frame) << callback;
+
       // GetFrame() in the resource request wrapper snapshots the current main
       // frame on IO. UI can commit this lease's navigation before the callback
       // gets here, detaching the previous lease's frame in the meantime.
@@ -2478,12 +2487,6 @@ class SubresourceResponseTest : public RoutingTestHandler {
         EXPECT_IO_THREAD();
         return;
       }
-      // Use the callback's browser, not TestHandler's UI-owned reference that
-      // OnBeforeClose clears. GetMainFrame may also be null during destruction;
-      // report an unexpected closure as a test failure instead of crashing.
-      ASSERT_TRUE(browser) << callback;
-      const auto main_frame = browser->GetMainFrame();
-      ASSERT_TRUE(main_frame) << callback;
       EXPECT_EQ(main_frame->GetIdentifier(), frame->GetIdentifier())
           << callback;
     }
