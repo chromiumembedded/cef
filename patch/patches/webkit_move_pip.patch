@@ -164,7 +164,7 @@ index 6d5b9b4eb49f3acbd178252563b77fe0e69e5c7b..b148b4e3d4f69eff262555d1d37d7354
    "$root_gen_dir/third_party/blink/renderer/bindings/modules/v8/v8_document_picture_in_picture_event_init.h",
    "$root_gen_dir/third_party/blink/renderer/bindings/modules/v8/v8_document_picture_in_picture_options.cc",
 diff --git third_party/blink/renderer/core/exported/web_view_impl.h third_party/blink/renderer/core/exported/web_view_impl.h
-index 1c4e22e2d79fe68a49fbbc660c6de1b1bb41545d..865f727e4aa54fb47ac0fd0fc479b455dd97f0ac 100644
+index b2315840f5930f7d4719d987afdd99e198a04382..87c752ff05adc6ac6dd0209a0ce976de3e035d2f 100644
 --- third_party/blink/renderer/core/exported/web_view_impl.h
 +++ third_party/blink/renderer/core/exported/web_view_impl.h
 @@ -323,6 +323,20 @@ class CORE_EXPORT WebViewImpl final : public WebView,
@@ -188,9 +188,9 @@ index 1c4e22e2d79fe68a49fbbc660c6de1b1bb41545d..865f727e4aa54fb47ac0fd0fc479b455
    void DispatchPersistedPageshow(base::TimeTicks navigation_start);
    void DispatchPagehide(mojom::blink::PagehideDispatch pagehide_dispatch);
    void HookBackForwardCacheEviction(bool hook);
-@@ -1029,6 +1043,9 @@ class CORE_EXPORT WebViewImpl final : public WebView,
-   // native restoration. Reset on each lifecycle update.
-   bool last_page_lifecycle_state_update_restored_from_bfcache_ = false;
+@@ -1032,6 +1046,9 @@ class CORE_EXPORT WebViewImpl final : public WebView,
+   // Whether we're currently in Close().
+   bool is_closing_ = false;
  
 +  bool move_pip_enabled_ = false;
 +  bool allow_pip_without_user_activation_ = false;
@@ -199,7 +199,7 @@ index 1c4e22e2d79fe68a49fbbc660c6de1b1bb41545d..865f727e4aa54fb47ac0fd0fc479b455
    base::ObserverList<WebViewObserver> observers_;
  };
 diff --git third_party/blink/renderer/core/frame/local_dom_window.cc third_party/blink/renderer/core/frame/local_dom_window.cc
-index 8285e3768996571cdae7409078a502a8f18bda89..f8de9ac0de6dd0c3eb528e4cad46ed4a1c9f5168 100644
+index 35789ce5dd2ed1f84fe256ab2afa786b318146fc..63dc2896d4986b3e4f587a5ab87b5815cc315a91 100644
 --- third_party/blink/renderer/core/frame/local_dom_window.cc
 +++ third_party/blink/renderer/core/frame/local_dom_window.cc
 @@ -50,6 +50,7 @@
@@ -218,7 +218,7 @@ index 8285e3768996571cdae7409078a502a8f18bda89..f8de9ac0de6dd0c3eb528e4cad46ed4a
  #include "third_party/blink/renderer/core/html/custom/custom_element_registry.h"
  #include "third_party/blink/renderer/core/html/custom/custom_element_registry_assignment.h"
  #include "third_party/blink/renderer/core/html/forms/form_controller.h"
-@@ -2105,7 +2107,7 @@ void LocalDOMWindow::moveBy(int x, int y) const {
+@@ -2095,7 +2097,7 @@ void LocalDOMWindow::moveBy(int x, int y) const {
      return;
    }
  
@@ -227,7 +227,7 @@ index 8285e3768996571cdae7409078a502a8f18bda89..f8de9ac0de6dd0c3eb528e4cad46ed4a
      return;
    }
  
-@@ -2130,7 +2132,7 @@ void LocalDOMWindow::moveTo(int x, int y) const {
+@@ -2120,7 +2122,7 @@ void LocalDOMWindow::moveTo(int x, int y) const {
      return;
    }
  
@@ -236,7 +236,7 @@ index 8285e3768996571cdae7409078a502a8f18bda89..f8de9ac0de6dd0c3eb528e4cad46ed4a
      return;
    }
  
-@@ -2158,7 +2160,8 @@ void LocalDOMWindow::resizeBy(int x,
+@@ -2148,7 +2150,8 @@ void LocalDOMWindow::resizeBy(int x,
    }
  
    if (IsPictureInPictureWindow()) {
@@ -246,7 +246,7 @@ index 8285e3768996571cdae7409078a502a8f18bda89..f8de9ac0de6dd0c3eb528e4cad46ed4a
        exception_state.ThrowDOMException(
            DOMExceptionCode::kNotAllowedError,
            "resizeBy() requires user activation in document picture-in-picture");
-@@ -2190,7 +2193,8 @@ void LocalDOMWindow::resizeTo(int width,
+@@ -2180,7 +2183,8 @@ void LocalDOMWindow::resizeTo(int width,
    }
  
    if (IsPictureInPictureWindow()) {
@@ -256,7 +256,7 @@ index 8285e3768996571cdae7409078a502a8f18bda89..f8de9ac0de6dd0c3eb528e4cad46ed4a
        exception_state.ThrowDOMException(
            DOMExceptionCode::kNotAllowedError,
            "resizeTo() requires user activation in document picture-in-picture");
-@@ -2640,6 +2644,12 @@ DOMWindow* LocalDOMWindow::openPictureInPictureWindow(
+@@ -2630,6 +2634,12 @@ DOMWindow* LocalDOMWindow::openPictureInPictureWindow(
        To<LocalDOMWindow>(result.frame->DomWindow());
    pip_dom_window->SetIsPictureInPictureWindow();
  
@@ -270,10 +270,10 @@ index 8285e3768996571cdae7409078a502a8f18bda89..f8de9ac0de6dd0c3eb528e4cad46ed4a
    pip_dom_window->document()->SetCompatibilityMode(
        entered_window->document()->GetCompatibilityMode());
 diff --git third_party/blink/renderer/core/frame/local_dom_window.h third_party/blink/renderer/core/frame/local_dom_window.h
-index ee2c080f61b630a0b80efbe54b0ede3df7c4d657..759d768cebb15b0e202a465a776812e6df33a530 100644
+index 53be1a0f415dbd388404e0e53d27d38e41c67499..e26ac4b59cfd54cb6a23cc9a6fee064c03f76626 100644
 --- third_party/blink/renderer/core/frame/local_dom_window.h
 +++ third_party/blink/renderer/core/frame/local_dom_window.h
-@@ -646,6 +646,11 @@ class CORE_EXPORT LocalDOMWindow final : public DOMWindow,
+@@ -640,6 +640,11 @@ class CORE_EXPORT LocalDOMWindow final : public DOMWindow,
  
    void SetIsPictureInPictureWindow();
  
@@ -285,7 +285,7 @@ index ee2c080f61b630a0b80efbe54b0ede3df7c4d657..759d768cebb15b0e202a465a776812e6
    // Return the viewport size including scrollbars.
    gfx::Size GetViewportSize() const;
  
-@@ -756,6 +761,8 @@ class CORE_EXPORT LocalDOMWindow final : public DOMWindow,
+@@ -745,6 +750,8 @@ class CORE_EXPORT LocalDOMWindow final : public DOMWindow,
    // https://wicg.github.io/document-picture-in-picture/
    bool is_picture_in_picture_window_ = false;
  
