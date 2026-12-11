@@ -1,5 +1,5 @@
 diff --git content/browser/renderer_host/navigation_request.cc content/browser/renderer_host/navigation_request.cc
-index fd24a5a875f700d03876aa89a349fd1888f6fdea..4411945ef7b740ee1e68ab4155c30c78c995dce5 100644
+index d9e3fd066bf323fbcf02a4e5c77b5423a3583cf7..2391c2242250dff33fc36af58b24f05d56e6530a 100644
 --- content/browser/renderer_host/navigation_request.cc
 +++ content/browser/renderer_host/navigation_request.cc
 @@ -398,8 +398,13 @@ void AddAdditionalRequestHeaders(
@@ -18,7 +18,7 @@ index fd24a5a875f700d03876aa89a349fd1888f6fdea..4411945ef7b740ee1e68ab4155c30c78
  
    bool is_reload = NavigationTypeUtils::IsReload(navigation_type);
    bool is_history = NavigationTypeUtils::IsHistory(navigation_type);
-@@ -10013,7 +10018,8 @@ std::optional<url::Origin> NavigationRequest::GetOriginToCommit() {
+@@ -10020,7 +10025,8 @@ std::optional<url::Origin> NavigationRequest::GetOriginToCommit() {
  }
  
  url::Origin NavigationRequest::GetOriginForURLLoaderFactoryBeforeResponse(
@@ -28,7 +28,7 @@ index fd24a5a875f700d03876aa89a349fd1888f6fdea..4411945ef7b740ee1e68ab4155c30c78
    // Calculate an approximation of the origin. The sandbox/csp are ignored.
    url::Origin origin = GetOriginForURLLoaderFactoryUnchecked();
  
-@@ -10030,6 +10036,19 @@ url::Origin NavigationRequest::GetOriginForURLLoaderFactoryBeforeResponse(
+@@ -10037,6 +10043,19 @@ url::Origin NavigationRequest::GetOriginForURLLoaderFactoryBeforeResponse(
    bool use_opaque_origin =
        (sandbox_flags & network::mojom::WebSandboxFlags::kOrigin) ==
        network::mojom::WebSandboxFlags::kOrigin;
@@ -48,7 +48,7 @@ index fd24a5a875f700d03876aa89a349fd1888f6fdea..4411945ef7b740ee1e68ab4155c30c78
    if (use_opaque_origin) {
      origin = origin.DeriveNewOpaqueOrigin();
    }
-@@ -10090,8 +10109,9 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
+@@ -10097,8 +10116,9 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
      return GetRenderFrameHost()->GetLastCommittedOrigin();
    }
  
@@ -60,7 +60,7 @@ index fd24a5a875f700d03876aa89a349fd1888f6fdea..4411945ef7b740ee1e68ab4155c30c78
  
    SCOPED_CRASH_KEY_BOOL("Bug1454273", "is_in_main_frame", IsInMainFrame());
    SCOPED_CRASH_KEY_STRING256(
-@@ -10126,10 +10146,17 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
+@@ -10133,10 +10153,17 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
        DetermineInitiatorRelationship(initiator_rfh,
                                       frame_tree_node_->current_frame_host()));
  
