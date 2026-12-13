@@ -1,8 +1,8 @@
 diff --git chrome/browser/extensions/BUILD.gn chrome/browser/extensions/BUILD.gn
-index bd3a172183d755d0ba68d5e863c6c8156f504d8f..ec9be84ca1b449b9b4c5cf09330e2c4ac97d7dc4 100644
+index 5b07cf6c6d1ed44672f9ea603e72ac34921e21e9..2965b305b89f7c6a856218970782de64d703803e 100644
 --- chrome/browser/extensions/BUILD.gn
 +++ chrome/browser/extensions/BUILD.gn
-@@ -3173,10 +3173,10 @@ source_set("browser_tests") {
+@@ -3174,10 +3174,10 @@ source_set("browser_tests") {
  
      if (!is_chromeos) {
        # Chrome OS doesn't use background mode or download bubbles.
