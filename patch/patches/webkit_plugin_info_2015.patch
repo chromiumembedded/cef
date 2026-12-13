@@ -15,7 +15,7 @@ index b22069b55f46d3c1eff1c26c1f6f4edb70fe4902..b0f1d1b77928b70bc5bd6c13be271cf4
    static void InitializeMainThreadCommon(
        std::unique_ptr<MainThread> main_thread);
 diff --git third_party/blink/renderer/core/inspector/devtools_session.cc third_party/blink/renderer/core/inspector/devtools_session.cc
-index a3a4acbe31b53a044130941cdc10ed2b8d8e3d11..b69451de5052ae72d6e50583b16d5bda4b82b263 100644
+index 32ba9f945dc21004e088ca96c9c11f2769149fdc..3f852389f1728531d8a87d8e4e8126b56e2960c2 100644
 --- third_party/blink/renderer/core/inspector/devtools_session.cc
 +++ third_party/blink/renderer/core/inspector/devtools_session.cc
 @@ -16,6 +16,7 @@
@@ -34,7 +34,7 @@ index a3a4acbe31b53a044130941cdc10ed2b8d8e3d11..b69451de5052ae72d6e50583b16d5bda
  }
  
  DevToolsSession::~DevToolsSession() {
-@@ -310,6 +312,7 @@ void DevToolsSession::Detach() {
+@@ -309,6 +311,7 @@ void DevToolsSession::Detach() {
    v8_session_->stop();
    v8_session_.reset();
    agent_->client_->DebuggerTaskFinished();

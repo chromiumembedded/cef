@@ -1,8 +1,8 @@
 diff --git chrome/browser/ui/startup/startup_browser_creator.cc chrome/browser/ui/startup/startup_browser_creator.cc
-index c2d8654debd1d2575a82bb5738c8bd180e3842fa..821225b7aadec31b9f4fc64201a67491bd689dd0 100644
+index e9687f7f8b507e77fc60fd43984ae55790b2d533..3156fa7ed4c430d09018df8b36d72d9d26653bf5 100644
 --- chrome/browser/ui/startup/startup_browser_creator.cc
 +++ chrome/browser/ui/startup/startup_browser_creator.cc
-@@ -742,6 +742,13 @@ std::optional<bool> MaybeHandleValidateCrx(
+@@ -744,6 +744,13 @@ std::optional<bool> MaybeHandleValidateCrx(
    return false;
  }
  
@@ -16,7 +16,7 @@ index c2d8654debd1d2575a82bb5738c8bd180e3842fa..821225b7aadec31b9f4fc64201a67491
  }  // namespace
  
  StartupBrowserCreator::StartupBrowserCreator() = default;
-@@ -1702,6 +1709,12 @@ void StartupBrowserCreator::OnGuestProfileLoadedForAlreadyRunning(
+@@ -1704,6 +1711,12 @@ void StartupBrowserCreator::OnGuestProfileLoadedForAlreadyRunning(
    ProcessCommandLineAlreadyRunning(command_line, cur_dir, profile_path_info);
  }
  
@@ -29,7 +29,7 @@ index c2d8654debd1d2575a82bb5738c8bd180e3842fa..821225b7aadec31b9f4fc64201a67491
  // static
  void StartupBrowserCreator::ProcessCommandLineAlreadyRunning(
      const base::CommandLine& command_line,
-@@ -1727,6 +1740,11 @@ void StartupBrowserCreator::ProcessCommandLineAlreadyRunning(
+@@ -1729,6 +1742,11 @@ void StartupBrowserCreator::ProcessCommandLineAlreadyRunning(
      return;
    }
  

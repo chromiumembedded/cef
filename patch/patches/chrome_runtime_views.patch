@@ -305,7 +305,7 @@ index 234e7a390abf8ea6129503181a9f682767e87c6e..8998b8de6dc86a727b487085cf654089
  }
  
 diff --git chrome/browser/ui/views/frame/browser_view.cc chrome/browser/ui/views/frame/browser_view.cc
-index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..f32e6f93a254493fdd34b2b6f575c603c5272b7f 100644
+index 12c6d09eab416c302c88c92a849fdfd3ae07145c..95bb5eb3d3f4051459ae4a1437476f72e42f459d 100644
 --- chrome/browser/ui/views/frame/browser_view.cc
 +++ chrome/browser/ui/views/frame/browser_view.cc
 @@ -54,6 +54,7 @@
@@ -454,7 +454,7 @@ index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..f32e6f93a254493fdd34b2b6f575c603
  bool BrowserView::IsLoadingAnimationRunning() const {
    return !loading_animation_start_.is_null();
  }
-@@ -3048,6 +3111,9 @@ ShowTranslateBubbleResult BrowserView::ShowTranslateBubble(
+@@ -3050,6 +3113,9 @@ ShowTranslateBubbleResult BrowserView::ShowTranslateBubble(
  
  DownloadBubbleUIController* BrowserView::GetDownloadBubbleUIController() {
  #if !BUILDFLAG(IS_CHROMEOS)
@@ -464,7 +464,7 @@ index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..f32e6f93a254493fdd34b2b6f575c603
    if (auto* download_controller =
            DownloadToolbarUIController::From(browser_.get())) {
      return download_controller->bubble_controller();
-@@ -3999,7 +4065,10 @@ bool BrowserView::GetSavedWindowPlacement(
+@@ -4001,7 +4067,10 @@ bool BrowserView::GetSavedWindowPlacement(
  }
  
  views::View* BrowserView::GetContentsView() {
@@ -476,7 +476,7 @@ index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..f32e6f93a254493fdd34b2b6f575c603
  }
  
  views::ClientView* BrowserView::CreateClientView(views::Widget* widget) {
-@@ -4177,9 +4246,22 @@ void BrowserView::DeleteBrowserWindow() {
+@@ -4179,9 +4248,22 @@ void BrowserView::DeleteBrowserWindow() {
    // before the frame is destroyed to mitigate UAF risk.
    browser_widget_->SaveWindowPlacementIfNeeded();
  
@@ -502,7 +502,7 @@ index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..f32e6f93a254493fdd34b2b6f575c603
  }
  
  void BrowserView::SetForceShowBookmarkBarFlag(
-@@ -4421,12 +4503,39 @@ void BrowserView::GetAccessiblePanes(std::vector<views::View*>* panes) {
+@@ -4423,12 +4505,39 @@ void BrowserView::GetAccessiblePanes(std::vector<views::View*>* panes) {
  bool BrowserView::ShouldDescendIntoChildForEventHandling(
      gfx::NativeView child,
      const gfx::Point& location) {
@@ -544,7 +544,7 @@ index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..f32e6f93a254493fdd34b2b6f575c603
      gfx::Point point_in_browser_view_coords(location);
      views::View::ConvertPointToTarget(GetWidget()->GetRootView(), this,
                                        &point_in_browser_view_coords);
-@@ -4439,9 +4548,8 @@ bool BrowserView::ShouldDescendIntoChildForEventHandling(
+@@ -4441,9 +4550,8 @@ bool BrowserView::ShouldDescendIntoChildForEventHandling(
  
      // Draggable regions should be ignored for clicks into any browser view's
      // owned widgets, for example alerts, permission prompts or find bar.
@@ -556,7 +556,7 @@ index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..f32e6f93a254493fdd34b2b6f575c603
             WidgetOwnedByAnchorContainsPoint(point_in_browser_view_coords);
    }
  
-@@ -4801,7 +4909,9 @@ void BrowserView::Layout(PassKey) {
+@@ -4803,7 +4911,9 @@ void BrowserView::Layout(PassKey) {
    LayoutSuperclass<views::View>(this);
  
    // TODO(jamescook): Why was this in the middle of layout code?
@@ -567,7 +567,7 @@ index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..f32e6f93a254493fdd34b2b6f575c603
    GetFrameView()->UpdateMinimumSize();
  
    // Some of the situations when the BrowserView is laid out are:
-@@ -5072,6 +5182,16 @@ void BrowserView::AddedToWidget() {
+@@ -5074,6 +5184,16 @@ void BrowserView::AddedToWidget() {
    fallback_popup_anchor_ = std::make_unique<views::ViewSubregionAnchor>(
        kFallbackPopupAnchorElementId, *this);
  
@@ -584,7 +584,7 @@ index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..f32e6f93a254493fdd34b2b6f575c603
    initialized_ = true;
    // `View::AddChildViewAtImpl()` runs `PropagateThemeChanged()` before
    // `AddedToWidget()`, so the initial `OnThemeChanged()` returned early before
-@@ -6102,6 +6222,13 @@ void BrowserView::FrameColorsChanged() {
+@@ -6104,6 +6224,13 @@ void BrowserView::FrameColorsChanged() {
      web_app_window_title_->SetBackgroundColor(frame_color);
      web_app_window_title_->SetEnabledColor(caption_color);
    }
@@ -1278,7 +1278,7 @@ index 7c299934990d3eeb4d7ae0157b6287efb587d4e7..bb6e9a44c68262b47c954caf12659ecd
    // PictureInPictureBrowserFrameView:
    gfx::Insets ResizeBorderInsets() const override;
 diff --git chrome/browser/ui/views/location_bar/location_bar_view.cc chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 85b2574da85c8c6af2916f427d8e8b93bd1eac21..2e8ee965a9a0d76f30be2e52202c89422fda4924 100644
+index 0bf5b0e521edb4bf56e6eacac405eca784589206..4cd27aa7ea2c719b8a079fbde0086fd7c6cf95e2 100644
 --- chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ chrome/browser/ui/views/location_bar/location_bar_view.cc
 @@ -174,6 +174,10 @@

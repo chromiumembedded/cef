@@ -1,8 +1,8 @@
 diff --git chrome/browser/ui/views/app_menu/action_app_menu.cc chrome/browser/ui/views/app_menu/action_app_menu.cc
-index fb30505f4cf2106ca3c77bf254b10b3365f339e9..7578fd5e06b20775a13f91a46ad19e58c4392049 100644
+index 92cbae449295d93b8bda91683cd9d6a957e9065c..d01d611789b2ea86f9cf2f31431df10e53f7b898 100644
 --- chrome/browser/ui/views/app_menu/action_app_menu.cc
 +++ chrome/browser/ui/views/app_menu/action_app_menu.cc
-@@ -296,6 +296,7 @@ void ActionAppMenu::RunMenu(views::Widget* parent,
+@@ -303,6 +303,7 @@ void ActionAppMenu::RunMenu(views::Widget* parent,
    menu_runner_->RunMenuAt(parent, host, anchor_screen_bounds,
                            views::MenuAnchorPosition::kTopRight, source_type,
                            /*native_view_for_gestures=*/gfx::NativeView(),

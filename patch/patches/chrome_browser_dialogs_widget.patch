@@ -171,33 +171,32 @@ index cd235694d9b25449926daf8b86fad4683035a806..e2dd855d6a39b4f59c8b0ea57fd8e142
      DCHECK_EQ(parent_view, host->GetHostView());
      std::unique_ptr<ModalDialogHostObserver> observer =
 diff --git components/constrained_window/native_web_contents_modal_dialog_manager_views.cc components/constrained_window/native_web_contents_modal_dialog_manager_views.cc
-index d6a4e8f1360013d30c6b1cbf21b07de7bdb9b4a6..36fff71c169648aa79d8bcc957d29420856fd464 100644
+index f043ad754652d8ff449d5633bde9a3fabf16358d..33cf46081eec7f134eef34d321693c365e19de5b 100644
 --- components/constrained_window/native_web_contents_modal_dialog_manager_views.cc
 +++ components/constrained_window/native_web_contents_modal_dialog_manager_views.cc
-@@ -187,9 +187,20 @@ void NativeWebContentsModalDialogManagerViews::HostChanged(
-   if (host_) {
-     host_->AddObserver(this);
+@@ -193,9 +193,19 @@ void NativeWebContentsModalDialogManagerViews::HostChanged(
  
--    for (views::Widget* widget : observed_widgets_) {
--      views::Widget::ReparentNativeView(widget->GetNativeView(),
--                                        host_->GetHostView());
-+    // |host_view| will be nullptr with CEF windowless rendering.
-+    if (auto host_view = host_->GetHostView()) {
-+      for (views::Widget* widget : observed_widgets_) {
+   base::WeakPtr<NativeWebContentsModalDialogManagerViews> weak_this =
+       weak_factory_.GetWeakPtr();
+-  views::Widget::ReparentNativeView(
+-      widget_observation_.GetSource()->GetNativeView(),
+-      new_host->GetHostView());
++  // |host_view| will be nullptr with CEF windowless rendering.
++  if (auto host_view = new_host->GetHostView()) {
++    auto widget_view = widget_observation_.GetSource()->GetNativeView();
 +#if defined(USE_AURA)
-+        auto widget_view = widget->GetNativeView();
-+        // Don't reparent between different root windows. Doing so causes
-+        // issues with layout of dialogs containing Chrome browsers.
-+        if (host_view->GetRootWindow() == widget_view->GetRootWindow()) {
-+          views::Widget::ReparentNativeView(widget_view, host_view);
-+        }
++    // Don't reparent between different root windows. Doing so causes
++    // issues with layout of dialogs containing Chrome browsers.
++    if (host_view->GetRootWindow() == widget_view->GetRootWindow()) {
++      views::Widget::ReparentNativeView(widget_view, host_view);
++    }
 +#else
-+        views::Widget::ReparentNativeView(widget->GetNativeView(), host_view);
++    views::Widget::ReparentNativeView(widget_view, host_view);
 +#endif
-+      }
-     }
- 
-     OnPositionRequiresUpdate();
++  }
+   if (!weak_this || !host_observation_.IsObserving()) {
+     return;
+   }
 diff --git components/web_modal/modal_dialog_host.h components/web_modal/modal_dialog_host.h
 index a1410173b87559db21104cc5012f2a28ad760d3c..866e555f39427dc5eca20a072272157ed3d917eb 100644
 --- components/web_modal/modal_dialog_host.h

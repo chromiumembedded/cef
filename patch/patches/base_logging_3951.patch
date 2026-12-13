@@ -1,8 +1,8 @@
 diff --git base/logging.cc base/logging.cc
-index e2506e2383d5adb35f52b635fb1af9594317be6c..411c343b4f89e6d971f0005acf4b39a3041a5748 100644
+index c5dc5301048bc5274924a1094f3ba8fd5a914c5a..3c8d810044a854a6a298077c7add0aa1b85085bf 100644
 --- base/logging.cc
 +++ base/logging.cc
-@@ -428,7 +428,30 @@ void WriteToFd(int fd, const char* data, size_t length) {
+@@ -424,7 +424,30 @@ void WriteToFd(int fd, const char* data, size_t length) {
    }
  }
  
@@ -33,7 +33,7 @@ index e2506e2383d5adb35f52b635fb1af9594317be6c..411c343b4f89e6d971f0005acf4b39a3
    // In case of an out-of-memory condition, this code could be reentered when
    // constructing and storing the key. Using a static is not thread-safe, but if
    // multiple threads are in the process of a fatal crash at the same time, this
-@@ -498,6 +521,11 @@ bool BaseInitLoggingImpl(const LoggingSettings& settings) {
+@@ -494,6 +517,11 @@ bool BaseInitLoggingImpl(const LoggingSettings& settings) {
    g_log_format = settings.log_format;
  #endif
  

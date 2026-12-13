@@ -1,5 +1,5 @@
 diff --git chrome/browser/printing/printer_query.cc chrome/browser/printing/printer_query.cc
-index 8e73e7f2530fc039e271af741325fc1df3b344f4..1e46b6144c556d96b54ca07448777377a86acf92 100644
+index 508e2af6ed3b1d2ee2a58c7399ed7e41ce32c143..4d0fc2d8880f8f35bb406bc0a8ad725a68fb8cd5 100644
 --- chrome/browser/printing/printer_query.cc
 +++ chrome/browser/printing/printer_query.cc
 @@ -118,6 +118,7 @@ PrinterQuery::PrinterQuery(content::GlobalRenderFrameHostId rfh_id)

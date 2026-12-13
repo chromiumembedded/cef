@@ -274,7 +274,7 @@ index 35bfc1d162edcdc4548b2c78e879d753196a47a9..7482421c8b3915ea807681ffca8a214b
  
    // Initialize features and field trials, either from command line or from
 diff --git chrome/browser/chrome_browser_main.cc chrome/browser/chrome_browser_main.cc
-index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09b1a68802 100644
+index 4c1f15640fad4ba017552e5fd876a4ead79d3782..647a3b6bc48b5bdc0c9cfb0dcba807547bc15c40 100644
 --- chrome/browser/chrome_browser_main.cc
 +++ chrome/browser/chrome_browser_main.cc
 @@ -30,6 +30,7 @@
@@ -294,7 +294,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
    // The uninstall command-line switch is handled by the origin process; see
    // ChromeMainDelegate::PostEarlyInitialization(...). The other process won't
    // be able to become the singleton process and will display a window asking
-@@ -1179,7 +1180,7 @@ int ChromeBrowserMainParts::OnLocalStateLoaded(
+@@ -1216,7 +1217,7 @@ int ChromeBrowserMainParts::OnLocalStateLoaded(
    browser_process_->browser_policy_connector()->RefreshManagementServiceCache(
        platform_management_service);
  
@@ -303,7 +303,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
    if (first_run::IsChromeFirstRun()) {
      bool stats_default;
      if (GoogleUpdateSettings::GetCollectStatsConsentDefault(&stats_default)) {
-@@ -1223,6 +1224,7 @@ int ChromeBrowserMainParts::ApplyFirstRunPrefs() {
+@@ -1260,6 +1261,7 @@ int ChromeBrowserMainParts::ApplyFirstRunPrefs() {
  #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)
    master_prefs_ = std::make_unique<first_run::MasterPrefs>();
  
@@ -311,7 +311,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
    std::unique_ptr<installer::InitialPreferences> installer_initial_prefs =
        startup_data_->chrome_feature_list_creator()->TakeInitialPrefs();
    if (!installer_initial_prefs) {
-@@ -1258,6 +1260,7 @@ int ChromeBrowserMainParts::ApplyFirstRunPrefs() {
+@@ -1295,6 +1297,7 @@ int ChromeBrowserMainParts::ApplyFirstRunPrefs() {
                              master_prefs_->confirm_to_quit);
    }
  #endif
@@ -319,7 +319,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
  #endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)
    return content::RESULT_CODE_NORMAL_EXIT;
  }
-@@ -1335,6 +1338,7 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
+@@ -1372,6 +1375,7 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
  
    browser_process_->browser_policy_connector()->OnResourceBundleCreated();
  
@@ -327,7 +327,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
  // Android does first run in Java instead of native.
  // Chrome OS has its own out-of-box-experience code.
  #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)
-@@ -1345,6 +1349,7 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
+@@ -1382,6 +1386,7 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
      }
    }
  #endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)
@@ -335,7 +335,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
  
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE) &&                                   \
      (BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || \
-@@ -1787,7 +1792,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -1824,7 +1829,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
  #endif
  
    // Should be done before starting metrics recording.
@@ -344,7 +344,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
    // On Linux, the EULA dialog requires Views, so it is shown here rather than
    // when applying the first-run prefs.
    if (first_run::IsChromeFirstRun() && master_prefs_->eula_required &&
-@@ -1804,6 +1809,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -1841,6 +1846,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
    browser_process_->PreMainMessageLoopRun();
  
  #if BUILDFLAG(IS_WIN)
@@ -352,7 +352,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
    // If the command line specifies 'uninstall' then we need to work here
    // unless we detect another chrome browser running.
    if (base::CommandLine::ForCurrentProcess()->HasSwitch(switches::kUninstall)) {
-@@ -1815,6 +1821,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -1852,6 +1858,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
      return ChromeBrowserMainPartsWin::HandleIconsCommands(
          *base::CommandLine::ForCurrentProcess());
    }
@@ -360,7 +360,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
  
    ui::SelectFileDialog::SetFactory(
        std::make_unique<ChromeSelectFileDialogFactory>());
-@@ -1837,6 +1844,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -1874,6 +1881,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
    }
  #endif
  
@@ -368,7 +368,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
    if (base::CommandLine::ForCurrentProcess()->HasSwitch(
            switches::kMakeDefaultBrowser)) {
      bool is_managed = g_browser_process->local_state()->IsManagedPreference(
-@@ -1850,6 +1858,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -1887,6 +1895,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
                 ? static_cast<int>(content::RESULT_CODE_NORMAL_EXIT)
                 : static_cast<int>(CHROME_RESULT_CODE_SHELL_INTEGRATION_FAILED);
    }
@@ -376,7 +376,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
  
  #if defined(USE_AURA)
    // Make sure aura::Env has been initialized.
-@@ -1896,7 +1905,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -1933,7 +1942,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
    }
  #endif
  
@@ -385,7 +385,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
    // Check if there is any machine level Chrome installed on the current
    // machine. If yes and the current Chrome process is user level, we do not
    // allow the user level Chrome to run. So we notify the user and uninstall
-@@ -1983,7 +1992,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -2020,7 +2029,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
    // Call `PostProfileInit()`and set it up for profiles created later.
    profile_init_manager_ = std::make_unique<ProfileInitManager>(this, profile);
  
@@ -394,7 +394,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
    // Execute first run specific code after the PrefService has been initialized
    // and preferences have been registered since some of the import code depends
    // on preferences.
-@@ -2024,7 +2033,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -2061,7 +2070,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
    }
  #endif
  
@@ -403,7 +403,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
    // Registers Chrome with the Windows Restart Manager, which will restore the
    // Chrome session when the computer is restarted after a system update.
    // This could be run as late as WM_QUERYENDSESSION for system update reboots,
-@@ -2132,6 +2141,10 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -2169,6 +2178,10 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
    }
  #endif
  
@@ -414,7 +414,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..d10d05dedd380edcf4452e665bfb8d09
    // This step is costly.
    if (browser_creator_->Start(*base::CommandLine::ForCurrentProcess(),
                                base::FilePath(), profile_info,
-@@ -2164,6 +2177,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -2201,6 +2214,7 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
      browser_process_->SetQuitClosure(
          GetMainRunLoopInstance()->QuitWhenIdleClosure());
    }
@@ -508,7 +508,7 @@ index 8d24e9a11854f0f964a779c029e87d6bafc8e508..380d4ee026b9b815f3c144972600106b
  }
 -
 diff --git chrome/browser/chrome_content_browser_client.cc chrome/browser/chrome_content_browser_client.cc
-index 9ff173ab0f66f7e97a24b485dae3bd868f6cf781..083db90cdebd6a813393a2cdbc79c776fcbaa103 100644
+index 3e90c02af7d76a1e24a8214ff2ec73f1eaafa316..b7f8f7a459a4492c953a8c4de0a89833f7d522e6 100644
 --- chrome/browser/chrome_content_browser_client.cc
 +++ chrome/browser/chrome_content_browser_client.cc
 @@ -59,6 +59,7 @@
@@ -519,7 +519,7 @@ index 9ff173ab0f66f7e97a24b485dae3bd868f6cf781..083db90cdebd6a813393a2cdbc79c776
  #include "chrome/browser/accessibility/caption_settings_dialog.h"
  #include "chrome/browser/accessibility/page_colors_controller.h"
  #include "chrome/browser/actor/actor_commit_deferring_condition.h"
-@@ -1658,6 +1659,8 @@ ChromeContentBrowserClient::GetPopupNavigationDelegateFactoryForTesting() {
+@@ -1703,6 +1704,8 @@ ChromeContentBrowserClient::GetPopupNavigationDelegateFactoryForTesting() {
  }
  
  ChromeContentBrowserClient::ChromeContentBrowserClient() {
@@ -528,7 +528,7 @@ index 9ff173ab0f66f7e97a24b485dae3bd868f6cf781..083db90cdebd6a813393a2cdbc79c776
  #if BUILDFLAG(ENABLE_PLUGINS)
    extra_parts_.push_back(
        std::make_unique<ChromeContentBrowserClientPluginsPart>());
-@@ -1698,6 +1701,11 @@ ChromeContentBrowserClient::~ChromeContentBrowserClient() {
+@@ -1743,6 +1746,11 @@ ChromeContentBrowserClient::~ChromeContentBrowserClient() {
    }
  }
  
@@ -540,7 +540,7 @@ index 9ff173ab0f66f7e97a24b485dae3bd868f6cf781..083db90cdebd6a813393a2cdbc79c776
  // static
  void ChromeContentBrowserClient::RegisterLocalStatePrefs(
      PrefRegistrySimple* registry) {
-@@ -5322,9 +5330,11 @@ void ChromeContentBrowserClient::BrowserURLHandlerCreated(
+@@ -5376,9 +5384,11 @@ void ChromeContentBrowserClient::BrowserURLHandlerCreated(
                            &search::HandleNewTabURLReverseRewrite);
  #endif  // BUILDFLAG(IS_ANDROID)
  
@@ -552,7 +552,7 @@ index 9ff173ab0f66f7e97a24b485dae3bd868f6cf781..083db90cdebd6a813393a2cdbc79c776
  }
  
  base::FilePath ChromeContentBrowserClient::GetDefaultDownloadDirectory() {
-@@ -7322,7 +7332,7 @@ void ChromeContentBrowserClient::OnNetworkServiceCreated(
+@@ -7376,7 +7386,7 @@ void ChromeContentBrowserClient::OnNetworkServiceCreated(
                                                         local_state);
  }
  
@@ -561,7 +561,7 @@ index 9ff173ab0f66f7e97a24b485dae3bd868f6cf781..083db90cdebd6a813393a2cdbc79c776
      content::BrowserContext* context,
      bool in_memory,
      const base::FilePath& relative_partition_path,
-@@ -7341,6 +7351,8 @@ void ChromeContentBrowserClient::ConfigureNetworkContextParams(
+@@ -7395,6 +7405,8 @@ void ChromeContentBrowserClient::ConfigureNetworkContextParams(
      network_context_params->accept_language =
          std::string(GetApplicationLocale().tag_string());
    }
@@ -570,7 +570,7 @@ index 9ff173ab0f66f7e97a24b485dae3bd868f6cf781..083db90cdebd6a813393a2cdbc79c776
  }
  
  std::vector<base::FilePath>
-@@ -8811,12 +8823,12 @@ void ChromeContentBrowserClient::OnKeepaliveRequestStarted(
+@@ -8887,12 +8899,12 @@ void ChromeContentBrowserClient::OnKeepaliveRequestStarted(
    const auto now = base::TimeTicks::Now();
    const auto timeout = GetKeepaliveTimerTimeout(context);
    keepalive_deadline_ = std::max(keepalive_deadline_, now + timeout);
@@ -585,7 +585,7 @@ index 9ff173ab0f66f7e97a24b485dae3bd868f6cf781..083db90cdebd6a813393a2cdbc79c776
            FROM_HERE, keepalive_deadline_ - now,
            base::BindOnce(
                &ChromeContentBrowserClient::OnKeepaliveTimerFired,
-@@ -8838,7 +8850,9 @@ void ChromeContentBrowserClient::OnKeepaliveRequestFinished() {
+@@ -8914,7 +8926,9 @@ void ChromeContentBrowserClient::OnKeepaliveRequestFinished() {
    --num_keepalive_requests_;
    if (num_keepalive_requests_ == 0) {
      DVLOG(1) << "Stopping the keepalive timer";
@@ -596,7 +596,7 @@ index 9ff173ab0f66f7e97a24b485dae3bd868f6cf781..083db90cdebd6a813393a2cdbc79c776
      // This deletes the keep alive handle attached to the timer function and
      // unblock the shutdown sequence.
    }
-@@ -9065,7 +9079,7 @@ void ChromeContentBrowserClient::OnKeepaliveTimerFired(
+@@ -9141,7 +9155,7 @@ void ChromeContentBrowserClient::OnKeepaliveTimerFired(
    const auto now = base::TimeTicks::Now();
    const auto then = keepalive_deadline_;
    if (now < then) {

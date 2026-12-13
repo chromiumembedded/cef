@@ -1,5 +1,5 @@
 diff --git content/browser/renderer_host/navigation_request.cc content/browser/renderer_host/navigation_request.cc
-index 3725b4c50a042a4fa83e5279a2cdf95fd55a5c31..b844df6445e53a411eb868200c1a35ea84ddfeae 100644
+index ce3662c797cbe30fccba77d8fadf697ed07a02d8..878b4e2c564ed710ed11c275188c4546d52736e0 100644
 --- content/browser/renderer_host/navigation_request.cc
 +++ content/browser/renderer_host/navigation_request.cc
 @@ -406,9 +406,13 @@ void AddAdditionalRequestHeaders(
@@ -19,7 +19,7 @@ index 3725b4c50a042a4fa83e5279a2cdf95fd55a5c31..b844df6445e53a411eb868200c1a35ea
  
    bool is_reload = NavigationTypeUtils::IsReload(navigation_type);
    bool is_history = NavigationTypeUtils::IsHistory(navigation_type);
-@@ -10591,7 +10595,8 @@ std::optional<url::Origin> NavigationRequest::GetOriginToCommit() {
+@@ -10604,7 +10608,8 @@ std::optional<url::Origin> NavigationRequest::GetOriginToCommit() {
  }
  
  url::Origin NavigationRequest::GetOriginForURLLoaderFactoryBeforeResponse(
@@ -29,7 +29,7 @@ index 3725b4c50a042a4fa83e5279a2cdf95fd55a5c31..b844df6445e53a411eb868200c1a35ea
    // Calculate an approximation of the origin. The sandbox/csp are ignored.
    url::Origin origin = GetOriginForURLLoaderFactoryUnchecked();
  
-@@ -10609,6 +10614,18 @@ url::Origin NavigationRequest::GetOriginForURLLoaderFactoryBeforeResponse(
+@@ -10622,6 +10627,18 @@ url::Origin NavigationRequest::GetOriginForURLLoaderFactoryBeforeResponse(
        (sandbox_flags & network::mojom::WebSandboxFlags::kOrigin) ==
        network::mojom::WebSandboxFlags::kOrigin;
  
@@ -48,7 +48,7 @@ index 3725b4c50a042a4fa83e5279a2cdf95fd55a5c31..b844df6445e53a411eb868200c1a35ea
    // Documents in PDF processes are given an opaque origin with a precursor as
    // well, since they should not need any access to data from the origin the PDF
    // was served from. This makes origin-based security checks (e.g., for
-@@ -10694,8 +10711,9 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
+@@ -10707,8 +10724,9 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
      return GetRenderFrameHost()->GetLastCommittedOrigin();
    }
  
@@ -60,7 +60,7 @@ index 3725b4c50a042a4fa83e5279a2cdf95fd55a5c31..b844df6445e53a411eb868200c1a35ea
  
    SCOPED_CRASH_KEY_BOOL("Bug1454273", "is_in_main_frame", IsInMainFrame());
    SCOPED_CRASH_KEY_STRING256(
-@@ -10730,10 +10748,17 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
+@@ -10743,10 +10761,17 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
        DetermineInitiatorRelationship(initiator_rfh,
                                       frame_tree_node_->current_frame_host()));
  
@@ -94,10 +94,10 @@ index 9136fe116abed6342365b8e697e20221eab5468d..24514ae0df8d614e48e6bd4083e74235
    // Superset of GetOriginForURLLoaderFactoryBeforeResponse(). Calculates
    // the origin with information from the final frame host. Can be called only
 diff --git content/browser/security/cpsp/child_process_security_policy_impl.cc content/browser/security/cpsp/child_process_security_policy_impl.cc
-index f6924b8a9b7e0349edd2c1d7bc72bbcc3c1219f0..c79d49d0d5ed0a4a7257af5a0c70380ac1e2dac3 100644
+index abac6444fea518fde6572ff02a135df10d37ce1d..86ef58c240c5c57762dd38d491eba5e908c8aa5b 100644
 --- content/browser/security/cpsp/child_process_security_policy_impl.cc
 +++ content/browser/security/cpsp/child_process_security_policy_impl.cc
-@@ -2928,6 +2928,17 @@ bool ChildProcessSecurityPolicyImpl::PerformJailAndCitadelChecks(
+@@ -2931,6 +2931,17 @@ bool ChildProcessSecurityPolicyImpl::PerformJailAndCitadelChecks(
          if (actual_process_lock.MatchesScheme(url::kDataScheme)) {
            return true;
          }

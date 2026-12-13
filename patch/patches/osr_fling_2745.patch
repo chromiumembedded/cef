@@ -58,10 +58,10 @@ index 2ce358d68a36b0913536bfe296bbccbb33bc82d1..92469f2f88e0e7b8ad5a4139688ca8cf
      return nullptr;
    }
 diff --git content/browser/renderer_host/render_widget_host_impl.cc content/browser/renderer_host/render_widget_host_impl.cc
-index 6b63a2f989f1b3f74ae506b8c1f9481ee3ddb56b..4e7e7a1a746eaea3b0c19e29f56ed41aa2dee102 100644
+index aa537a2875fcdd093283a1c8085fe41d122308b1..8d4f6cfffafe5dc4848791f6b6debb97e3e75652 100644
 --- content/browser/renderer_host/render_widget_host_impl.cc
 +++ content/browser/renderer_host/render_widget_host_impl.cc
-@@ -4492,6 +4492,11 @@ void RenderWidgetHostImpl::StopFling() {
+@@ -4502,6 +4502,11 @@ void RenderWidgetHostImpl::StopFling() {
    GetRenderInputRouter()->StopFling();
  }
  
