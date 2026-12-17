@@ -159,7 +159,7 @@ class AlloyNativeWindowTestHandler : public TestHandler {
 
     const CefWindowHandle host_handle =
         browser_->GetHost()->GetWindowHandle();
-    EXPECT_NE(host_handle, kNullWindowHandle);
+    EXPECT_TRUE(host_handle != kNullWindowHandle);
 
     // The browser's configure requests are issued on its own X connection and
     // flushed during the task round trips above; round-trip our connection to
