@@ -1,5 +1,5 @@
 diff --git content/browser/web_contents/web_contents_impl.cc content/browser/web_contents/web_contents_impl.cc
-index 409a4eab7712d1b0dde939f83950e1799ce5a44a..74745bfc090b7e021734c03b2da49e8f20bc928a 100644
+index dd72ee895d70e736b3862b66e64d056f57d73dbd..78706dc573c0750b98bc5e7946a66a347ae8d59c 100644
 --- content/browser/web_contents/web_contents_impl.cc
 +++ content/browser/web_contents/web_contents_impl.cc
 @@ -4335,6 +4335,12 @@ void WebContentsImpl::Init(const WebContents::CreateParams& params,
