@@ -453,7 +453,7 @@ index 511b9e7614e1a74496473e78999dc49554e73df4..102d2160daf91ccbf4855f68b7b9f2b2
  
  void MaybeBlockDynamicCodeForBrowserProcess() {
 diff --git chrome/browser/chrome_content_browser_client.cc chrome/browser/chrome_content_browser_client.cc
-index ea8f17625279a84abb4ba1d6ca171bf1201e03ac..742f662550071bab4721962eea269268389d5c67 100644
+index 1a09006552b771f68d1bf73814beef103d05bd2c..2716fd5fffa7c6ad9ec699e1e7f18eda54d069ba 100644
 --- chrome/browser/chrome_content_browser_client.cc
 +++ chrome/browser/chrome_content_browser_client.cc
 @@ -53,6 +53,7 @@

@@ -1,8 +1,8 @@
 diff --git content/browser/child_process_security_policy_impl.cc content/browser/child_process_security_policy_impl.cc
-index 6fde91c4db54dd5ffd01c141b9adcde2005b4fa4..bc1922325091c70602a6530a11e0e87e2c166147 100644
+index 49af257d9c1b0d6692a7c29e5c17a8b03099056e..b7e522293b2a74c99ac8bffbb1d02c2bc8b28604 100644
 --- content/browser/child_process_security_policy_impl.cc
 +++ content/browser/child_process_security_policy_impl.cc
-@@ -2479,6 +2479,17 @@ bool ChildProcessSecurityPolicyImpl::PerformJailAndCitadelChecks(
+@@ -2482,6 +2482,17 @@ bool ChildProcessSecurityPolicyImpl::PerformJailAndCitadelChecks(
          if (actual_process_lock.MatchesScheme(url::kDataScheme)) {
            return true;
          }
@@ -21,10 +21,10 @@ index 6fde91c4db54dd5ffd01c141b9adcde2005b4fa4..bc1922325091c70602a6530a11e0e87e
  
        // Make an exception to allow most visited tiles to commit in third-party
 diff --git content/browser/renderer_host/navigation_request.cc content/browser/renderer_host/navigation_request.cc
-index bc5799db36b3c693a3b5f8f31dc454da9c236065..bd7896fd4bab3745e21f6ec62cfd6439a8b9de86 100644
+index 5fc1e02049500dc49ddc952fe00af6f76926000e..9868046d17281dc9674924602f83015bf98fb550 100644
 --- content/browser/renderer_host/navigation_request.cc
 +++ content/browser/renderer_host/navigation_request.cc
-@@ -387,8 +387,13 @@ void AddAdditionalRequestHeaders(
+@@ -389,8 +389,13 @@ void AddAdditionalRequestHeaders(
      blink::mojom::Referrer* referrer,
      FrameTreeNode* frame_tree_node,
      bool is_browser_initiated) {
@@ -40,7 +40,7 @@ index bc5799db36b3c693a3b5f8f31dc454da9c236065..bd7896fd4bab3745e21f6ec62cfd6439
  
    bool is_reload = NavigationTypeUtils::IsReload(navigation_type);
    bool is_history = NavigationTypeUtils::IsHistory(navigation_type);
-@@ -9483,7 +9488,8 @@ std::optional<url::Origin> NavigationRequest::GetOriginToCommit() {
+@@ -9628,7 +9633,8 @@ std::optional<url::Origin> NavigationRequest::GetOriginToCommit() {
  }
  
  url::Origin NavigationRequest::GetOriginForURLLoaderFactoryBeforeResponse(
@@ -50,7 +50,7 @@ index bc5799db36b3c693a3b5f8f31dc454da9c236065..bd7896fd4bab3745e21f6ec62cfd6439
    // Calculate an approximation of the origin. The sandbox/csp are ignored.
    url::Origin origin = GetOriginForURLLoaderFactoryUnchecked();
  
-@@ -9500,6 +9506,17 @@ url::Origin NavigationRequest::GetOriginForURLLoaderFactoryBeforeResponse(
+@@ -9645,6 +9651,17 @@ url::Origin NavigationRequest::GetOriginForURLLoaderFactoryBeforeResponse(
    bool use_opaque_origin =
        (sandbox_flags & network::mojom::WebSandboxFlags::kOrigin) ==
        network::mojom::WebSandboxFlags::kOrigin;
@@ -68,7 +68,7 @@ index bc5799db36b3c693a3b5f8f31dc454da9c236065..bd7896fd4bab3745e21f6ec62cfd6439
    if (use_opaque_origin) {
      origin = origin.DeriveNewOpaqueOrigin();
    }
-@@ -9560,8 +9577,9 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
+@@ -9705,8 +9722,9 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
      return GetRenderFrameHost()->GetLastCommittedOrigin();
    }
  
@@ -80,7 +80,7 @@ index bc5799db36b3c693a3b5f8f31dc454da9c236065..bd7896fd4bab3745e21f6ec62cfd6439
  
    SCOPED_CRASH_KEY_BOOL("Bug1454273", "is_in_main_frame", IsInMainFrame());
    SCOPED_CRASH_KEY_STRING256(
-@@ -9596,10 +9614,17 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
+@@ -9741,10 +9759,17 @@ NavigationRequest::GetOriginForURLLoaderFactoryAfterResponse() {
        DetermineInitiatorRelationship(initiator_rfh,
                                       frame_tree_node_->current_frame_host()));
  
@@ -100,10 +100,10 @@ index bc5799db36b3c693a3b5f8f31dc454da9c236065..bd7896fd4bab3745e21f6ec62cfd6439
    // If the target of this navigation will be rendered in a RenderFrameHost,
    // then verify that the chosen origin is allowed to be accessed from that
 diff --git content/browser/renderer_host/navigation_request.h content/browser/renderer_host/navigation_request.h
-index 230da416a73f65daa2c3f1d7b488e10bb5e43116..7864e1be81cf7cbde7b2ad03fa226d7d207e748c 100644
+index 4643a9fca89da954b3ee886e2dfae1566f9e50af..3236f525677e3d5b29d12efe71f780eb4067ab3b 100644
 --- content/browser/renderer_host/navigation_request.h
 +++ content/browser/renderer_host/navigation_request.h
-@@ -2488,7 +2488,8 @@ class CONTENT_EXPORT NavigationRequest
+@@ -2495,7 +2495,8 @@ class CONTENT_EXPORT NavigationRequest
    // situations where the final frame host hasn't been determined but the origin
    // is needed to create URLLoaderFactory.
    url::Origin GetOriginForURLLoaderFactoryBeforeResponse(
