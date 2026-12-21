@@ -1,0 +1,48 @@
+diff --git ui/gfx/win/window_impl.cc ui/gfx/win/window_impl.cc
+index b2943636f665338126ff3e8c6f265fda1872ce2c..17369aa68e2eec842351071f7ccb25befdde645b 100644
+--- ui/gfx/win/window_impl.cc
++++ ui/gfx/win/window_impl.cc
+@@ -17,6 +17,7 @@
+ #include "base/strings/string_number_conversions.h"
+ #include "base/strings/string_util.h"
+ #include "base/synchronization/lock.h"
++#include "base/win/current_module.h"
+ #include "base/win/resource_exhaustion.h"
+ #include "base/win/win_util.h"
+ #include "base/win/wrapped_window_proc.h"
+@@ -157,6 +158,8 @@ ATOM ClassRegistrar::RetrieveClassAtom(const ClassInfo& class_info) {
+       reinterpret_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)), nullptr,
+       class_info.icon, class_info.small_icon, &window_class);
+   HMODULE instance = window_class.hInstance;
++  // WindowImpl::Init() creates windows with CURRENT_MODULE().
++  DCHECK_EQ(instance, CURRENT_MODULE());
+   ATOM atom = RegisterClassEx(&window_class);
+   if (!atom) {
+     // Perhaps the Window session has run out of atoms; see
+@@ -221,9 +224,13 @@ void WindowImpl::Init(HWND parent, const Rect& bounds) {
+   }
+ 
+   ATOM atom = GetWindowClassAtom();
++  // Pass the module the class was registered with (see
++  // ClassRegistrar::RetrieveClassAtom). With NULL, Windows can resolve the atom
++  // to a same-named class registered by another module, e.g. a second
++  // Chromium-based component (WebView2, CEF) loaded into this process.
+   HWND hwnd = CreateWindowEx(window_ex_style_, reinterpret_cast<wchar_t*>(atom),
+                              window_name_, window_style_, x, y, width, height,
+-                             parent, NULL, NULL, this);
++                             parent, NULL, CURRENT_MODULE(), this);
+   const DWORD create_window_error = ::GetLastError();
+ 
+   // First nccalcsize (during CreateWindow) for captioned windows is
+@@ -240,9 +247,8 @@ void WindowImpl::Init(HWND parent, const Rect& bounds) {
+     base::debug::Alias(&atom);
+     WNDCLASSEX class_info = {};
+     class_info.cbSize = sizeof(WNDCLASSEX);
+-    BOOL got_class =
+-        GetClassInfoEx(GetModuleHandle(nullptr),
+-                       reinterpret_cast<wchar_t*>(atom), &class_info);
++    BOOL got_class = GetClassInfoEx(
++        CURRENT_MODULE(), reinterpret_cast<wchar_t*>(atom), &class_info);
+     base::debug::Alias(&got_class);
+     bool procs_match = got_class && class_info.lpfnWndProc ==
+         base::win::WrappedWindowProc<&WindowImpl::WndProc>;
