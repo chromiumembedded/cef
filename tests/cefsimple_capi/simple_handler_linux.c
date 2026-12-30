@@ -52,6 +52,10 @@ void simple_handler_platform_title_change(simple_handler_t* handler,
 
     // Also set via XStoreName as fallback.
     XStoreName(display, window, title_utf8.str);
+
+    // Flush the Xlib output buffer since Chromium uses a separate XCB
+    // connection and does not flush this display.
+    XFlush(display);
   }
 
   host->base.release(&host->base);
