@@ -48,5 +48,9 @@ void SimpleHandler::PlatformTitleChange(CefRefPtr<CefBrowser> browser,
   // is Compound Text. This shouldn't matter 90% of the time since this is the
   // fallback to the UTF8 property above.
   XStoreName(display, browser->GetHost()->GetWindowHandle(), titleStr.c_str());
+
+  // Flush the Xlib output buffer since Chromium uses a separate XCB connection
+  // and does not flush this display.
+  XFlush(display);
 #endif  // defined(CEF_TESTS_USE_X11)
 }
