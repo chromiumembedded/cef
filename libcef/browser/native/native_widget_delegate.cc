@@ -113,12 +113,13 @@ void CefNativeWidgetDelegate::WidgetIsZombie(views::Widget* widget) {
   contents_view_ = nullptr;
   web_view_ = nullptr;
 
-  // This triggers deletion of contained Views.
-  widget_.reset();
-
+  // Clear caller raw_ptr<views::Widget> references before freeing |widget_|.
   if (!on_delete_.is_null()) {
     std::move(on_delete_).Run();
   }
+
+  // This triggers deletion of contained Views.
+  widget_.reset();
 
   delete this;
 }
